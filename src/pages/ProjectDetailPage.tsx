@@ -7,12 +7,6 @@ interface ProjectDetailPageProps {
   onNavigate: (to: string, options?: { hash?: string }) => void;
 }
 
-/**
- * Movement 06 — Project-Specific Curated Digital Exhibitions.
- * Each project uses its own personality & visual rhythm (Arcade: Playful Velvet-Indigo Stage
- * with 2-Up Playable Posters; Asterism: High-Key Architectural Editorial Proof Atelier)
- * united by SONA's shared hairline grammar, mono coordinates, and kinetic transitions.
- */
 export function ProjectDetailPage({ slug, onNavigate }: ProjectDetailPageProps) {
   const project = getProjectBySlug(slug) ?? PROJECTS[0];
   const nextProject =
@@ -46,7 +40,7 @@ interface ExhibitionPageProps {
 }
 
 /* ============================================================================
-   EXHIBITION 01 — SEOJUN ARCADE (Playful Kinetic Dark-Indigo Digital Poster)
+   EXHIBITION 01 — SEOJUN ARCADE (Chromatic Pulse, Creator: 염서준)
    ============================================================================ */
 function ArcadeExhibitionPage({ project, nextProject, onNavigate }: ExhibitionPageProps) {
   const [selectedShot, setSelectedShot] = useState(0);
@@ -65,14 +59,14 @@ function ArcadeExhibitionPage({ project, nextProject, onNavigate }: ExhibitionPa
             >
               ← SONA 홈
             </button>
-            <span>EXHIBITION {project.indexLabel} / 02</span>
+            <span>WORK {project.indexLabel} / 02</span>
             <span>{project.creator} · {project.year}</span>
           </div>
 
           <div className="arcade-case-hero__head">
             <div className="arcade-case-hero__title-col">
               <span className="arcade-case-kicker mono">
-                {project.authorshipLabel} · {project.status}
+                {project.creator} · {project.authorshipLabel} · {project.status}
               </span>
               <h1 className="case-display-title">{project.title}</h1>
             </div>
@@ -108,11 +102,10 @@ function ArcadeExhibitionPage({ project, nextProject, onNavigate }: ExhibitionPa
             </div>
           </div>
 
-          {/* Monumental Interactive Cinema Screen Stage */}
           <div className="arcade-cinema">
             <div className="arcade-cinema__frame">
               <div className="arcade-cinema__chrome mono">
-                <span>CRT FEED · {currentShot.badge}</span>
+                <span>SCREEN · {currentShot.badge}</span>
                 <span>{project.externalUrl.replace(/^https?:\/\//, '')}</span>
               </div>
               <div className="arcade-cinema__viewport">
@@ -149,12 +142,11 @@ function ArcadeExhibitionPage({ project, nextProject, onNavigate }: ExhibitionPa
         </div>
       </section>
 
-      {/* Playable 2-Up Poster Spread for the Two Games */}
       {project.subItems && (
         <section className="arcade-posters" aria-label="수록 게임">
           <div className="container">
             <div className="arcade-posters__head">
-              <span className="signal-eyebrow mono">PLAYABLE LINEUP</span>
+              <span className="signal-eyebrow signal-eyebrow--light mono">PLAYABLE LINEUP</span>
               <h2>포털에서 바로 실행하는 게임 두 편.</h2>
             </div>
 
@@ -184,11 +176,10 @@ function ArcadeExhibitionPage({ project, nextProject, onNavigate }: ExhibitionPa
         </section>
       )}
 
-      {/* Concise Editorial Ledger */}
       <section className="case-editorial-band">
         <div className="container case-editorial-grid">
           <div>
-            <span className="signal-eyebrow mono">ABOUT THE PROJECT</span>
+            <span className="signal-eyebrow mono">OVERVIEW</span>
             <div className="case-paragraphs">
               {project.extendedDescription.map((para, i) => (
                 <p key={i}>{para}</p>
@@ -199,7 +190,7 @@ function ArcadeExhibitionPage({ project, nextProject, onNavigate }: ExhibitionPa
           <div className="case-facts-col">
             <dl className="case-ruled-list">
               <div>
-                <dt className="mono">제작</dt>
+                <dt className="mono">제작자</dt>
                 <dd>{project.creator} ({project.creatorRole})</dd>
               </div>
               <div>
@@ -231,7 +222,7 @@ function ArcadeExhibitionPage({ project, nextProject, onNavigate }: ExhibitionPa
 }
 
 /* ============================================================================
-   EXHIBITION 02 — ASTERISM WRITE (Luminous Architectural Editorial Proof Sheet)
+   EXHIBITION 02 — ASTERISM WRITE (Quiet Resonance, Creator: 안성주)
    ============================================================================ */
 function AsterismExhibitionPage({ project, nextProject, onNavigate }: ExhibitionPageProps) {
   const [selectedShot, setSelectedShot] = useState(0);
@@ -251,8 +242,8 @@ function AsterismExhibitionPage({ project, nextProject, onNavigate }: Exhibition
             >
               ← SONA 홈
             </button>
-            <span>EXHIBITION {project.indexLabel} / 02</span>
-            <span>{project.status}</span>
+            <span>WORK {project.indexLabel} / 02</span>
+            <span>{project.creator} · {project.status}</span>
           </div>
 
           <div className="asterism-case-spread">
@@ -273,15 +264,15 @@ function AsterismExhibitionPage({ project, nextProject, onNavigate }: Exhibition
             <div className="asterism-case-spread__meta">
               <dl className="asterism-spec-rail">
                 <div>
-                  <dt className="mono">CREATOR</dt>
+                  <dt className="mono">제작자</dt>
                   <dd>{project.creator}</dd>
                 </div>
                 <div>
-                  <dt className="mono">RELEASE</dt>
+                  <dt className="mono">상태</dt>
                   <dd>{project.status}</dd>
                 </div>
                 <div>
-                  <dt className="mono">URL</dt>
+                  <dt className="mono">주소</dt>
                   <dd>
                     <a href={project.externalUrl} target="_blank" rel="noopener noreferrer">
                       {project.externalUrl.replace(/^https?:\/\//, '')} ↗
@@ -317,7 +308,6 @@ function AsterismExhibitionPage({ project, nextProject, onNavigate }: Exhibition
             </div>
           </div>
 
-          {/* Architectural Editorial Proof Sheet Viewer */}
           <div className="proof-viewer">
             <div className="proof-viewer__tabs" role="tablist" aria-label="편집기 화면 선택">
               {project.screenshots.map((shot, idx) => (
@@ -353,14 +343,13 @@ function AsterismExhibitionPage({ project, nextProject, onNavigate }: Exhibition
         </div>
       </section>
 
-      {/* Swiss Document Format Matrix + Editorial Architecture */}
       <section className="case-editorial-band case-editorial-band--asterism">
         <div className="container">
           {project.formatIcons && (
             <div className="swiss-format-section">
               <div className="swiss-format-section__head">
                 <span className="signal-eyebrow mono">SUPPORTED FORMATS</span>
-                <p className="mono">LOCAL BROWSER ENGINE · RUST / WASM</p>
+                <p className="mono">RUST / WASM · {project.creatorRole}</p>
               </div>
               <div className="swiss-format-grid">
                 {project.formatIcons.map((fmt) => (
@@ -388,6 +377,10 @@ function AsterismExhibitionPage({ project, nextProject, onNavigate }: Exhibition
 
             <div className="case-facts-col">
               <dl className="case-ruled-list">
+                <div>
+                  <dt className="mono">제작자</dt>
+                  <dd>{project.creator} ({project.creatorRole})</dd>
+                </div>
                 {project.highlights.map((hl) => (
                   <div key={hl.index}>
                     <dt className="mono">{hl.index} · {hl.title}</dt>
@@ -398,7 +391,7 @@ function AsterismExhibitionPage({ project, nextProject, onNavigate }: Exhibition
 
               {project.honestNotes && project.honestNotes.length > 0 && (
                 <div className="asterism-marginalia">
-                  <span className="mono">NOTES · 1.0.0-RC.1</span>
+                  <span className="mono">참고 · 1.0.0-RC.1</span>
                   <ul>
                     {project.honestNotes.map((note, idx) => (
                       <li key={idx}>{note}</li>
@@ -416,9 +409,6 @@ function AsterismExhibitionPage({ project, nextProject, onNavigate }: Exhibition
   );
 }
 
-/* ============================================================================
-   SHARED FULL-BLEED KINETIC NEXT WORK CURTAIN
-   ============================================================================ */
 function NextWorkCurtain({
   nextProject,
   onNavigate,
@@ -438,7 +428,7 @@ function NextWorkCurtain({
       >
         <div className="container next-curtain__inner">
           <div className="next-curtain__meta mono">
-            <span>NEXT EXHIBITION · {nextProject.indexLabel}</span>
+            <span>NEXT WORK · {nextProject.indexLabel}</span>
             <span>{nextProject.creator}</span>
           </div>
           <div className="next-curtain__row">

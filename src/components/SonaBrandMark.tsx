@@ -5,8 +5,7 @@ interface SonaBrandMarkProps extends SVGProps<SVGSVGElement> {
 }
 
 /**
- * SONA Machined Lamella Signal Mark — 5 precision phased apertures orbiting a resonant core.
- * Directly unites the 2D typographic identity with the 3D Hero Kinetic Resonator.
+ * SONA Resonant Wave Emblem — concentric optical wave interference crests around a luminous core.
  */
 export function SonaBrandMark({ size = 28, ...rest }: SonaBrandMarkProps) {
   return (
@@ -18,75 +17,33 @@ export function SonaBrandMark({ size = 28, ...rest }: SonaBrandMarkProps) {
       aria-hidden="true"
       {...rest}
     >
-      <rect
-        x="1.5"
-        y="1.5"
-        width="37"
-        height="37"
-        rx="4"
+      <circle
+        cx="20"
+        cy="20"
+        r="18.25"
         stroke="currentColor"
         strokeOpacity="0.22"
         strokeWidth="1.2"
       />
-      {/* 5 phased acoustic lamellae echoing the Hero sculpture */}
-      <line
-        x1="9"
-        y1="12"
-        x2="23"
-        y2="12"
+      <path
+        d="M8.5 20.5C12 14.5 16.2 14.5 20 20C23.8 25.5 28 25.5 31.5 19.5"
         stroke="currentColor"
-        strokeOpacity="0.5"
-        strokeWidth="2.2"
+        strokeWidth="2.1"
         strokeLinecap="round"
       />
-      <line
-        x1="12"
-        y1="16"
-        x2="31"
-        y2="16"
-        stroke="#5B75FF"
-        strokeWidth="2.4"
+      <path
+        d="M10.5 14.5C14.2 10.6 25.8 10.6 29.5 14.5"
+        stroke="#7DAFD9"
+        strokeWidth="1.8"
         strokeLinecap="round"
       />
-      <line
-        x1="8.5"
-        y1="20"
-        x2="17"
-        y2="20"
-        stroke="currentColor"
-        strokeWidth="2.4"
+      <path
+        d="M10.5 25.5C14.2 29.4 25.8 29.4 29.5 25.5"
+        stroke="#E8A295"
+        strokeWidth="1.8"
         strokeLinecap="round"
       />
-      <line
-        x1="23"
-        y1="20"
-        x2="31.5"
-        y2="20"
-        stroke="currentColor"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-      />
-      <line
-        x1="9"
-        y1="24"
-        x2="28"
-        y2="24"
-        stroke="#D9F56C"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-      />
-      <line
-        x1="17"
-        y1="28"
-        x2="31"
-        y2="28"
-        stroke="currentColor"
-        strokeOpacity="0.5"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-      />
-      {/* Central resonant index point */}
-      <circle cx="20" cy="20" r="2.3" fill="#F4654D" />
+      <circle cx="20" cy="20" r="2.6" fill="#274B79" />
     </svg>
   );
 }

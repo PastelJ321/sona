@@ -1,4 +1,4 @@
-import { SonaLamellaCanvas } from '../components/SonaLamellaCanvas';
+import { SonaWaveCanvas } from '../components/SonaWaveCanvas';
 import { CLUB_INFO } from '../data/club';
 import { PROJECTS } from '../data/projects';
 
@@ -7,18 +7,17 @@ interface AboutPageProps {
 }
 
 /**
- * Movement 07 — About SONA.
- * Human, authentic student-club monograph anchored by an interactive 2D Generative
- * Lamella Signal Matrix running SONA's exact spring physics without needing WebGL.
+ * About SONA — Luminous Resonant Light Brand Monograph.
+ * Features a full-height interactive 2D Optical Wavefield Canvas powered by the exact
+ * same damped wave PDE as the 3D Homepage, alongside honest student club information.
  */
 export function AboutPage({ onNavigate }: AboutPageProps) {
   return (
     <div className="about-monograph">
-      {/* Dark Architectural Opening + Live Generative SONA Signal Matrix */}
       <section className="about-hero">
         <div className="container">
           <div className="about-hero__bar mono">
-            <span>[ ABOUT · SONA ]</span>
+            <span>ABOUT · SONA</span>
             <span>양일고등학교 코딩동아리</span>
             <span>sona.quadraj.com</span>
           </div>
@@ -37,10 +36,10 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
             </div>
 
             <div className="about-hero__artwork">
-              <div className="about-matrix-frame">
-                <SonaLamellaCanvas variant="about" />
-                <div className="about-matrix-frame__caption mono">
-                  <span>SONA SIGNAL MATRIX</span>
+              <div className="about-wave-frame">
+                <SonaWaveCanvas variant="about" />
+                <div className="about-wave-frame__caption mono">
+                  <span>SONA WAVEFIELD · 2D</span>
                   <span>MOVE OR TAP</span>
                 </div>
               </div>
@@ -49,11 +48,10 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
         </div>
       </section>
 
-      {/* Warm Porcelain Works Ledger & Honest Club Facts */}
       <section className="about-ledger">
         <div className="container about-ledger__grid">
           <div className="about-ledger__works">
-            <span className="signal-eyebrow mono">CURRENT WORKS · 2026</span>
+            <span className="signal-eyebrow mono">WORKS · 2026</span>
             <h2 className="about-ledger__heading">현재 올라온 작업물</h2>
 
             <ol className="about-works-rows">
@@ -83,7 +81,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
                       className="archive-inline-action"
                       onClick={() => onNavigate(`/works/${project.slug}`)}
                     >
-                      전시 보기 →
+                      자세히 보기 →
                     </button>
                     <a
                       href={project.externalUrl}
@@ -100,7 +98,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
           </div>
 
           <aside className="about-ledger__facts">
-            <span className="signal-eyebrow mono">COLOPHON</span>
+            <span className="signal-eyebrow mono">INFO</span>
             <dl className="about-facts-list">
               {CLUB_INFO.facts.map((fact) => (
                 <div key={fact.label}>
@@ -129,7 +127,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
               className="btn btn--dark"
               onClick={() => onNavigate('/')}
             >
-              <span>메인 전시로 돌아가기</span>
+              <span>홈으로 돌아가기</span>
               <span aria-hidden="true">→</span>
             </button>
           </aside>

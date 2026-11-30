@@ -1,17 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArchiveIndex } from '../components/ArchiveIndex';
-import { SonaLamellaCanvas } from '../components/SonaLamellaCanvas';
+import { SonaWaveCanvas } from '../components/SonaWaveCanvas';
 import { PROJECTS } from '../data/projects';
 import type { ViewportProfile } from '../hooks/useViewportProfile';
 import { useMagneticSignal, useSectionScrollVar } from '../motion/SignalMotion';
-import type { MaterialSignalStudio, ScrollChapters } from '../studio/MaterialSignalStudio';
+import type { ResonantWaveStudio, ScrollChapters } from '../studio/ResonantWaveStudio';
 
 export type HomeChapterId = 'hero' | 'arcade' | 'asterism' | 'archive';
+export type HeaderSurfaceTone = 'luminous' | 'chromatic' | 'ivory';
 
 interface HomePageProps {
   viewport: ViewportProfile;
   onNavigate: (to: string, options?: { hash?: string }) => void;
-  onHeaderPolarityChange?: (isLightSurface: boolean) => void;
+  onHeaderToneChange?: (tone: HeaderSurfaceTone) => void;
   onActiveChapterChange?: (chapter: HomeChapterId) => void;
 }
 
@@ -27,11 +28,11 @@ function smoothRange(v: number, edge0: number, edge1: number): number {
 export function HomePage({
   viewport,
   onNavigate,
-  onHeaderPolarityChange,
+  onHeaderToneChange,
   onActiveChapterChange,
 }: HomePageProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const studioRef = useRef<MaterialSignalStudio | null>(null);
+  const studioRef = useRef<ResonantWaveStudio | null>(null);
   const chaptersWrapRef = useRef<HTMLDivElement | null>(null);
   const heroSecRef = useRef<HTMLElement | null>(null);
   const interludeRef = useSectionScrollVar<HTMLElement>('--bridge-p');
@@ -52,7 +53,7 @@ export function HomePage({
   const computeScrollChapters = useCallback((): {
     chapters: ScrollChapters;
     activeChapter: HomeChapterId;
-    isLightHeader: boolean;
+    headerTone: HeaderSurfaceTone;
   } => {
     const vh = Math.max(1, window.innerHeight);
     const heroRect = heroSecRef.current?.getBoundingClientRect();
@@ -61,10 +62,10 @@ export function HomePage({
     const asterismRect = asterismSecRef.current?.getBoundingClientRect();
     const archiveRect = archiveWrapRef.current?.getBoundingClientRect();
 
-    // Movement 01 -> 02: Hero sculpture fans wide open and clears before Arcade enters
+    // Movement 01 -> 02: Hero optical wave-membranes expand & clear cleanly
     const heroExit = heroRect ? smoothRange(-heroRect.top / vh, 0.08, 0.78) : 0;
 
-    // Movement 02: Signal Transformation typographic bridge between Hero & Exhibition 01
+    // Movement 02: Wave propagation bridge
     let interludeFocus = 0;
     if (interludeRect) {
       const centerDist =
@@ -72,34 +73,42 @@ export function HomePage({
       interludeFocus = 1 - smoothRange(centerDist, 0.16, 0.62);
     }
 
-    // Movement 04: Asterism Write (decisive transition into warm alabaster gallery daylight)
+    // Movement 04: Asterism Write (Quiet Resonance — Porcelain Ivory & Sea Glass)
     let asterismFocus = 0;
-    let daylightBlend = 0;
+    let asterismMood = 0;
     if (asterismRect) {
       const centerDist = Math.abs(asterismRect.top + asterismRect.height * 0.5 - vh * 0.5) / vh;
       asterismFocus = 1 - smoothRange(centerDist, 0.14, 0.56);
-      daylightBlend = smoothRange(1 - asterismRect.top / vh, 0.14, 0.44);
+      asterismMood = smoothRange(1 - asterismRect.top / vh, 0.16, 0.46);
     }
 
-    // Movement 03: 서준이네 오락실 — guaranteed fully exited once Daylight Asterism enters
+    // Movement 03: 서준이네 오락실 (Chromatic Pulse — Cobalt, Rose, Sun-Yellow)
     let arcadeFocus = 0;
+    let arcadeMood = 0;
     if (arcadeRect) {
       const centerDist = Math.abs(arcadeRect.top + arcadeRect.height * 0.5 - vh * 0.5) / vh;
       const rawArcade = 1 - smoothRange(centerDist, 0.12, 0.48);
-      arcadeFocus = rawArcade * (1 - smoothRange(daylightBlend, 0.05, 0.38));
+      arcadeFocus = rawArcade * (1 - smoothRange(asterismMood, 0.05, 0.38));
+      const enterArcade = smoothRange(1 - arcadeRect.top / vh, 0.12, 0.52);
+      arcadeMood = enterArcade * (1 - smoothRange(asterismMood, 0.05, 0.45));
     }
 
     const inArchive = Boolean(archiveRect && archiveRect.top < vh * 0.35);
 
     let activeChapter: HomeChapterId = 'hero';
     if (inArchive) activeChapter = 'archive';
-    else if (asterismFocus > 0.35 || daylightBlend > 0.4) activeChapter = 'asterism';
-    else if (arcadeFocus > 0.32) activeChapter = 'arcade';
+    else if (asterismFocus > 0.35 || asterismMood > 0.4) activeChapter = 'asterism';
+    else if (arcadeFocus > 0.32 || arcadeMood > 0.45) activeChapter = 'arcade';
+
+    // Crisp polarity switching: dark Midnight Ink on Hero & Asterism/Archive, bright Ivory on Chromatic Arcade
+    let headerTone: HeaderSurfaceTone = 'luminous';
+    if (inArchive || asterismMood > 0.22) headerTone = 'ivory';
+    else if (arcadeMood > 0.28) headerTone = 'chromatic';
 
     return {
-      chapters: { heroExit, interludeFocus, arcadeFocus, asterismFocus, daylightBlend },
+      chapters: { heroExit, interludeFocus, arcadeFocus, asterismFocus, arcadeMood, asterismMood },
       activeChapter,
-      isLightHeader: daylightBlend > 0.18 || inArchive,
+      headerTone,
     };
   }, [interludeRef]);
 
@@ -117,17 +126,17 @@ export function HomePage({
     const syncScroll = () => {
       cancelAnimationFrame(rafScroll);
       rafScroll = requestAnimationFrame(() => {
-        const { chapters, activeChapter, isLightHeader } = computeScrollChapters();
+        const { chapters, activeChapter, headerTone } = computeScrollChapters();
         studioRef.current?.setScrollChapters(chapters);
-        onHeaderPolarityChange?.(isLightHeader);
+        onHeaderToneChange?.(headerTone);
         onActiveChapterChange?.(activeChapter);
       });
     };
 
-    void import('../studio/MaterialSignalStudio')
-      .then(({ MaterialSignalStudio }) => {
+    void import('../studio/ResonantWaveStudio')
+      .then(({ ResonantWaveStudio }) => {
         if (cancelled) return;
-        const studio = new MaterialSignalStudio({
+        const studio = new ResonantWaveStudio({
           canvas,
           deviceClass: viewport.deviceClass,
           prefersReducedMotion: viewport.prefersReducedMotion,
@@ -184,10 +193,10 @@ export function HomePage({
       document.removeEventListener('mouseleave', onPointerLeave);
       studioRef.current?.dispose();
       studioRef.current = null;
-      onHeaderPolarityChange?.(false);
+      onHeaderToneChange?.('ivory');
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [computeScrollChapters, onHeaderPolarityChange, onActiveChapterChange]);
+  }, [computeScrollChapters, onHeaderToneChange, onActiveChapterChange]);
 
   useEffect(() => {
     studioRef.current?.updateEnvironment({
@@ -226,7 +235,7 @@ export function HomePage({
 
   return (
     <div className="home-monograph">
-      {/* Scroll-Choreographed 3D Photographic Studio Wrapper */}
+      {/* Full-Viewport Scroll-Choreographed Resonant Light Wavefield Studio */}
       <div
         ref={chaptersWrapRef}
         className={`studio-chapters ${webglFailed ? 'is-fallback' : ''}`}
@@ -238,11 +247,11 @@ export function HomePage({
           </div>
         ) : (
           <div className="studio-canvas-pin studio-canvas-pin--fallback" aria-hidden="true">
-            <SonaLamellaCanvas variant="fallback" />
+            <SonaWaveCanvas variant="fallback" />
           </div>
         )}
 
-        {/* MOVEMENT 01 — ARRIVAL / SONA HERO */}
+        {/* MOVEMENT 01 — HERO: THE RESONANT SURFACE */}
         <section
           ref={heroSecRef}
           className="chapter chapter--hero"
@@ -250,8 +259,8 @@ export function HomePage({
         >
           <div className="container chapter-hero__layout">
             <div className="chapter-hero__top-meta mono">
-              <span className="meta-bracket">[ 양일고등학교 코딩동아리 ]</span>
-              <span className="chapter-hero__top-mid">MATERIAL SIGNAL · 2026</span>
+              <span>양일고등학교 코딩동아리</span>
+              <span className="chapter-hero__top-mid">SONA · 2026</span>
               <span>02 WORKS</span>
             </div>
 
@@ -264,7 +273,7 @@ export function HomePage({
 
               <div className="chapter-hero__editorial-col">
                 <p className="hero-statement">
-                  우리가 만든 게임과 프로그램을 모았습니다.
+                  우리가 만든 게임과 프로그램.
                 </p>
 
                 <div className="hero-quick-links">
@@ -274,8 +283,8 @@ export function HomePage({
                     onClick={() => scrollToSection('work-seojun-arcade')}
                   >
                     <span className="mono">01</span>
-                    <span className="hero-index-link__name">서준이네 오락실</span>
-                    <span className="hero-index-link__meta mono">염서준 ↓</span>
+                    <span className="hero-index-link__name">{arcadeProject.title}</span>
+                    <span className="hero-index-link__meta mono">{arcadeProject.creator} ↓</span>
                   </button>
                   <button
                     type="button"
@@ -283,8 +292,8 @@ export function HomePage({
                     onClick={() => scrollToSection('work-asterism-write')}
                   >
                     <span className="mono">02</span>
-                    <span className="hero-index-link__name">Asterism Write</span>
-                    <span className="hero-index-link__meta mono">편집기 ↓</span>
+                    <span className="hero-index-link__name">{asterismProject.title}</span>
+                    <span className="hero-index-link__meta mono">{asterismProject.creator} ↓</span>
                   </button>
                 </div>
               </div>
@@ -292,29 +301,27 @@ export function HomePage({
           </div>
         </section>
 
-        {/* MOVEMENT 02 — SIGNAL TRANSFORMATION (Hero -> Works Phase Bridge) */}
+        {/* MOVEMENT 02 — WAVE PROPAGATION BRIDGE */}
         <section
           ref={interludeRef}
           className="chapter-bridge"
           aria-label="작품 전시 도입"
         >
           <div className="container chapter-bridge__inner">
-            <div className="chapter-bridge__rail" aria-hidden="true">
-              <span className="chapter-bridge__slit" />
-              <span className="chapter-bridge__slit" />
-              <span className="chapter-bridge__slit chapter-bridge__slit--accent" />
-              <span className="chapter-bridge__slit" />
-              <span className="chapter-bridge__slit" />
+            <div className="chapter-bridge__crest" aria-hidden="true">
+              <span className="wave-arc wave-arc--1" />
+              <span className="wave-arc wave-arc--2" />
+              <span className="wave-arc wave-arc--3" />
             </div>
 
             <div className="chapter-bridge__copy">
-              <span className="mono chapter-bridge__code">SELECTED WORKS · 01 — 02</span>
+              <span className="mono chapter-bridge__code">WORKS · 01 — 02</span>
               <p className="chapter-bridge__statement">우리가 만든 것들.</p>
             </div>
           </div>
         </section>
 
-        {/* MOVEMENT 03 — SEOJUN ARCADE (Borderless Monopo-Style Editorial × Full-Bleed 3D Stage) */}
+        {/* MOVEMENT 03 — SEOJUN ARCADE (CHROMATIC PULSE, Creator: 염서준) */}
         <section
           ref={arcadeSecRef}
           id="work-seojun-arcade"
@@ -351,7 +358,6 @@ export function HomePage({
                 </figure>
               )}
 
-              {/* Tactile Hairline Screen Selector driving real 3D CRT monitor & button physics */}
               <div
                 className="signal-tabs signal-tabs--arcade"
                 role="tablist"
@@ -372,7 +378,6 @@ export function HomePage({
                 ))}
               </div>
 
-              {/* Ruled Direct Game Launchers */}
               <div className="ruled-sublinks">
                 {arcadeProject.subItems?.map((game) => (
                   <a
@@ -404,7 +409,7 @@ export function HomePage({
                   className="editorial-text-link editorial-text-link--light"
                   onClick={() => onNavigate(`/works/${arcadeProject.slug}`)}
                 >
-                  <span>전시 자세히 보기</span>
+                  <span>자세히 보기</span>
                   <span aria-hidden="true">→</span>
                 </button>
               </div>
@@ -412,7 +417,7 @@ export function HomePage({
           </div>
         </section>
 
-        {/* MOVEMENT 04 — ASTERISM WRITE (Warm Alabaster Daylight Print Atelier, Borderless Editorial) */}
+        {/* MOVEMENT 04 — ASTERISM WRITE (QUIET RESONANCE, Creator: 안성주) */}
         <section
           ref={asterismSecRef}
           id="work-asterism-write"
@@ -427,7 +432,6 @@ export function HomePage({
                 <span>{asterismProject.creator} · 1.0.0-rc.1</span>
               </div>
 
-              {/* Unmodified official Asterism Write wordmark resting directly on luminous gallery ground */}
               <div className="asterism-atelier-wordmark">
                 <h2 id="asterism-heading" className="sr-only">
                   {asterismProject.title}
@@ -444,8 +448,8 @@ export function HomePage({
                 문서 작성과 PDF 작업을 위한 편집기.
               </p>
               <p className="editorial-stage__body editorial-stage__body--dark">
-                보고서와 표, 수식을 편집하고 PDF에 펜·형광펜으로 필기할 수
-                있습니다. 웹에서 로그인 없이 바로 열 수 있고, 데스크톱 버전은
+                안성주가 개발 중인 편집기로, 보고서·표·수식 작성과 PDF 필기를
+                지원합니다. 웹에서 로그인 없이 바로 열 수 있고, 데스크톱 버전은
                 준비 중입니다.
               </p>
 
@@ -458,7 +462,6 @@ export function HomePage({
                 </figure>
               )}
 
-              {/* Tactile Proof-Sheet Tabs swapping 3D Aluminum Proof Plate & fanning 5 curved cotton folios */}
               <div
                 className="signal-tabs signal-tabs--asterism"
                 role="tablist"
@@ -515,7 +518,7 @@ export function HomePage({
                   className="editorial-text-link editorial-text-link--dark"
                   onClick={() => onNavigate(`/works/${asterismProject.slug}`)}
                 >
-                  <span>전시 자세히 보기</span>
+                  <span>자세히 보기</span>
                   <span aria-hidden="true">→</span>
                 </button>
               </div>
@@ -524,7 +527,7 @@ export function HomePage({
         </section>
       </div>
 
-      {/* MOVEMENT 05 — SOLID WARM PORCELAIN ARCHIVE MONOGRAPH */}
+      {/* MOVEMENT 05 — SOLID PORCELAIN IVORY ARCHIVE */}
       <div ref={archiveWrapRef} className="monograph-archive-surface">
         <section id="works" className="home-archive" aria-labelledby="home-archive-heading">
           <div className="container">

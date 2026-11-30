@@ -7,10 +7,6 @@ interface SiteFooterProps {
   onNavigate: (to: string, options?: { hash?: string }) => void;
 }
 
-/**
- * Movement 08 — Monumental Architectural Colophon Footer.
- * Grounds the entire site in SONA's dark obsidian basalt & lamella graphic grammar.
- */
 export function SiteFooter({ onNavigate }: SiteFooterProps) {
   const topBtnRef = useMagneticSignal<HTMLButtonElement>(6);
 
@@ -25,14 +21,8 @@ export function SiteFooter({ onNavigate }: SiteFooterProps) {
 
   return (
     <footer className="site-footer">
-      {/* 5-Lamella Architectural Divider Ribbon */}
-      <div className="site-footer__lamella-rule" aria-hidden="true">
-        <span />
-        <span />
-        <span className="is-accent" />
-        <span />
-        <span />
-      </div>
+      {/* Resonant Light Atmospheric Horizon Spectrum Ribbon */}
+      <div className="site-footer__spectrum" aria-hidden="true" />
 
       <div className="container site-footer__inner">
         <div className="site-footer__top">
@@ -99,7 +89,7 @@ export function SiteFooter({ onNavigate }: SiteFooterProps) {
                       rel="noopener noreferrer"
                     >
                       <span>{project.title}</span>
-                      <span aria-hidden="true"> ↗</span>
+                      <span className="site-footer__creator mono"> · {project.creator} ↗</span>
                     </a>
                   </li>
                 ))}
@@ -131,7 +121,6 @@ export function SiteFooter({ onNavigate }: SiteFooterProps) {
           </div>
         </div>
 
-        {/* Monumental Bleed Wordmark Signature + Tactile Back-to-Top */}
         <div className="site-footer__monument">
           <span className="site-footer__wordmark" aria-hidden="true">
             SONA

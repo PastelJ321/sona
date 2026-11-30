@@ -1,6 +1,6 @@
 /* =========================================================
-   SONA — MATERIAL SIGNAL 2.0: CINEMATIC STUDIO & EXHIBITIONS
-   Borderless monopo-london editorial typography × 3D Stage
+   SONA — RESONANT LIGHT: WAVEFIELD STUDIO & EXHIBITIONS
+   Luminous Pastel Horizon × Real-Time Water × Editorial Type
    ========================================================= */
 .home-monograph {
   position: relative;
@@ -9,7 +9,7 @@
 .studio-chapters {
   position: relative;
   z-index: 2;
-  background: var(--basalt);
+  background: var(--porcelain);
 }
 
 .studio-canvas-pin {
@@ -42,17 +42,17 @@
 }
 
 /* ---------------------------------------------------------
-   MOVEMENT 01: ARRIVAL / SONA HERO
+   MOVEMENT 01: THE RESONANT SURFACE (Luminous Hero)
    --------------------------------------------------------- */
 .chapter--hero {
-  color: var(--porcelain);
+  color: var(--midnight-ink);
 }
 
 .chapter-hero__layout {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding-top: calc(var(--header-h) + env(safe-area-inset-top, 0px) + clamp(16px, 2.8vh, 32px));
+  padding-top: calc(var(--header-h) + env(safe-area-inset-top, 0px) + clamp(16px, 2.8vh, 30px));
   padding-bottom: clamp(28px, 4.5vh, 52px);
 }
 
@@ -62,9 +62,9 @@
   align-items: center;
   gap: 16px;
   font-size: 11px;
-  color: rgba(242, 239, 232, 0.58);
+  color: rgba(23, 37, 54, 0.72);
   padding-bottom: 14px;
-  border-bottom: 1px solid rgba(242, 239, 232, 0.12);
+  border-bottom: 1px solid rgba(23, 37, 54, 0.14);
 }
 
 .chapter-hero__top-meta > span:last-child {
@@ -81,48 +81,49 @@
 
 .hero-display {
   margin: 0;
-  font-size: clamp(4.6rem, 13.4vw, 12rem);
+  font-size: clamp(4.8rem, 13.8vw, 12.2rem);
   font-weight: 700;
   line-height: 0.84;
   letter-spacing: -0.065em;
-  color: var(--porcelain);
+  color: var(--midnight-ink);
+  text-shadow: 0 2px 32px rgba(246, 241, 231, 0.45);
 }
 
 .chapter-hero__editorial-col {
   justify-self: end;
-  max-width: 420px;
+  max-width: 410px;
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 16px;
 }
 
 .hero-statement {
   margin: 0;
-  font-size: clamp(1.06rem, 1.5vw, 1.32rem);
-  font-weight: 500;
-  line-height: 1.54;
+  font-size: clamp(1.06rem, 1.48vw, 1.3rem);
+  font-weight: 600;
+  line-height: 1.5;
   letter-spacing: -0.025em;
-  color: rgba(242, 239, 232, 0.92);
+  color: var(--midnight-ink);
 }
 
 .hero-quick-links {
   display: grid;
-  border-top: 1px solid rgba(242, 239, 232, 0.22);
+  border-top: 1px solid rgba(23, 37, 54, 0.18);
 }
 
 .hero-index-link {
   display: grid;
   grid-template-columns: 32px 1fr auto;
   align-items: center;
-  min-height: 50px;
+  min-height: 48px;
   padding: 0 2px;
   border: 0;
-  border-bottom: 1px solid rgba(242, 239, 232, 0.22);
+  border-bottom: 1px solid rgba(23, 37, 54, 0.18);
   background: transparent;
-  color: var(--porcelain);
+  color: var(--midnight-ink);
   font-size: 15px;
-  font-weight: 500;
+  font-weight: 600;
   text-align: left;
   transition:
     color 0.22s ease,
@@ -132,35 +133,35 @@
 
 .hero-index-link span:first-child {
   font-size: 11px;
-  color: var(--acid-lime);
+  color: var(--deep-ocean);
 }
 
 .hero-index-link__meta {
   font-size: 11px;
-  color: rgba(242, 239, 232, 0.56);
+  color: var(--ink-dark-muted);
   transition: color 0.22s ease;
 }
 
 .hero-index-link:hover {
-  color: var(--acid-lime);
+  color: var(--deep-ocean);
   padding-left: 10px;
-  border-bottom-color: rgba(217, 245, 108, 0.55);
+  border-bottom-color: var(--deep-ocean);
 }
 
 .hero-index-link:hover .hero-index-link__meta {
-  color: var(--acid-lime);
+  color: var(--deep-ocean);
 }
 
 /* ---------------------------------------------------------
-   MOVEMENT 02: SIGNAL TRANSFORMATION BRIDGE (Hero -> Works)
+   MOVEMENT 02: WAVE PROPAGATION BRIDGE (Hero -> Arcade)
    --------------------------------------------------------- */
 .chapter-bridge {
   position: relative;
   z-index: 3;
-  min-height: 46svh;
+  min-height: 44svh;
   display: flex;
   align-items: center;
-  color: var(--porcelain);
+  color: var(--midnight-ink);
   --bridge-p: 0.5;
 }
 
@@ -169,56 +170,64 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: clamp(20px, 4vw, 56px);
-  padding: clamp(28px, 5vh, 56px) 0;
-  border-top: 1px solid rgba(242, 239, 232, 0.14);
-  border-bottom: 1px solid rgba(242, 239, 232, 0.14);
+  padding: clamp(28px, 5vh, 52px) 0;
+  border-top: 1px solid rgba(23, 37, 54, 0.18);
+  border-bottom: 1px solid rgba(23, 37, 54, 0.18);
 }
 
-.chapter-bridge__rail {
+.chapter-bridge__crest {
   display: flex;
   align-items: center;
   gap: 10px;
-  height: 44px;
 }
 
-.chapter-bridge__slit {
+.wave-arc {
   display: block;
-  height: 100%;
-  width: 2px;
-  background: rgba(242, 239, 232, 0.26);
-  transform: skewX(calc((var(--bridge-p, 0.5) - 0.5) * -36deg))
-    scaleY(calc(0.55 + var(--bridge-p, 0.5) * 0.45));
-  transition: transform 0.08s linear;
+  height: 2px;
+  background: rgba(23, 37, 54, 0.35);
+  border-radius: 999px;
+  transform-origin: left center;
 }
 
-.chapter-bridge__slit--accent {
-  width: 4px;
-  background: var(--vermilion);
+.wave-arc--1 {
+  width: 28px;
+  transform: scaleX(calc(0.7 + var(--bridge-p, 0.5) * 0.7));
+}
+
+.wave-arc--2 {
+  width: 68px;
+  height: 3px;
+  background: linear-gradient(90deg, var(--deep-ocean), var(--warm-rose));
+  transform: scaleX(calc(0.6 + var(--bridge-p, 0.5) * 0.9));
+}
+
+.wave-arc--3 {
+  width: 20px;
+  transform: scaleX(calc(0.8 + var(--bridge-p, 0.5) * 0.5));
 }
 
 .chapter-bridge__copy {
   text-align: right;
-  transform: translateX(calc((var(--bridge-p, 0.5) - 0.5) * -28px));
+  transform: translateX(calc((var(--bridge-p, 0.5) - 0.5) * -24px));
 }
 
 .chapter-bridge__code {
   display: block;
   font-size: 11px;
-  color: var(--acid-lime);
+  color: var(--deep-ocean);
   margin-bottom: 8px;
 }
 
 .chapter-bridge__statement {
   margin: 0;
-  font-size: clamp(2rem, 4.6vw, 4.2rem);
+  font-size: clamp(2rem, 4.5vw, 4.1rem);
   font-weight: 700;
-  line-height: 1.04;
+  line-height: 1.05;
   letter-spacing: -0.045em;
 }
 
 /* ---------------------------------------------------------
    MOVEMENTS 03 & 04: BORDERLESS EDITORIAL EXHIBITIONS
-   No rounded glass cards! Raw typography anchored directly in space.
    --------------------------------------------------------- */
 .chapter--exhibition {
   padding: calc(var(--header-h) + 32px) 0 clamp(44px, 7vh, 88px);
@@ -227,11 +236,11 @@
 }
 
 .chapter--arcade {
-  color: #fff8ec;
+  color: var(--porcelain);
 }
 
 .chapter--asterism {
-  color: var(--ink-dark);
+  color: var(--midnight-ink);
 }
 
 .chapter-exhibition__grid {
@@ -263,7 +272,7 @@
   align-items: center;
   gap: 14px;
   font-size: 11.5px;
-  opacity: 0.78;
+  opacity: 0.85;
 }
 
 .editorial-stage__num {
@@ -276,14 +285,14 @@
 }
 
 .chapter--asterism .editorial-stage__num {
-  color: var(--asterism-cobalt);
+  color: var(--deep-ocean);
 }
 
 .editorial-stage__rule {
   flex: 1;
   height: 1px;
   background: currentColor;
-  opacity: 0.24;
+  opacity: 0.26;
 }
 
 .editorial-stage__title {
@@ -297,13 +306,13 @@
 .editorial-stage__title--arcade {
   display: flex;
   flex-direction: column;
+  text-shadow: 0 4px 26px rgba(14, 18, 52, 0.35);
 }
 
 .editorial-stage__title--arcade span:last-child {
   color: var(--arcade-yellow);
 }
 
-/* Unmodified Asterism Write Official Wordmark resting freely on warm daylight ground */
 .asterism-atelier-wordmark {
   display: inline-flex;
   align-self: flex-start;
@@ -328,7 +337,7 @@
   margin: 0;
   font-size: 14.8px;
   line-height: 1.74;
-  opacity: 0.8;
+  opacity: 0.86;
   max-width: 40ch;
 }
 
@@ -338,13 +347,12 @@
   border: 1px solid rgba(127, 138, 168, 0.28);
 }
 
-/* Crisp Hairline Signal Tabs (replaces rounded pill tabs) */
+/* Tactile Hairline Signal Tabs */
 .signal-tabs {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  border-top: 1px solid currentColor;
-  border-bottom: 1px solid currentColor;
-  border-color: rgba(255, 248, 236, 0.2);
+  border-top: 1px solid rgba(246, 241, 231, 0.24);
+  border-bottom: 1px solid rgba(246, 241, 231, 0.24);
 }
 
 .signal-tabs--asterism {
@@ -363,12 +371,12 @@
   font-size: 13px;
   font-weight: 500;
   text-align: left;
-  opacity: 0.62;
+  opacity: 0.68;
   transition: opacity 0.2s ease, color 0.2s ease;
 }
 
 .signal-tab + .signal-tab {
-  border-left: 1px solid rgba(255, 248, 236, 0.14);
+  border-left: 1px solid rgba(246, 241, 231, 0.16);
 }
 
 .signal-tabs--asterism .signal-tab + .signal-tab {
@@ -411,10 +419,9 @@
 }
 
 .signal-tabs--asterism .signal-tab.is-active {
-  color: var(--asterism-cobalt);
+  color: var(--deep-ocean);
 }
 
-/* Ruled Direct Sub-Game Links (Arcade) */
 .ruled-sublinks {
   display: grid;
 }
@@ -425,7 +432,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 11px 2px;
-  border-bottom: 1px solid rgba(255, 248, 236, 0.16);
+  border-bottom: 1px solid rgba(246, 241, 231, 0.18);
   font-size: 14.5px;
   font-weight: 600;
   transition: padding-left 0.28s var(--ease-out-expo), border-color 0.2s ease;
@@ -442,7 +449,6 @@
   border-bottom-color: var(--arcade-mint);
 }
 
-/* Minimal Architectural Format Rail (Asterism) */
 .atelier-format-rail {
   display: flex;
   flex-wrap: wrap;
@@ -456,7 +462,7 @@
   gap: 6px;
   font-size: 11px;
   font-weight: 600;
-  color: var(--ink-dark);
+  color: var(--midnight-ink);
 }
 
 .editorial-stage__actions {
@@ -467,7 +473,7 @@
   padding-top: 6px;
 }
 
-/* Solid Porcelain Archive Surface completely covering fixed canvas right into Footer */
+/* Solid Porcelain Ivory Archive Surface cleanly covering fixed canvas */
 .monograph-archive-surface {
   position: relative;
   z-index: 6;
@@ -477,15 +483,15 @@
 
 /* WebGL Fallback Gradients */
 .studio-chapters.is-fallback .chapter--arcade {
-  background: linear-gradient(155deg, #130d2d, #22164e);
+  background: linear-gradient(155deg, #1a2452, #3c2668);
 }
 
 .studio-chapters.is-fallback .chapter--asterism {
-  background: linear-gradient(180deg, #f6f4ee, #ebe7dd);
+  background: linear-gradient(180deg, #f6f1e7, #e4eef2);
 }
 
 /* ---------------------------------------------------------
-   TABLET PORTRAIT (768px - 1023px): Top 3D Stage + Grounded Editorial Sheet
+   TABLET PORTRAIT (768px - 1023px)
    --------------------------------------------------------- */
 @media (max-width: 1023px) {
   .chapter-hero__top-meta {
@@ -498,7 +504,7 @@
 
   .chapter-hero__bottom {
     grid-template-columns: 1fr;
-    gap: 20px;
+    gap: 18px;
   }
 
   .chapter-hero__editorial-col {
@@ -507,7 +513,7 @@
   }
 
   .chapter-bridge {
-    min-height: 36svh;
+    min-height: 34svh;
   }
 
   .chapter-bridge__inner {
@@ -540,15 +546,14 @@
     max-width: none;
   }
 
-  /* Grounded full-bleed architectural sheet below the upper 3D showcase — zero clipping! */
   .editorial-stage--arcade {
     background: linear-gradient(
       180deg,
-      rgba(19, 13, 44, 0.72) 0%,
-      rgba(19, 13, 44, 0.96) 24%,
-      #130d2c 100%
+      rgba(22, 30, 74, 0.78) 0%,
+      rgba(22, 30, 74, 0.96) 24%,
+      #161e4a 100%
     );
-    border-top: 1px solid rgba(255, 248, 236, 0.16);
+    border-top: 1px solid rgba(246, 241, 231, 0.18);
     padding: 28px var(--gutter) 44px;
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
@@ -557,9 +562,9 @@
   .editorial-stage--asterism {
     background: linear-gradient(
       180deg,
-      rgba(245, 243, 236, 0.78) 0%,
-      rgba(245, 243, 236, 0.97) 24%,
-      #f5f3ec 100%
+      rgba(246, 241, 231, 0.82) 0%,
+      rgba(246, 241, 231, 0.97) 24%,
+      #f6f1e7 100%
     );
     border-top: 1px solid var(--line-dark);
     padding: 28px var(--gutter) 48px;
@@ -569,20 +574,25 @@
 }
 
 /* ---------------------------------------------------------
-   MOBILE (< 768px): Intentional Portrait Framing, Zero Clipping
+   MOBILE (< 768px): Intentional Portrait Framing
    --------------------------------------------------------- */
 @media (max-width: 767px) {
   .chapter-hero__layout {
     padding-top: calc(var(--header-h) + env(safe-area-inset-top, 0px) + 12px);
-    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
   }
 
   .hero-display {
     font-size: clamp(3.9rem, 18vw, 5.4rem);
   }
 
+  .chapter-hero__editorial-col {
+    padding: 0;
+    gap: 12px;
+  }
+
   .hero-statement {
-    font-size: 15.5px;
+    font-size: 15px;
   }
 
   .chapter--exhibition {

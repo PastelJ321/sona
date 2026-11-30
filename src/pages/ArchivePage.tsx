@@ -1,5 +1,5 @@
 import { ArchiveIndex } from '../components/ArchiveIndex';
-import { SonaLamellaCanvas } from '../components/SonaLamellaCanvas';
+import { SonaWaveCanvas } from '../components/SonaWaveCanvas';
 import { PROJECTS } from '../data/projects';
 
 interface ArchivePageProps {
@@ -12,7 +12,7 @@ export function ArchivePage({ onNavigate }: ArchivePageProps) {
       <section className="editorial-opener">
         <div className="container">
           <div className="editorial-opener__bar mono">
-            <span>[ SONA ARCHIVE ]</span>
+            <span>SONA ARCHIVE</span>
             <span>2026 · {String(PROJECTS.length).padStart(2, '0')} WORKS</span>
           </div>
 
@@ -28,7 +28,7 @@ export function ArchivePage({ onNavigate }: ArchivePageProps) {
                 연도별로 모아 둡니다.
               </p>
               <div className="editorial-opener__strip" aria-hidden="true">
-                <SonaLamellaCanvas variant="archive" />
+                <SonaWaveCanvas variant="archive" />
               </div>
             </div>
           </div>

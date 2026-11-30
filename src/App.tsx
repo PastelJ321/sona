@@ -1,19 +1,19 @@
 import { useEffect, useState } from 'react';
-import { SignalShutter } from './components/SignalShutter';
 import { SiteFooter } from './components/SiteFooter';
 import { SiteNavigation } from './components/SiteNavigation';
+import { WaveTransition } from './components/WaveTransition';
 import { getProjectBySlug } from './data/projects';
 import { useViewportProfile } from './hooks/useViewportProfile';
 import { useRouter } from './lib/router';
 import { AboutPage } from './pages/AboutPage';
 import { ArchivePage } from './pages/ArchivePage';
-import { HomePage, type HomeChapterId } from './pages/HomePage';
+import { HomePage, type HeaderSurfaceTone, type HomeChapterId } from './pages/HomePage';
 import { ProjectDetailPage } from './pages/ProjectDetailPage';
 
 export function App() {
   const viewport = useViewportProfile();
   const { route, navigate, isTransitioning } = useRouter();
-  const [isLightHomeSurface, setIsLightHomeSurface] = useState(false);
+  const [homeHeaderTone, setHomeHeaderTone] = useState<HeaderSurfaceTone>('luminous');
   const [activeHomeChapter, setActiveHomeChapter] = useState<HomeChapterId>('hero');
 
   useEffect(() => {
@@ -29,15 +29,12 @@ export function App() {
     }
   }, [route]);
 
-  const headerTone: 'dark' | 'dark-solid' | 'light' =
+  const headerTone: HeaderSurfaceTone =
     route.view === 'home'
-      ? isLightHomeSurface
-        ? 'light'
-        : 'dark'
-      : route.view === 'about' ||
-          (route.view === 'project' && route.slug === 'seojun-arcade')
-        ? 'dark-solid'
-        : 'light';
+      ? homeHeaderTone
+      : route.view === 'project' && route.slug === 'seojun-arcade'
+        ? 'chromatic'
+        : 'ivory';
 
   return (
     <div
@@ -62,7 +59,7 @@ export function App() {
           <HomePage
             viewport={viewport}
             onNavigate={navigate}
-            onHeaderPolarityChange={setIsLightHomeSurface}
+            onHeaderToneChange={setHomeHeaderTone}
             onActiveChapterChange={setActiveHomeChapter}
           />
         )}
@@ -75,7 +72,7 @@ export function App() {
 
       <SiteFooter onNavigate={navigate} />
 
-      <SignalShutter visible={isTransitioning} />
+      <WaveTransition visible={isTransitioning} />
     </div>
   );
 }

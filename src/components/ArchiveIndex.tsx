@@ -16,11 +16,6 @@ type CategoryFilter = 'all' | '게임' | '소프트웨어';
 type AuthorshipFilter = 'all' | ProjectAuthorship;
 type LayoutMode = 'index' | 'board';
 
-/**
- * Movement 05 — Editorial Typographic Archive (Are.na clarity × monopo london scale × 14islands motion).
- * Replaces generic rounded pill filters & small boxed rows with oversized interactive titles,
- * live hover preview stage with aperture reveal, and clean hairline year indexing.
- */
 export function ArchiveIndex({
   compact = false,
   onOpenProject,
@@ -59,12 +54,11 @@ export function ArchiveIndex({
     const rect = e.currentTarget.getBoundingClientRect();
     const nx = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
     const ny = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
-    setPreviewTilt({ x: nx * 5, y: ny * 4 });
+    setPreviewTilt({ x: nx * 4.5, y: ny * 3.5 });
   };
 
   return (
     <div className="archive-monograph">
-      {/* Minimal Are.na-inspired Underline Filter Rail */}
       <div className="archive-rail">
         <div className="archive-rail__group" role="group" aria-label="분야 필터">
           <span className="archive-rail__label mono">TYPE</span>
@@ -189,7 +183,6 @@ export function ArchiveIndex({
                           <p className="archive-typo-row__tagline">{project.tagline}</p>
                         </div>
 
-                        {/* Mobile/Tablet inline editorial plate */}
                         <button
                           type="button"
                           className="archive-typo-row__mobile-thumb"
@@ -229,7 +222,6 @@ export function ArchiveIndex({
             ))}
           </div>
 
-          {/* Desktop Kinetic Aperture Preview Stage */}
           {activePreview && (
             <aside className="archive-preview-stage" aria-label="선택된 작품 미리보기">
               <div
@@ -238,13 +230,12 @@ export function ArchiveIndex({
                   {
                     '--tilt-x': `${previewTilt.x.toFixed(2)}deg`,
                     '--tilt-y': `${(-previewTilt.y).toFixed(2)}deg`,
-                    '--preview-accent': activePreview.theme.accent,
                   } as React.CSSProperties
                 }
               >
                 <div className="archive-preview-frame__bar mono">
                   <span>FIG. {activePreview.indexLabel}</span>
-                  <span>{activePreview.englishTitle}</span>
+                  <span>{activePreview.creator} · {activePreview.englishTitle}</span>
                 </div>
                 <button
                   type="button"
@@ -271,7 +262,6 @@ export function ArchiveIndex({
           )}
         </div>
       ) : (
-        /* Editorial Asymmetric Plate Board View on /archive */
         <div className="archive-editorial-board">
           {groupedByYear.map(({ year, items }) => (
             <div key={year} className="archive-year-block">
@@ -308,10 +298,7 @@ export function ArchiveIndex({
                         <span>{project.creator}</span>
                       </div>
                       <h3>
-                        <button
-                          type="button"
-                          onClick={() => onOpenProject(project.slug)}
-                        >
+                        <button type="button" onClick={() => onOpenProject(project.slug)}>
                           {project.title}
                         </button>
                       </h3>
@@ -342,10 +329,9 @@ export function ArchiveIndex({
         </div>
       )}
 
-      {/* Quiet Hairline Footnote */}
       <div className="archive-footnote">
         <p className="mono">
-          새 작업물이 완성되면 같은 연도 색인에 이어서 등록합니다.
+          새 작업물이 나오면 같은 연도 목록에 이어서 추가합니다.
         </p>
         {compact && onOpenFullArchive && (
           <button
@@ -353,7 +339,7 @@ export function ArchiveIndex({
             className="editorial-text-link editorial-text-link--dark"
             onClick={onOpenFullArchive}
           >
-            <span>전체 기록 페이지 열기</span>
+            <span>전체 기록 보기</span>
             <span aria-hidden="true">→</span>
           </button>
         )}

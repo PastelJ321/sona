@@ -1,12 +1,12 @@
 import type { ViewportProfile } from '../hooks/useViewportProfile';
 import type { RouteMatch } from '../lib/router';
-import type { HomeChapterId } from '../pages/HomePage';
+import type { HeaderSurfaceTone, HomeChapterId } from '../pages/HomePage';
 import { SonaBrandMark } from './SonaBrandMark';
 
 interface SiteNavigationProps {
   route: RouteMatch;
   viewport: ViewportProfile;
-  headerTone: 'dark' | 'dark-solid' | 'light';
+  headerTone: HeaderSurfaceTone;
   activeHomeChapter: HomeChapterId;
   onNavigate: (to: string, options?: { hash?: string }) => void;
 }
@@ -18,7 +18,7 @@ const NAV_ITEMS = [
 ] as const;
 
 const CHAPTER_LABELS: Record<HomeChapterId, { code: string; name: string }> = {
-  hero: { code: '00', name: 'SONA' },
+  hero: { code: '00', name: 'RESONANT SURFACE' },
   arcade: { code: '01', name: 'SEOJUN ARCADE' },
   asterism: { code: '02', name: 'ASTERISM WRITE' },
   archive: { code: '03', name: 'ARCHIVE' },
@@ -61,7 +61,7 @@ export function SiteNavigation({
 
         {viewport.isDesktop && route.view === 'home' && (
           <div className="site-header__chapter mono" aria-live="polite">
-            <span className="chapter-lamella-bars" aria-hidden="true">
+            <span className="chapter-wave-glyph" aria-hidden="true">
               <i />
               <i />
               <i />

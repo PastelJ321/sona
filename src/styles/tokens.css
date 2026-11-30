@@ -39,39 +39,41 @@
 }
 
 :root {
-  /* Core SONA Material Signal 2.0 Surface & Pigment Palette */
-  --basalt: #090c11;
-  --basalt-elevated: #121722;
-  --basalt-soft: #1d2433;
+  /* Core SONA — RESONANT LIGHT Atmospheric Palette */
+  --warm-rose: #f6c9be;
+  --soft-peach: #f4d2b4;
+  --lavender-mist: #dfcaf1;
+  --sky-reflection: #b8d9f5;
+  --sea-glass: #b9dfd8;
 
-  --porcelain: #f2efe8;
-  --porcelain-paper: #f8f6f0;
-  --porcelain-deep: #e6e2d7;
+  --porcelain: #f6f1e7;
+  --porcelain-paper: #fbf8f3;
+  --porcelain-deep: #ece4d6;
 
-  /* Chromatic Signal Accents */
-  --iris: #5b75ff;
-  --iris-deep: #3751cc;
-  --vermilion: #f4654d;
-  --acid-lime: #d9f56c;
+  --deep-ocean: #274b79;
+  --midnight-ink: #172536;
+  --midnight-elevated: #203248;
 
-  /* Exhibition Atmospheres */
-  --arcade-ground: #140e30;
+  /* Chromatic Pulse Exhibition Palette (서준이네 오락실) */
+  --arcade-ground: #1a2452;
+  --arcade-deep: #11183b;
   --arcade-yellow: #ffd23f;
   --arcade-mint: #5ef2c8;
-  --arcade-pink: #ff77b3;
+  --arcade-pink: #ff70b0;
 
-  --asterism-ground: #f5f3ec;
-  --asterism-cobalt: #405cc8;
+  /* Quiet Resonance Exhibition Palette (Asterism Write) */
+  --asterism-ground: #f6f1e7;
+  --asterism-ocean: #274b79;
 
-  /* Semantic Ink & Architectural Hairlines */
-  --ink-dark: #11141a;
-  --ink-dark-muted: #505868;
-  --ink-light: #f2efe8;
-  --ink-light-muted: rgba(242, 239, 232, 0.7);
-  --line-dark: rgba(17, 20, 26, 0.14);
-  --line-dark-strong: rgba(17, 20, 26, 0.34);
-  --line-light: rgba(242, 239, 232, 0.16);
-  --line-light-strong: rgba(242, 239, 232, 0.36);
+  /* Semantic Ink & Hairlines */
+  --ink-dark: #172536;
+  --ink-dark-muted: #4b5e73;
+  --ink-light: #f6f1e7;
+  --ink-light-muted: rgba(246, 241, 231, 0.76);
+  --line-dark: rgba(23, 37, 54, 0.14);
+  --line-dark-strong: rgba(23, 37, 54, 0.34);
+  --line-light: rgba(246, 241, 231, 0.18);
+  --line-light-strong: rgba(246, 241, 231, 0.42);
 
   /* Typography */
   --font-sans: 'IBM Plex Sans KR', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
@@ -86,8 +88,8 @@
   --radius-md: 12px;
   --radius-pill: 999px;
 
-  /* Unified Motion Curves */
+  /* Unified Fluid Motion Curves */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-tactile: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-shutter: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-wave: cubic-bezier(0.65, 0, 0.35, 1);
 }
