@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { SonaWaveCanvas, type WaveAccentMood } from '../components/SonaWaveCanvas';
+import { WaveRevealImage } from '../components/WaveRevealImage';
 import { PROJECTS, getProjectBySlug, type ProjectEntry } from '../data/projects';
 import { useMagneticSignal } from '../motion/SignalMotion';
 
@@ -39,16 +41,25 @@ interface ExhibitionPageProps {
   onNavigate: (to: string, options?: { hash?: string }) => void;
 }
 
+const ARCADE_WAVE_MOODS: WaveAccentMood[] = ['arcade', 'arcade-mint', 'arcade-yellow'];
+
 /* ============================================================================
-   EXHIBITION 01 — SEOJUN ARCADE (Chromatic Pulse, Creator: 염서준)
+   EXHIBITION 01 — SEOJUN ARCADE (Chromatic Pulse & Tactile Switches, Creator: 염서준)
    ============================================================================ */
 function ArcadeExhibitionPage({ project, nextProject, onNavigate }: ExhibitionPageProps) {
   const [selectedShot, setSelectedShot] = useState(0);
+  const [pulseToken, setPulseToken] = useState(0);
   const primaryCtaRef = useMagneticSignal<HTMLAnchorElement>(6);
   const currentShot = project.screenshots[selectedShot] ?? project.screenshots[0];
+  const activeMood = ARCADE_WAVE_MOODS[selectedShot] ?? 'arcade';
+
+  const handleSelectShot = (idx: number) => {
+    setSelectedShot(idx);
+    setPulseToken((n) => n + 1);
+  };
 
   return (
-    <article className="case-exhibition case-exhibition--arcade">
+    <article className={`case-exhibition case-exhibition--arcade case-arcade-mood--${selectedShot}`}>
       <section className="arcade-case-hero">
         <div className="container">
           <div className="case-topbar mono">
@@ -60,7 +71,9 @@ function ArcadeExhibitionPage({ project, nextProject, onNavigate }: ExhibitionPa
               ← SONA 홈
             </button>
             <span>WORK {project.indexLabel} / 02</span>
-            <span>{project.creator} · {project.year}</span>
+            <span>
+              {project.creator} · {project.year}
+            </span>
           </div>
 
           <div className="arcade-case-hero__head">
@@ -102,6 +115,15 @@ function ArcadeExhibitionPage({ project, nextProject, onNavigate }: ExhibitionPa
             </div>
           </div>
 
+          {/* Live Chromatic Pulse Wavefield Strip reacting to game switches */}
+          <div className="case-wave-strip case-wave-strip--arcade" aria-hidden="true">
+            <SonaWaveCanvas
+              variant="arcade"
+              accentMood={activeMood}
+              pulseToken={pulseToken}
+            />
+          </div>
+
           <div className="arcade-cinema">
             <div className="arcade-cinema__frame">
               <div className="arcade-cinema__chrome mono">
@@ -109,12 +131,13 @@ function ArcadeExhibitionPage({ project, nextProject, onNavigate }: ExhibitionPa
                 <span>{project.externalUrl.replace(/^https?:\/\//, '')}</span>
               </div>
               <div className="arcade-cinema__viewport">
-                <img
-                  key={currentShot.id}
+                <WaveRevealImage
                   src={currentShot.src}
                   alt={currentShot.alt}
+                  revealKey={currentShot.id}
                   width={currentShot.width}
                   height={currentShot.height}
+                  tone="arcade"
                 />
               </div>
               <div className="arcade-cinema__caption">
@@ -130,10 +153,14 @@ function ArcadeExhibitionPage({ project, nextProject, onNavigate }: ExhibitionPa
                   type="button"
                   role="tab"
                   aria-selected={idx === selectedShot}
-                  className={`arcade-switch-btn ${idx === selectedShot ? 'is-active' : ''}`}
-                  onClick={() => setSelectedShot(idx)}
+                  className={`arcade-switch-btn arcade-switch-btn--${idx} ${
+                    idx === selectedShot ? 'is-active' : ''
+                  }`}
+                  onClick={() => handleSelectShot(idx)}
                 >
-                  <span className="mono">0{idx + 1} · {shot.badge}</span>
+                  <span className="mono">
+                    0{idx + 1} · {shot.badge}
+                  </span>
                   <strong>{shot.label}</strong>
                 </button>
               ))}
@@ -191,7 +218,9 @@ function ArcadeExhibitionPage({ project, nextProject, onNavigate }: ExhibitionPa
             <dl className="case-ruled-list">
               <div>
                 <dt className="mono">제작자</dt>
-                <dd>{project.creator} ({project.creatorRole})</dd>
+                <dd>
+                  {project.creator} ({project.creatorRole})
+                </dd>
               </div>
               <div>
                 <dt className="mono">주소</dt>
@@ -203,7 +232,9 @@ function ArcadeExhibitionPage({ project, nextProject, onNavigate }: ExhibitionPa
               </div>
               {project.highlights.map((hl) => (
                 <div key={hl.index}>
-                  <dt className="mono">{hl.index} · {hl.title}</dt>
+                  <dt className="mono">
+                    {hl.index} · {hl.title}
+                  </dt>
                   <dd>{hl.body}</dd>
                 </div>
               ))}
@@ -222,13 +253,64 @@ function ArcadeExhibitionPage({ project, nextProject, onNavigate }: ExhibitionPa
 }
 
 /* ============================================================================
-   EXHIBITION 02 — ASTERISM WRITE (Quiet Resonance, Creator: 안성주)
+   EXHIBITION 02 — ASTERISM WRITE (Paper, Glass & Quiet Daylight, Creator: 안성주)
    ============================================================================ */
 function AsterismExhibitionPage({ project, nextProject, onNavigate }: ExhibitionPageProps) {
   const [selectedShot, setSelectedShot] = useState(0);
+  const [pulseToken, setPulseToken] = useState(0);
+  const [paperHover, setPaperHover] = useState<{ curl: number; glintX: number }>({
+    curl: 0,
+    glintX: 50,
+  });
+  const dragStartRef = useRef<{ x: number; y: number } | null>(null);
+
   const primaryCtaRef = useMagneticSignal<HTMLAnchorElement>(6);
   const currentShot = project.screenshots[selectedShot] ?? project.screenshots[0];
   const isTallPdf = currentShot.height > currentShot.width;
+
+  const handleSelectShot = (idx: number) => {
+    const len = project.screenshots.length;
+    const safe = ((idx % len) + len) % len;
+    setSelectedShot(safe);
+    setPulseToken((n) => n + 1);
+  };
+
+  const handlePlatePointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    if (e.pointerType !== 'mouse') return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
+    const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / Math.max(1, rect.height)));
+    // Corner lift intensifies naturally as cursor nears top-right corner of the proof sheet
+    const cornerProx = Math.pow(nx, 1.4) * Math.pow(1 - ny, 1.2);
+    setPaperHover({ curl: Math.min(1, 0.22 + cornerProx * 0.95), glintX: nx * 100 });
+  };
+
+  const handlePlatePointerDown = (e: React.PointerEvent<HTMLElement>) => {
+    dragStartRef.current = { x: e.clientX, y: e.clientY };
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // ignore synthetic pointer events
+    }
+  };
+
+  const handlePlatePointerUp = (e: React.PointerEvent<HTMLElement>) => {
+    const start = dragStartRef.current;
+    dragStartRef.current = null;
+    try {
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      }
+    } catch {
+      // ignore
+    }
+    if (!start) return;
+    const dx = e.clientX - start.x;
+    const dy = e.clientY - start.y;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+      handleSelectShot(selectedShot + (dx < 0 ? 1 : -1));
+    }
+  };
 
   return (
     <article className="case-exhibition case-exhibition--asterism">
@@ -243,7 +325,9 @@ function AsterismExhibitionPage({ project, nextProject, onNavigate }: Exhibition
               ← SONA 홈
             </button>
             <span>WORK {project.indexLabel} / 02</span>
-            <span>{project.creator} · {project.status}</span>
+            <span>
+              {project.creator} · {project.status}
+            </span>
           </div>
 
           <div className="asterism-case-spread">
@@ -308,6 +392,11 @@ function AsterismExhibitionPage({ project, nextProject, onNavigate }: Exhibition
             </div>
           </div>
 
+          {/* Quiet Daylight Porcelain-Sea-Glass Wave Ribbon */}
+          <div className="case-wave-strip case-wave-strip--asterism" aria-hidden="true">
+            <SonaWaveCanvas variant="asterism" pulseToken={pulseToken} />
+          </div>
+
           <div className="proof-viewer">
             <div className="proof-viewer__tabs" role="tablist" aria-label="편집기 화면 선택">
               {project.screenshots.map((shot, idx) => (
@@ -317,7 +406,7 @@ function AsterismExhibitionPage({ project, nextProject, onNavigate }: Exhibition
                   role="tab"
                   aria-selected={idx === selectedShot}
                   className={`proof-tab ${idx === selectedShot ? 'is-active' : ''}`}
-                  onClick={() => setSelectedShot(idx)}
+                  onClick={() => handleSelectShot(idx)}
                 >
                   <span className="mono">FIG. 0{idx + 1}</span>
                   <strong>{shot.label}</strong>
@@ -326,16 +415,35 @@ function AsterismExhibitionPage({ project, nextProject, onNavigate }: Exhibition
               ))}
             </div>
 
-            <figure className={`proof-viewer__plate ${isTallPdf ? 'is-tall' : ''}`}>
-              <img
-                key={currentShot.id}
+            <figure
+              className={`proof-viewer__plate ${isTallPdf ? 'is-tall' : ''}`}
+              onDragStart={(e) => e.preventDefault()}
+              onPointerMove={handlePlatePointerMove}
+              onPointerLeave={() => setPaperHover({ curl: 0, glintX: 50 })}
+              onPointerDown={handlePlatePointerDown}
+              onPointerUp={handlePlatePointerUp}
+              style={
+                {
+                  '--paper-curl': paperHover.curl.toFixed(3),
+                  '--glass-glint-x': `${paperHover.glintX.toFixed(1)}%`,
+                } as React.CSSProperties
+              }
+            >
+              <div className="proof-viewer__paper-corner" aria-hidden="true" />
+              <div className="proof-viewer__glass-band" aria-hidden="true" />
+              <WaveRevealImage
                 src={currentShot.src}
                 alt={currentShot.alt}
+                revealKey={currentShot.id}
                 width={currentShot.width}
                 height={currentShot.height}
+                tone="asterism"
+                className="proof-viewer__media"
               />
               <figcaption className="proof-viewer__caption">
-                <span className="mono">FIG. 0{selectedShot + 1} · {currentShot.badge}</span>
+                <span className="mono">
+                  FIG. 0{selectedShot + 1} · {currentShot.badge}
+                </span>
                 <span>{currentShot.caption}</span>
               </figcaption>
             </figure>
@@ -379,11 +487,15 @@ function AsterismExhibitionPage({ project, nextProject, onNavigate }: Exhibition
               <dl className="case-ruled-list">
                 <div>
                   <dt className="mono">제작자</dt>
-                  <dd>{project.creator} ({project.creatorRole})</dd>
+                  <dd>
+                    {project.creator} ({project.creatorRole})
+                  </dd>
                 </div>
                 {project.highlights.map((hl) => (
                   <div key={hl.index}>
-                    <dt className="mono">{hl.index} · {hl.title}</dt>
+                    <dt className="mono">
+                      {hl.index} · {hl.title}
+                    </dt>
                     <dd>{hl.body}</dd>
                   </div>
                 ))}

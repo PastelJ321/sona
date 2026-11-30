@@ -1,6 +1,7 @@
 import { CLUB_INFO } from '../data/club';
 import { PROJECTS } from '../data/projects';
 import { useMagneticSignal } from '../motion/SignalMotion';
+import { ResonantFieldSignature } from './ResonantFieldSignature';
 import { SonaBrandMark } from './SonaBrandMark';
 
 interface SiteFooterProps {
@@ -21,7 +22,6 @@ export function SiteFooter({ onNavigate }: SiteFooterProps) {
 
   return (
     <footer className="site-footer">
-      {/* Resonant Light Atmospheric Horizon Spectrum Ribbon */}
       <div className="site-footer__spectrum" aria-hidden="true" />
 
       <div className="container site-footer__inner">
@@ -122,9 +122,12 @@ export function SiteFooter({ onNavigate }: SiteFooterProps) {
         </div>
 
         <div className="site-footer__monument">
-          <span className="site-footer__wordmark" aria-hidden="true">
-            SONA
-          </span>
+          <div className="site-footer__wordmark-row">
+            <span className="site-footer__wordmark" aria-hidden="true">
+              SONA
+            </span>
+            <ResonantFieldSignature variant="footer" className="site-footer__signature" />
+          </div>
           <div className="site-footer__bottom-bar">
             <p className="mono">SONA · YANGIL HIGH SCHOOL CODING CLUB · 2026</p>
             <button

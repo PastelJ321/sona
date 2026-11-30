@@ -12,7 +12,7 @@ import { ProjectDetailPage } from './pages/ProjectDetailPage';
 
 export function App() {
   const viewport = useViewportProfile();
-  const { route, navigate, isTransitioning } = useRouter();
+  const { route, navigate, isTransitioning, transitionMood } = useRouter();
   const [homeHeaderTone, setHomeHeaderTone] = useState<HeaderSurfaceTone>('luminous');
   const [activeHomeChapter, setActiveHomeChapter] = useState<HomeChapterId>('hero');
 
@@ -72,7 +72,7 @@ export function App() {
 
       <SiteFooter onNavigate={navigate} />
 
-      <WaveTransition visible={isTransitioning} />
+      <WaveTransition visible={isTransitioning} mood={transitionMood} />
     </div>
   );
 }

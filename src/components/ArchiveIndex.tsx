@@ -5,11 +5,13 @@ import {
   type ProjectAuthorship,
   type ProjectEntry,
 } from '../data/projects';
+import { WaveRevealImage } from './WaveRevealImage';
 
 interface ArchiveIndexProps {
   compact?: boolean;
   onOpenProject: (slug: string) => void;
   onOpenFullArchive?: () => void;
+  onFocusProject?: (projectId: string) => void;
 }
 
 type CategoryFilter = 'all' | '게임' | '소프트웨어';
@@ -20,6 +22,7 @@ export function ArchiveIndex({
   compact = false,
   onOpenProject,
   onOpenFullArchive,
+  onFocusProject,
 }: ArchiveIndexProps) {
   const [category, setCategory] = useState<CategoryFilter>('all');
   const [authorship, setAuthorship] = useState<AuthorshipFilter>('all');
@@ -49,12 +52,19 @@ export function ArchiveIndex({
   const activePreview: ProjectEntry | undefined =
     filtered.find((p) => p.id === hoveredId) ?? filtered[0] ?? PROJECTS[0];
 
+  const handleFocus = (projectId: string) => {
+    if (projectId !== hoveredId) {
+      setHoveredId(projectId);
+      onFocusProject?.(projectId);
+    }
+  };
+
   const handleRowMove = (e: React.PointerEvent<HTMLElement>) => {
     if (e.pointerType !== 'mouse') return;
     const rect = e.currentTarget.getBoundingClientRect();
     const nx = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
     const ny = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
-    setPreviewTilt({ x: nx * 4.5, y: ny * 3.5 });
+    setPreviewTilt({ x: nx * 5.2, y: ny * 3.8 });
   };
 
   return (
@@ -150,11 +160,12 @@ export function ArchiveIndex({
                 <ol className="archive-typo-list">
                   {items.map((project) => {
                     const isFocused = activePreview?.id === project.id;
+                    const accentTone = project.id === 'seojun-arcade' ? 'arcade' : 'asterism';
                     return (
                       <li
                         key={project.id}
-                        className={`archive-typo-row ${isFocused ? 'is-focused' : ''}`}
-                        onPointerEnter={() => setHoveredId(project.id)}
+                        className={`archive-typo-row archive-typo-row--${accentTone} ${isFocused ? 'is-focused' : ''}`}
+                        onPointerEnter={() => handleFocus(project.id)}
                         onPointerMove={handleRowMove}
                         onPointerLeave={() => setPreviewTilt({ x: 0, y: 0 })}
                       >
@@ -171,7 +182,7 @@ export function ArchiveIndex({
                             <button
                               type="button"
                               className="archive-typo-row__btn"
-                              onFocus={() => setHoveredId(project.id)}
+                              onFocus={() => handleFocus(project.id)}
                               onClick={() => onOpenProject(project.slug)}
                             >
                               <span>{project.title}</span>
@@ -225,7 +236,9 @@ export function ArchiveIndex({
           {activePreview && (
             <aside className="archive-preview-stage" aria-label="선택된 작품 미리보기">
               <div
-                className="archive-preview-frame"
+                className={`archive-preview-frame archive-preview-frame--${
+                  activePreview.id === 'seojun-arcade' ? 'arcade' : 'asterism'
+                }`}
                 style={
                   {
                     '--tilt-x': `${previewTilt.x.toFixed(2)}deg`,
@@ -235,7 +248,9 @@ export function ArchiveIndex({
               >
                 <div className="archive-preview-frame__bar mono">
                   <span>FIG. {activePreview.indexLabel}</span>
-                  <span>{activePreview.creator} · {activePreview.englishTitle}</span>
+                  <span>
+                    {activePreview.creator} · {activePreview.englishTitle}
+                  </span>
                 </div>
                 <button
                   type="button"
@@ -243,10 +258,11 @@ export function ArchiveIndex({
                   onClick={() => onOpenProject(activePreview.slug)}
                   aria-label={`${activePreview.title} 상세 페이지로 이동`}
                 >
-                  <img
-                    key={activePreview.id}
+                  <WaveRevealImage
                     src={activePreview.artwork.coverSrc}
                     alt={activePreview.artwork.coverAlt}
+                    revealKey={activePreview.id}
+                    tone={activePreview.id === 'seojun-arcade' ? 'arcade' : 'asterism'}
                   />
                 </button>
                 <div className="archive-preview-frame__foot">
@@ -276,6 +292,7 @@ export function ArchiveIndex({
                   <article
                     key={project.id}
                     className={`archive-plate ${idx % 2 === 1 ? 'archive-plate--offset' : ''}`}
+                    onPointerEnter={() => handleFocus(project.id)}
                   >
                     <button
                       type="button"
@@ -284,11 +301,12 @@ export function ArchiveIndex({
                       aria-label={`${project.title} 자세히 보기`}
                     >
                       <span className="archive-plate__corner mono">{project.indexLabel}</span>
-                      <img
+                      <WaveRevealImage
                         src={project.artwork.coverSrc}
                         alt={project.artwork.coverAlt}
+                        revealKey={`${project.id}-board`}
+                        tone={project.id === 'seojun-arcade' ? 'arcade' : 'asterism'}
                         loading="lazy"
-                        decoding="async"
                       />
                     </button>
                     <div className="archive-plate__body">

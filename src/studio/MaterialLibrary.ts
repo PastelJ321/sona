@@ -125,6 +125,10 @@ function generateMicroGrainHeight(size: number, seed: number): Float32Array {
   return out;
 }
 
+/**
+ * Generates high-contrast, tactile cotton-rag archival paper textures with subtle deckle-edge
+ * vignette so every individual paper folio separates crisply against Porcelain daylight.
+ */
 function createEditorialFolioTexture(variant: 'grid' | 'manuscript' | 'formula'): THREE.CanvasTexture {
   const w = 512;
   const h = 680;
@@ -133,78 +137,103 @@ function createEditorialFolioTexture(variant: 'grid' | 'manuscript' | 'formula')
   canvas.height = h;
   const ctx = canvas.getContext('2d')!;
 
-  ctx.fillStyle = '#FCF9F3';
+  // Warm tactile museum cotton rag base (richer than background so sheets read cleanly!)
+  ctx.fillStyle = '#F7F1E6';
   ctx.fillRect(0, 0, w, h);
 
+  // Subtle paper fiber grain
   const rand = mulberry32(variant === 'grid' ? 771 : variant === 'manuscript' ? 882 : 993);
-  for (let i = 0; i < 1600; i++) {
+  for (let i = 0; i < 2200; i++) {
     const x = rand() * w;
     const y = rand() * h;
-    const alpha = 0.015 + rand() * 0.025;
-    ctx.fillStyle = rand() > 0.5 ? `rgba(110,104,92,${alpha})` : `rgba(255,255,255,${alpha})`;
-    ctx.fillRect(x, y, 2 + rand() * 4, 1);
+    const alpha = 0.02 + rand() * 0.032;
+    ctx.fillStyle = rand() > 0.5 ? `rgba(118,105,88,${alpha})` : `rgba(255,255,255,${alpha})`;
+    ctx.fillRect(x, y, 2 + rand() * 5, 1);
   }
 
-  ctx.strokeStyle = 'rgba(23, 37, 54, 0.1)';
-  ctx.lineWidth = 1;
-  ctx.strokeRect(42, 46, w - 84, h - 92);
+  // Crisp subtle outer edge shading gives physical paper thickness against bright sky
+  const edgeGrad = ctx.createLinearGradient(0, 0, w, h);
+  edgeGrad.addColorStop(0, 'rgba(255,255,255,0.22)');
+  edgeGrad.addColorStop(0.7, 'rgba(23,37,54,0.0)');
+  edgeGrad.addColorStop(1, 'rgba(39,75,121,0.075)');
+  ctx.fillStyle = edgeGrad;
+  ctx.fillRect(0, 0, w, h);
 
+  ctx.strokeStyle = 'rgba(23, 37, 54, 0.22)';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(1.5, 1.5, w - 3, h - 3);
+
+  ctx.strokeStyle = 'rgba(23, 37, 54, 0.14)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(40, 44, w - 80, h - 88);
+
+  // Editorial header register mark
   ctx.fillStyle = '#274B79';
-  ctx.fillRect(58, 70, 68, 4);
-  ctx.fillStyle = 'rgba(23, 37, 54, 0.42)';
-  ctx.font = '500 13px monospace';
+  ctx.fillRect(58, 68, 76, 5);
+  ctx.fillStyle = 'rgba(23, 37, 54, 0.62)';
+  ctx.font = '600 13px monospace';
   ctx.fillText(
     variant === 'manuscript' ? 'ASTW · 01' : variant === 'formula' ? 'PDF · NOTE' : 'GRID · A4',
-    w - 134,
-    78,
+    w - 140,
+    76,
   );
 
   if (variant === 'manuscript') {
     ctx.fillStyle = '#172536';
-    ctx.fillRect(58, 108, 220, 11);
-    ctx.fillStyle = 'rgba(23, 37, 54, 0.17)';
+    ctx.fillRect(58, 108, 240, 12);
+    ctx.fillStyle = 'rgba(23, 37, 54, 0.28)';
     for (let i = 0; i < 11; i++) {
       const y = 148 + i * 24;
-      const lineW = i === 4 || i === 10 ? 240 : 376;
-      ctx.fillRect(58, y, lineW, 3);
+      const lineW = i === 4 || i === 10 ? 248 : 380;
+      ctx.fillRect(58, y, lineW, 3.5);
     }
-    ctx.strokeStyle = 'rgba(39, 75, 121, 0.24)';
-    ctx.strokeRect(58, 438, 394, 140);
+    ctx.fillStyle = 'rgba(184, 217, 245, 0.35)';
+    ctx.fillRect(58, 438, 394, 38);
+    ctx.strokeStyle = 'rgba(39, 75, 121, 0.42)';
+    ctx.lineWidth = 1.4;
+    ctx.strokeRect(58, 438, 394, 144);
     ctx.beginPath();
     ctx.moveTo(58, 476);
     ctx.lineTo(452, 476);
     ctx.moveTo(190, 438);
-    ctx.lineTo(190, 578);
+    ctx.lineTo(190, 582);
     ctx.moveTo(322, 438);
-    ctx.lineTo(322, 578);
+    ctx.lineTo(322, 582);
     ctx.stroke();
   } else if (variant === 'formula') {
-    ctx.fillStyle = 'rgba(184, 217, 245, 0.36)';
-    ctx.fillRect(58, 134, 340, 34);
+    ctx.fillStyle = 'rgba(184, 217, 245, 0.52)';
+    ctx.fillRect(58, 132, 356, 38);
     ctx.fillStyle = '#274B79';
-    ctx.fillRect(58, 134, 4, 34);
+    ctx.fillRect(58, 132, 5, 38);
 
-    ctx.strokeStyle = 'rgba(23, 37, 54, 0.12)';
+    // Subtle yellow highlighter annotation strip (PDF pen & highlighter feel)
+    ctx.fillStyle = 'rgba(246, 201, 190, 0.52)';
+    ctx.fillRect(58, 266, 260, 18);
+
+    ctx.strokeStyle = 'rgba(23, 37, 54, 0.16)';
     for (let row = 0; row < 12; row++) {
-      const y = 212 + row * 30;
+      const y = 210 + row * 30;
       ctx.beginPath();
       ctx.moveTo(58, y);
       ctx.lineTo(w - 58, y);
       ctx.stroke();
     }
-    ctx.strokeStyle = 'rgba(39, 75, 121, 0.68)';
-    ctx.lineWidth = 2.6;
+    ctx.strokeStyle = 'rgba(39, 75, 121, 0.85)';
+    ctx.lineWidth = 3.0;
     ctx.beginPath();
-    ctx.moveTo(88, 354);
-    ctx.bezierCurveTo(160, 312, 240, 408, 368, 326);
+    ctx.moveTo(84, 354);
+    ctx.bezierCurveTo(160, 304, 248, 412, 376, 322);
     ctx.stroke();
   } else {
-    ctx.fillStyle = 'rgba(23, 37, 54, 0.15)';
+    ctx.fillStyle = 'rgba(39, 75, 121, 0.24)';
     for (let gy = 110; gy < h - 70; gy += 28) {
       for (let gx = 64; gx < w - 58; gx += 28) {
-        ctx.fillRect(gx, gy, 1.5, 1.5);
+        ctx.fillRect(gx, gy, 2, 2);
       }
     }
+    ctx.strokeStyle = 'rgba(39, 75, 121, 0.28)';
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(92, 166, 328, 224);
   }
 
   const tex = new THREE.CanvasTexture(canvas);
@@ -234,12 +263,10 @@ export class MaterialLibrary {
   private readonly textures: THREE.Texture[] = [];
   private readonly materials: THREE.Material[] = [];
 
-  // Resonant Light Hero Optical Materials (Pearlescent & Thin-Film Iridescent)
-  public readonly pearlescentCore: THREE.MeshPhysicalMaterial;
-  public readonly iridescentGlassRim: THREE.MeshPhysicalMaterial;
-  public readonly opticalMembraneRose: THREE.MeshPhysicalMaterial;
-  public readonly opticalMembraneSky: THREE.MeshPhysicalMaterial;
-  public readonly opticalMembraneLavender: THREE.MeshPhysicalMaterial;
+  // Resonant Light 2.0 Hero Architectural Ceramic, Pearlescent & Optical Materials
+  public readonly satinCeramicShell: THREE.MeshPhysicalMaterial;
+  public readonly pearlescentLensCore: THREE.MeshPhysicalMaterial;
+  public readonly iridescentMetalArc: THREE.MeshPhysicalMaterial;
 
   // Exhibition Tactile Materials (Arcade & Asterism)
   public readonly brushedAluminum: THREE.MeshPhysicalMaterial;
@@ -264,11 +291,14 @@ export class MaterialLibrary {
     const grainH = generateMicroGrainHeight(texSize, 9103);
     const paperH = generateMicroGrainHeight(texSize, 3371);
 
-    const brushedNormal = buildNormalTextureFromHeight(brushedH, texSize, 1.45, [2, 2]);
+    const brushedNormal = buildNormalTextureFromHeight(brushedH, texSize, 1.5, [2, 2]);
     const brushedRough = buildGrayTexture(brushedH, texSize, 0.14, 0.3, [2, 2]);
 
     const beadNormal = buildNormalTextureFromHeight(grainH, texSize, 0.95, [3, 3]);
-    const beadRough = buildGrayTexture(grainH, texSize, 0.2, 0.36, [3, 3]);
+    const beadRough = buildGrayTexture(grainH, texSize, 0.2, 0.38, [3, 3]);
+
+    const ceramicNormal = buildNormalTextureFromHeight(grainH, texSize, 0.36, [4, 4]);
+    const ceramicRough = buildGrayTexture(grainH, texSize, 0.14, 0.28, [4, 4]);
 
     const paperBump = buildGrayTexture(paperH, texSize, 0.2, 0.85, [2, 2]);
     const paperRough = buildGrayTexture(paperH, texSize, 0.76, 0.9, [2, 2]);
@@ -283,6 +313,8 @@ export class MaterialLibrary {
       brushedRough,
       beadNormal,
       beadRough,
+      ceramicNormal,
+      ceramicRough,
       paperBump,
       paperRough,
       texManuscript,
@@ -291,163 +323,135 @@ export class MaterialLibrary {
       this.contactShadowTex,
     );
 
-    // 1. Resonant Light Pearlescent Sphere (rich dimensional rose-sky-ocean pearl sheen, zero flat white!)
-    this.pearlescentCore = new THREE.MeshPhysicalMaterial({
-      color: 0xdce5f2,
-      metalness: 0.42,
-      roughness: 0.11,
-      iridescence: 1.0,
-      iridescenceIOR: 1.44,
-      iridescenceThicknessRange: [220, 560],
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.04,
-      sheen: 0.8,
-      sheenColor: new THREE.Color(0xf6b8ab),
-      sheenRoughness: 0.28,
-      envMapIntensity: 1.45,
+    // 1. Satin Architectural Ceramic-Alabaster Shell (tactile porcelain glaze with subtle rose-sky sheen)
+    this.satinCeramicShell = new THREE.MeshPhysicalMaterial({
+      color: 0xe9e1dc,
+      metalness: 0.12,
+      roughness: 1.0,
+      roughnessMap: ceramicRough,
+      normalMap: ceramicNormal,
+      normalScale: new THREE.Vector2(0.14, 0.14),
+      clearcoat: 0.82,
+      clearcoatRoughness: 0.08,
+      iridescence: 0.58,
+      iridescenceIOR: 1.38,
+      iridescenceThicknessRange: [180, 460],
+      sheen: 0.65,
+      sheenColor: new THREE.Color(0xf6c9be),
+      sheenRoughness: 0.36,
+      envMapIntensity: 1.38,
     });
 
-    this.iridescentGlassRim = new THREE.MeshPhysicalMaterial({
-      color: 0x3b6396,
-      metalness: 0.72,
-      roughness: 0.1,
+    // 2. Sculpted Optical Lenticular Lens Core (refractive pearlescent crystal)
+    this.pearlescentLensCore = new THREE.MeshPhysicalMaterial({
+      color: 0xdcebf8,
+      metalness: 0.34,
+      roughness: 0.06,
       iridescence: 1.0,
       iridescenceIOR: 1.48,
       iridescenceThicknessRange: [240, 580],
       clearcoat: 1.0,
-      clearcoatRoughness: 0.04,
-      transparent: true,
-      opacity: 0.92,
+      clearcoatRoughness: 0.03,
+      sheen: 0.55,
+      sheenColor: new THREE.Color(0xf4c2b6),
+      envMapIntensity: 1.65,
     });
 
-    // 2. Three Sculpted Translucent Iridescent Optical Wave Membranes (crisp Fresnel contrast against pastel sky)
-    this.opticalMembraneRose = new THREE.MeshPhysicalMaterial({
-      color: 0xefa597,
-      metalness: 0.24,
-      roughness: 0.1,
-      transparent: true,
-      opacity: 0.78,
-      iridescence: 1.0,
-      iridescenceIOR: 1.42,
-      iridescenceThicknessRange: [180, 500],
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.04,
-      side: THREE.DoubleSide,
-      depthWrite: false,
+    // 3. Machined Deep-Ocean Iridescent Phase Arc (architectural contrast element)
+    this.iridescentMetalArc = new THREE.MeshPhysicalMaterial({
+      color: 0x264875,
+      metalness: 0.88,
+      roughness: 0.14,
+      normalMap: brushedNormal,
+      normalScale: new THREE.Vector2(0.18, 0.18),
+      iridescence: 0.85,
+      iridescenceIOR: 1.46,
+      iridescenceThicknessRange: [220, 520],
+      clearcoat: 0.9,
+      clearcoatRoughness: 0.06,
       envMapIntensity: 1.5,
     });
 
-    this.opticalMembraneSky = new THREE.MeshPhysicalMaterial({
-      color: 0x7cb6eb,
-      metalness: 0.26,
-      roughness: 0.09,
-      transparent: true,
-      opacity: 0.74,
-      iridescence: 1.0,
-      iridescenceIOR: 1.46,
-      iridescenceThicknessRange: [260, 580],
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.04,
-      side: THREE.DoubleSide,
-      depthWrite: false,
-      envMapIntensity: 1.55,
-    });
-
-    this.opticalMembraneLavender = new THREE.MeshPhysicalMaterial({
-      color: 0xb998e6,
-      metalness: 0.22,
-      roughness: 0.11,
-      transparent: true,
-      opacity: 0.68,
-      iridescence: 1.0,
-      iridescenceIOR: 1.44,
-      iridescenceThicknessRange: [220, 540],
-      clearcoat: 0.95,
-      clearcoatRoughness: 0.06,
-      side: THREE.DoubleSide,
-      depthWrite: false,
-      envMapIntensity: 1.45,
-    });
-
-    // 3. Exhibition Hardware, Paper & Crystal Prism Materials
+    // 4. Exhibition Hardware, Paper & Crystal Prism Materials
     this.brushedAluminum = new THREE.MeshPhysicalMaterial({
-      color: 0xe6eaf2,
+      color: 0xe3e8f1,
       metalness: 0.92,
       roughness: 1.0,
       roughnessMap: brushedRough,
       normalMap: brushedNormal,
-      normalScale: new THREE.Vector2(0.32, 0.32),
-      anisotropy: 0.78,
-      clearcoat: 0.28,
-      clearcoatRoughness: 0.2,
+      normalScale: new THREE.Vector2(0.34, 0.34),
+      anisotropy: 0.8,
+      clearcoat: 0.3,
+      clearcoatRoughness: 0.18,
     });
 
     this.anodizedBasalt = new THREE.MeshPhysicalMaterial({
-      color: 0x223048,
+      color: 0x1d2b42,
       metalness: 0.82,
       roughness: 1.0,
       roughnessMap: beadRough,
       normalMap: beadNormal,
-      normalScale: new THREE.Vector2(0.22, 0.22),
-      clearcoat: 0.45,
-      clearcoatRoughness: 0.2,
+      normalScale: new THREE.Vector2(0.24, 0.24),
+      clearcoat: 0.48,
+      clearcoatRoughness: 0.18,
     });
 
     this.anodizedIris = new THREE.MeshPhysicalMaterial({
-      color: 0x2f5a94,
-      metalness: 0.84,
+      color: 0x29548d,
+      metalness: 0.85,
       roughness: 1.0,
       roughnessMap: brushedRough,
       normalMap: brushedNormal,
-      normalScale: new THREE.Vector2(0.26, 0.26),
-      anisotropy: 0.68,
-      clearcoat: 0.65,
-      clearcoatRoughness: 0.14,
+      normalScale: new THREE.Vector2(0.28, 0.28),
+      anisotropy: 0.7,
+      clearcoat: 0.68,
+      clearcoatRoughness: 0.12,
     });
 
     this.machinedChrome = new THREE.MeshPhysicalMaterial({
       color: 0xf6f8fd,
       metalness: 0.98,
-      roughness: 0.06,
+      roughness: 0.05,
       normalMap: brushedNormal,
       normalScale: new THREE.Vector2(0.06, 0.06),
-      clearcoat: 0.9,
-      clearcoatRoughness: 0.04,
+      clearcoat: 0.92,
+      clearcoatRoughness: 0.03,
     });
 
     this.crystalPrismGlass = new THREE.MeshPhysicalMaterial({
-      color: 0xeef7f8,
-      metalness: 0.02,
+      color: 0xe5f4f8,
+      metalness: 0.04,
       roughness: 0.02,
-      transmission: 0.88,
-      ior: 1.56,
-      thickness: 1.35,
-      attenuationColor: new THREE.Color(0x9bcce8),
-      attenuationDistance: 2.0,
-      iridescence: 0.65,
-      iridescenceIOR: 1.38,
+      transmission: 0.86,
+      ior: 1.58,
+      thickness: 1.45,
+      attenuationColor: new THREE.Color(0x7fbce2),
+      attenuationDistance: 1.8,
+      iridescence: 0.82,
+      iridescenceIOR: 1.42,
+      iridescenceThicknessRange: [200, 520],
       clearcoat: 1.0,
       clearcoatRoughness: 0.02,
-      envMapIntensity: 1.75,
+      envMapIntensity: 1.85,
     });
 
     this.matteStudioStone = new THREE.MeshPhysicalMaterial({
-      color: 0xebe4d9,
+      color: 0xe6ddd0,
       metalness: 0.0,
       roughness: 1.0,
       roughnessMap: paperRough,
       normalMap: beadNormal,
-      normalScale: new THREE.Vector2(0.22, 0.22),
-      clearcoat: 0.08,
+      normalScale: new THREE.Vector2(0.24, 0.24),
+      clearcoat: 0.06,
     });
 
     this.archivalPaper = new THREE.MeshStandardMaterial({
-      color: 0xfcf9f3,
+      color: 0xf7f1e6,
       metalness: 0.0,
       roughness: 1.0,
       roughnessMap: paperRough,
       bumpMap: paperBump,
-      bumpScale: 0.008,
+      bumpScale: 0.009,
       side: THREE.DoubleSide,
     });
 
@@ -457,7 +461,7 @@ export class MaterialLibrary {
       roughness: 1.0,
       roughnessMap: paperRough,
       bumpMap: paperBump,
-      bumpScale: 0.007,
+      bumpScale: 0.008,
       side: THREE.DoubleSide,
     });
 
@@ -467,7 +471,7 @@ export class MaterialLibrary {
       roughness: 1.0,
       roughnessMap: paperRough,
       bumpMap: paperBump,
-      bumpScale: 0.007,
+      bumpScale: 0.008,
       side: THREE.DoubleSide,
     });
 
@@ -477,52 +481,50 @@ export class MaterialLibrary {
       roughness: 1.0,
       roughnessMap: paperRough,
       bumpMap: paperBump,
-      bumpScale: 0.007,
+      bumpScale: 0.008,
       side: THREE.DoubleSide,
     });
 
     this.lacqueredIndigo = new THREE.MeshPhysicalMaterial({
-      color: 0x26316e,
+      color: 0x222d6b,
       metalness: 0.16,
-      roughness: 0.16,
+      roughness: 0.14,
       normalMap: beadNormal,
       normalScale: new THREE.Vector2(0.04, 0.04),
-      iridescence: 0.45,
+      iridescence: 0.48,
       iridescenceIOR: 1.36,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.04,
+      clearcoatRoughness: 0.035,
     });
 
     this.lacqueredYellow = new THREE.MeshPhysicalMaterial({
       color: 0xffd23f,
-      metalness: 0.08,
-      roughness: 0.16,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.05,
-    });
-
-    this.lacqueredPink = new THREE.MeshPhysicalMaterial({
-      color: 0xff70b0,
       metalness: 0.06,
       roughness: 0.14,
       clearcoat: 1.0,
       clearcoatRoughness: 0.04,
     });
 
-    this.lacqueredMint = new THREE.MeshPhysicalMaterial({
-      color: 0x5ef2c8,
-      metalness: 0.08,
-      roughness: 0.16,
+    this.lacqueredPink = new THREE.MeshPhysicalMaterial({
+      color: 0xff6aad,
+      metalness: 0.06,
+      roughness: 0.13,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.05,
+      clearcoatRoughness: 0.04,
+    });
+
+    this.lacqueredMint = new THREE.MeshPhysicalMaterial({
+      color: 0x56f0c4,
+      metalness: 0.08,
+      roughness: 0.14,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.04,
     });
 
     this.materials.push(
-      this.pearlescentCore,
-      this.iridescentGlassRim,
-      this.opticalMembraneRose,
-      this.opticalMembraneSky,
-      this.opticalMembraneLavender,
+      this.satinCeramicShell,
+      this.pearlescentLensCore,
+      this.iridescentMetalArc,
       this.brushedAluminum,
       this.anodizedBasalt,
       this.anodizedIris,

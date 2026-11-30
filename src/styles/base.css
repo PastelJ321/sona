@@ -266,7 +266,7 @@ a {
   flex: 1;
 }
 
-/* Translucent Optical Wave Route Transition */
+/* Destination-Aware Optical Wave Route Transitions (Interaction J) */
 .wave-transition {
   position: fixed;
   inset: 0;
@@ -277,28 +277,165 @@ a {
 
 .wave-transition__layer {
   position: absolute;
-  inset: 0;
-  transform: translateY(104%);
-  transition: transform 0.34s var(--ease-wave);
+  inset: -4%;
+  transition: transform 0.3s var(--ease-wave), opacity 0.24s ease;
 }
 
-.wave-transition__layer--rose {
+/* Default Luminous / About: Rising Horizon Wave */
+.wave-transition--luminous .wave-transition__layer,
+.wave-transition--about .wave-transition__layer {
+  transform: translateY(108%);
+}
+.wave-transition--luminous .wave-transition__layer--primary,
+.wave-transition--about .wave-transition__layer--primary {
   background: linear-gradient(135deg, var(--warm-rose), var(--lavender-mist));
   transition-delay: 0ms;
 }
-
-.wave-transition__layer--sky {
+.wave-transition--luminous .wave-transition__layer--secondary,
+.wave-transition--about .wave-transition__layer--secondary {
   background: linear-gradient(135deg, var(--sky-reflection), var(--sea-glass));
-  transition-delay: 35ms;
+  transition-delay: 30ms;
+}
+.wave-transition--luminous .wave-transition__layer--core,
+.wave-transition--about .wave-transition__layer--core {
+  background: var(--midnight-ink);
+  transition-delay: 60ms;
 }
 
-.wave-transition__layer--ink {
-  background: var(--midnight-ink);
-  transition-delay: 70ms;
+/* Arcade Destination: Diagonal Chromatic Energy Sweep */
+.wave-transition--arcade .wave-transition__layer {
+  transform: translate3d(-108%, 24%, 0) skewX(-8deg);
+}
+.wave-transition--arcade .wave-transition__layer--primary {
+  background: linear-gradient(125deg, var(--arcade-pink), var(--arcade-yellow));
+  transition-delay: 0ms;
+}
+.wave-transition--arcade .wave-transition__layer--secondary {
+  background: linear-gradient(125deg, var(--arcade-mint), var(--arcade-ground));
+  transition-delay: 28ms;
+}
+.wave-transition--arcade .wave-transition__layer--core {
+  background: var(--arcade-deep);
+  transition-delay: 56ms;
+}
+
+/* Asterism Destination: Quiet Daylight Folio Veil */
+.wave-transition--asterism .wave-transition__layer {
+  transform: translate3d(108%, 0, 0);
+}
+.wave-transition--asterism .wave-transition__layer--primary {
+  background: linear-gradient(135deg, var(--sea-glass), var(--sky-reflection));
+  transition-delay: 0ms;
+}
+.wave-transition--asterism .wave-transition__layer--secondary {
+  background: var(--porcelain-deep);
+  transition-delay: 28ms;
+}
+.wave-transition--asterism .wave-transition__layer--core {
+  background: var(--porcelain);
+  transition-delay: 56ms;
+}
+
+/* Archive Destination: Horizontal Editorial Hairline Sweep */
+.wave-transition--archive .wave-transition__layer {
+  transform: translateX(-108%);
+}
+.wave-transition--archive .wave-transition__layer--primary {
+  background: var(--warm-rose);
+  transition-delay: 0ms;
+}
+.wave-transition--archive .wave-transition__layer--secondary {
+  background: var(--sky-reflection);
+  transition-delay: 26ms;
+}
+.wave-transition--archive .wave-transition__layer--core {
+  background: var(--porcelain);
+  transition-delay: 52ms;
 }
 
 .wave-transition.is-visible .wave-transition__layer {
-  transform: translateY(0%);
+  transform: translate3d(0, 0, 0) skewX(0deg);
+}
+
+/* SONA Wave Signature Image Reveal (Interaction G) */
+.wave-reveal {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.wave-reveal__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  transform: translate3d(var(--img-px, 0px), var(--img-py, 0px), 0) scale(1.025);
+  transition: transform 0.36s var(--ease-out-expo);
+  animation: sonaWavefrontReveal 0.56s var(--ease-out-expo);
+}
+
+.wave-reveal__sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    112deg,
+    transparent 24%,
+    rgba(255, 255, 255, 0.24) 48%,
+    rgba(184, 217, 245, 0.22) 54%,
+    transparent 74%
+  );
+  background-size: 220% 100%;
+  background-position: var(--glint-x, 50%) 0;
+  opacity: 0;
+  animation: sonaWavefrontSheen 0.62s var(--ease-out-expo);
+}
+
+.wave-reveal--arcade .wave-reveal__sheen {
+  background: linear-gradient(
+    112deg,
+    transparent 22%,
+    rgba(255, 106, 173, 0.26) 46%,
+    rgba(86, 240, 196, 0.22) 54%,
+    transparent 76%
+  );
+}
+
+@keyframes sonaWavefrontReveal {
+  0% {
+    clip-path: ellipse(18% 14% at 15% 88%);
+    filter: brightness(1.1) saturate(1.12);
+    transform: scale(1.06);
+  }
+  100% {
+    clip-path: ellipse(150% 150% at 50% 50%);
+    filter: brightness(1) saturate(1);
+    transform: scale(1.025);
+  }
+}
+
+@keyframes sonaWavefrontSheen {
+  0% {
+    opacity: 0.9;
+    transform: translateX(-55%);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(55%);
+  }
+}
+
+/* SONA Original Resonant Field Interference Graphic */
+.resonant-signature {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.resonant-signature__curve {
+  transition: transform 0.45s var(--ease-out-expo), stroke-opacity 0.3s ease;
 }
 
 /* 2D Optical Wavefield Canvas */
@@ -367,6 +504,37 @@ a {
   align-items: center;
   gap: 11px;
   min-height: 44px;
+}
+
+.site-brand__mark {
+  transition: transform 0.36s var(--ease-out-expo);
+}
+
+.site-brand:hover .site-brand__mark {
+  transform: scale(1.08) rotate(-6deg);
+}
+
+.site-header__progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  transform-origin: left center;
+  transform: scaleX(0);
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    var(--deep-ocean) 0%,
+    var(--warm-rose) 52%,
+    var(--sky-reflection) 100%
+  );
+  opacity: 0.72;
+}
+
+.site-header--chromatic .site-header__progress {
+  background: linear-gradient(90deg, var(--arcade-pink), var(--arcade-yellow), var(--arcade-mint));
+  opacity: 0.9;
 }
 
 .site-brand__text {

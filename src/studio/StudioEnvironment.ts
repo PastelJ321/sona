@@ -3,22 +3,24 @@ import * as THREE from 'three';
 export interface StudioEnvTextures {
   luminousDaylight: THREE.WebGLRenderTarget;
   chromaticTwilight: THREE.WebGLRenderTarget;
+  quietPorcelain: THREE.WebGLRenderTarget;
   dispose: () => void;
 }
 
 /**
- * Virtual Daylight & Chromatic Optical Studio Lightformer Rigs (RESONANT LIGHT v2).
- * Balances luminous Warm Rose, Sky Reflection, and Lavender softboxes with deliberate
- * Deep Ocean contrast flags so pearlescent glass and optical membranes read sculpturally
- * instead of flattening into pale white.
+ * Virtual Architectural Daylight, Chromatic Pulse, and Quiet Porcelain PMREM Rigs (Resonant Light 2.0).
+ * Pairs sculpted warm/cool architectural skylight windows with deliberate dark contrast flags
+ * so ceramic, optical glass, brushed aluminum, and lacquered acrylics hold crisp dimensional gradients.
  */
 export function buildStudioEnvironments(renderer: THREE.WebGLRenderer): StudioEnvTextures {
   const pmrem = new THREE.PMREMGenerator(renderer);
   pmrem.compileEquirectangularShader();
 
-  const buildRig = (mode: 'luminous' | 'chromatic'): THREE.WebGLRenderTarget => {
+  const buildRig = (mode: 'luminous' | 'chromatic' | 'porcelain'): THREE.WebGLRenderTarget => {
     const envScene = new THREE.Scene();
-    envScene.background = new THREE.Color(mode === 'luminous' ? '#8CA8C8' : '#131A40');
+    envScene.background = new THREE.Color(
+      mode === 'luminous' ? '#7E98BA' : mode === 'chromatic' ? '#10163A' : '#B8C8D4',
+    );
 
     const addPanel = (
       colorHex: number,
@@ -38,29 +40,41 @@ export function buildStudioEnvironments(renderer: THREE.WebGLRenderer): StudioEn
     };
 
     if (mode === 'luminous') {
-      // Sculpted overhead warm ivory key strip
-      addPanel(0xfff6eb, 3.6, [14, 5.5], [3, 11, 4]);
-      // Rich Warm Rose & Peach wrap card (left)
-      addPanel(0xf2a796, 3.2, [11, 9], [-11, 2.5, 6]);
-      // Luminous Sky Blue window reflector (right-upper)
-      addPanel(0x78b9ef, 3.5, [9, 12], [11, 4.5, 5]);
-      // Lavender Mist rear rim strip
-      addPanel(0xc8a4ec, 3.2, [14, 5], [0, 6.0, -11]);
-      // Deep Ocean Blue architectural dark-contrast bands (gives optical glass & pearl jewel-like depth!)
-      addPanel(0x162d4d, 0.55, [7.5, 13], [-8, -2, -6]);
-      addPanel(0x1d3b63, 0.65, [6.5, 10], [8, -4.5, -5]);
-      // Sea Glass shallow water bounce from below
-      addPanel(0x7ec4bc, 1.9, [22, 22], [0, -10, 0]);
-    } else {
+      // Focused architectural skylight strip (Warm Ivory-Apricot key)
+      addPanel(0xfff5e9, 4.1, [12, 4.8], [4.5, 11.5, 4.5]);
+      // Soft Blush-Rose gallery wall bounce (left)
+      addPanel(0xf3a899, 3.1, [11, 8.5], [-11.5, 2.8, 5.5]);
+      // Crisp Sky Reflection window (right-upper)
+      addPanel(0x78b9f2, 3.8, [9.5, 12], [11.5, 5.0, 4.8]);
+      // Lavender Mist rear silhouette rim
+      addPanel(0xc8a4ee, 3.3, [14, 4.6], [-1, 6.2, -11.5]);
+      // Deliberate Deep Ocean negative-fill flags carve crisp sculptural curves in ceramic & glass
+      addPanel(0x132642, 0.42, [8.5, 14], [-8.5, -1.5, -5.8]);
+      addPanel(0x193458, 0.52, [7.5, 12], [8.2, -4.0, -5.2]);
+      addPanel(0x1f3654, 0.65, [6.0, 9.0], [0.5, 2.5, 11.5]);
+      // Shallow Sea Glass water bounce from below
+      addPanel(0x88c8c0, 2.0, [24, 24], [0, -10.5, 0]);
+    } else if (mode === 'chromatic') {
       // Vibrant Chromatic Pulse Studio for 〈서준이네 오락실〉
-      addPanel(0xfff4e6, 3.8, [16, 5.5], [0, 10.5, 3.5]);
-      addPanel(0xff62ac, 3.6, [9, 11], [-10.5, 3.5, 7]);
-      addPanel(0x4deac0, 3.2, [8, 11], [11, 2.5, 5]);
-      addPanel(0xffd23f, 3.4, [14, 3.5], [0, 6.8, -10.5]);
-      addPanel(0x16204d, 1.1, [26, 26], [0, -10, 0]);
+      addPanel(0xfff6ea, 4.2, [15, 5.0], [1, 10.8, 3.8]);
+      addPanel(0xff5fa8, 3.9, [9.5, 11.5], [-10.8, 3.8, 6.8]);
+      addPanel(0x4ef2c6, 3.6, [8.5, 11.5], [11.2, 2.8, 5.2]);
+      addPanel(0xffd23f, 3.8, [14.5, 3.6], [0, 7.0, -10.5]);
+      // Deep Cobalt shadow cavities keep glossy indigo cabinet dramatic
+      addPanel(0x0b1030, 0.5, [10, 14], [-6, -2, -8]);
+      addPanel(0x152052, 1.0, [26, 26], [0, -10, 0]);
+    } else {
+      // Quiet Daylight Print Atelier for 〈Asterism Write〉 (crisp natural raking north-light)
+      addPanel(0xfffcf6, 4.0, [14, 6.5], [-6.5, 10.5, 5.5]);
+      addPanel(0x9bc7ea, 3.0, [10, 11], [11.5, 5.5, 4.0]);
+      addPanel(0xb6ddd7, 2.4, [13, 6], [0, 5.5, -11.5]);
+      // Architectural charcoal-ocean negative-fill flags give brushed aluminum & crystal prism sharp facets!
+      addPanel(0x1a2e47, 0.45, [7.5, 13], [8.5, -1.5, -6.0]);
+      addPanel(0x284363, 0.55, [6.5, 11], [-9.5, -2.5, -4.5]);
+      addPanel(0xefe8dc, 1.75, [24, 24], [0, -10.5, 0]);
     }
 
-    const rt = pmrem.fromScene(envScene, 0.024);
+    const rt = pmrem.fromScene(envScene, 0.022);
 
     envScene.traverse((obj) => {
       if (obj instanceof THREE.Mesh) {
@@ -74,14 +88,17 @@ export function buildStudioEnvironments(renderer: THREE.WebGLRenderer): StudioEn
 
   const luminousDaylight = buildRig('luminous');
   const chromaticTwilight = buildRig('chromatic');
+  const quietPorcelain = buildRig('porcelain');
   pmrem.dispose();
 
   return {
     luminousDaylight,
     chromaticTwilight,
+    quietPorcelain,
     dispose: () => {
       luminousDaylight.dispose();
       chromaticTwilight.dispose();
+      quietPorcelain.dispose();
     },
   };
 }

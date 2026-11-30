@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArchiveIndex } from '../components/ArchiveIndex';
+import { ResonantFieldSignature } from '../components/ResonantFieldSignature';
 import { SonaWaveCanvas } from '../components/SonaWaveCanvas';
 import { PROJECTS } from '../data/projects';
 import type { ViewportProfile } from '../hooks/useViewportProfile';
@@ -35,6 +36,7 @@ export function HomePage({
   const studioRef = useRef<ResonantWaveStudio | null>(null);
   const chaptersWrapRef = useRef<HTMLDivElement | null>(null);
   const heroSecRef = useRef<HTMLElement | null>(null);
+  const heroTitleRef = useRef<HTMLHeadingElement | null>(null);
   const interludeRef = useSectionScrollVar<HTMLElement>('--bridge-p');
   const arcadeSecRef = useRef<HTMLElement | null>(null);
   const asterismSecRef = useRef<HTMLElement | null>(null);
@@ -47,8 +49,63 @@ export function HomePage({
   const [asterismShot, setAsterismShot] = useState(0);
   const [webglFailed, setWebglFailed] = useState(false);
 
+  // Clean drag-vs-click & touch-scroll arbitration (never hijacks vertical page scroll!)
+  const dragStateRef = useRef<{
+    active: boolean;
+    pointerId: number;
+    pointerType: string;
+    startX: number;
+    startY: number;
+    engagedHorizontal: boolean;
+    movedDist: number;
+  }>({
+    active: false,
+    pointerId: -1,
+    pointerType: 'mouse',
+    startX: 0,
+    startY: 0,
+    engagedHorizontal: false,
+    movedDist: 0,
+  });
+
   const arcadeProject = PROJECTS[0];
   const asterismProject = PROJECTS[1];
+
+  const handleSelectArcadeShot = useCallback(
+    (idx: number) => {
+      const safeIdx = ((idx % arcadeProject.screenshots.length) + arcadeProject.screenshots.length) %
+        arcadeProject.screenshots.length;
+      setArcadeShot(safeIdx);
+      const shot = arcadeProject.screenshots[safeIdx];
+      if (shot) studioRef.current?.setArcadeScreen(shot.src, safeIdx);
+    },
+    [arcadeProject.screenshots],
+  );
+
+  const handleSelectAsterismShot = useCallback(
+    (idx: number) => {
+      const safeIdx =
+        ((idx % asterismProject.screenshots.length) + asterismProject.screenshots.length) %
+        asterismProject.screenshots.length;
+      setAsterismShot(safeIdx);
+      const shot = asterismProject.screenshots[safeIdx];
+      if (shot) studioRef.current?.setAsterismScreen(shot.src);
+    },
+    [asterismProject.screenshots],
+  );
+
+  const handleStepAsterism = useCallback(
+    (delta: -1 | 1) => {
+      setAsterismShot((prev) => {
+        const len = asterismProject.screenshots.length;
+        const next = ((prev + delta) % len + len) % len;
+        const shot = asterismProject.screenshots[next];
+        if (shot) studioRef.current?.setAsterismScreen(shot.src);
+        return next;
+      });
+    },
+    [asterismProject.screenshots],
+  );
 
   const computeScrollChapters = useCallback((): {
     chapters: ScrollChapters;
@@ -62,10 +119,8 @@ export function HomePage({
     const asterismRect = asterismSecRef.current?.getBoundingClientRect();
     const archiveRect = archiveWrapRef.current?.getBoundingClientRect();
 
-    // Movement 01 -> 02: Hero optical wave-membranes expand & clear cleanly
     const heroExit = heroRect ? smoothRange(-heroRect.top / vh, 0.08, 0.78) : 0;
 
-    // Movement 02: Wave propagation bridge
     let interludeFocus = 0;
     if (interludeRect) {
       const centerDist =
@@ -73,7 +128,6 @@ export function HomePage({
       interludeFocus = 1 - smoothRange(centerDist, 0.16, 0.62);
     }
 
-    // Movement 04: Asterism Write (Quiet Resonance — Porcelain Ivory & Sea Glass)
     let asterismFocus = 0;
     let asterismMood = 0;
     if (asterismRect) {
@@ -82,7 +136,6 @@ export function HomePage({
       asterismMood = smoothRange(1 - asterismRect.top / vh, 0.16, 0.46);
     }
 
-    // Movement 03: 서준이네 오락실 (Chromatic Pulse — Cobalt, Rose, Sun-Yellow)
     let arcadeFocus = 0;
     let arcadeMood = 0;
     if (arcadeRect) {
@@ -100,10 +153,14 @@ export function HomePage({
     else if (asterismFocus > 0.35 || asterismMood > 0.4) activeChapter = 'asterism';
     else if (arcadeFocus > 0.32 || arcadeMood > 0.45) activeChapter = 'arcade';
 
-    // Crisp polarity switching: dark Midnight Ink on Hero & Asterism/Archive, bright Ivory on Chromatic Arcade
     let headerTone: HeaderSurfaceTone = 'luminous';
     if (inArchive || asterismMood > 0.22) headerTone = 'ivory';
     else if (arcadeMood > 0.28) headerTone = 'chromatic';
+
+    // Interaction H — Spatial Typography scroll coupling on Hero display title only
+    if (heroTitleRef.current) {
+      heroTitleRef.current.style.setProperty('--hero-scroll', heroExit.toFixed(4));
+    }
 
     return {
       chapters: { heroExit, interludeFocus, arcadeFocus, asterismFocus, arcadeMood, asterismMood },
@@ -133,56 +190,97 @@ export function HomePage({
       });
     };
 
-    void import('../studio/ResonantWaveStudio')
-      .then(({ ResonantWaveStudio }) => {
-        if (cancelled) return;
-        const studio = new ResonantWaveStudio({
-          canvas,
-          deviceClass: viewport.deviceClass,
-          prefersReducedMotion: viewport.prefersReducedMotion,
-          onWebGLFailed: () => setWebglFailed(true),
-        });
-        studioRef.current = studio;
-        syncScroll();
-
-        ro = new ResizeObserver(() => {
-          studio.resize();
+    let bootTimer = 0;
+    bootTimer = window.setTimeout(() => {
+      if (cancelled) return;
+      void import('../studio/ResonantWaveStudio')
+        .then(({ ResonantWaveStudio }) => {
+          if (cancelled) return;
+          const studio = new ResonantWaveStudio({
+            canvas,
+            deviceClass: viewport.deviceClass,
+            prefersReducedMotion: viewport.prefersReducedMotion,
+            onWebGLFailed: () => setWebglFailed(true),
+            onArcadeSelect: (idx) => handleSelectArcadeShot(idx),
+            onAsterismStep: (delta) => handleStepAsterism(delta),
+          });
+          studioRef.current = studio;
           syncScroll();
+
+          ro = new ResizeObserver(() => {
+            studio.resize();
+            syncScroll();
+          });
+          ro.observe(canvas);
+
+          io = new IntersectionObserver(
+            (entries) => {
+              studio.setVisible(Boolean(entries[0]?.isIntersecting) && !document.hidden);
+            },
+            { threshold: 0.01 },
+          );
+          io.observe(wrap);
+
+          onVisibility = () => studio.setVisible(!document.hidden);
+          document.addEventListener('visibilitychange', onVisibility);
+        })
+        .catch(() => {
+          if (!cancelled) setWebglFailed(true);
         });
-        ro.observe(canvas);
-
-        io = new IntersectionObserver(
-          (entries) => {
-            studio.setVisible(Boolean(entries[0]?.isIntersecting) && !document.hidden);
-          },
-          { threshold: 0.01 },
-        );
-        io.observe(wrap);
-
-        onVisibility = () => studio.setVisible(!document.hidden);
-        document.addEventListener('visibilitychange', onVisibility);
-      })
-      .catch(() => {
-        if (!cancelled) setWebglFailed(true);
-      });
+    }, 32);
 
     window.addEventListener('scroll', syncScroll, { passive: true });
     window.addEventListener('resize', syncScroll, { passive: true });
 
     const onPointerMove = (e: PointerEvent) => {
-      if (e.pointerType !== 'mouse') return;
-      studioRef.current?.setPointer(
-        e.clientX / Math.max(1, window.innerWidth),
-        e.clientY / Math.max(1, window.innerHeight),
-      );
+      const nx = e.clientX / Math.max(1, window.innerWidth);
+      const ny = e.clientY / Math.max(1, window.innerHeight);
+
+      if (e.pointerType === 'mouse') {
+        const dragging = dragStateRef.current.active && dragStateRef.current.pointerType === 'mouse';
+        if (dragging) {
+          dragStateRef.current.movedDist = Math.hypot(
+            e.clientX - dragStateRef.current.startX,
+            e.clientY - dragStateRef.current.startY,
+          );
+        }
+        studioRef.current?.setPointer(nx, ny, dragging);
+
+        // Subtle bounded spatial typography parallax on monumental Hero wordmark only
+        if (heroTitleRef.current && !viewport.prefersReducedMotion) {
+          const px = ((nx - 0.5) * 14).toFixed(2);
+          const py = ((ny - 0.5) * 8).toFixed(2);
+          heroTitleRef.current.style.setProperty('--hero-px', `${px}px`);
+          heroTitleRef.current.style.setProperty('--hero-py', `${py}px`);
+        }
+      } else if (dragStateRef.current.active && e.pointerId === dragStateRef.current.pointerId) {
+        // Touch drag arbitration: only engage horizontal water-wake / folio-fan if clearly horizontal!
+        const dx = e.clientX - dragStateRef.current.startX;
+        const dy = e.clientY - dragStateRef.current.startY;
+        dragStateRef.current.movedDist = Math.hypot(dx, dy);
+        if (!dragStateRef.current.engagedHorizontal && Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+          dragStateRef.current.engagedHorizontal = true;
+        }
+        if (dragStateRef.current.engagedHorizontal) {
+          studioRef.current?.setPointer(nx, ny, true);
+        }
+      }
     };
-    const onPointerLeave = () => studioRef.current?.clearPointer();
+
+    const onPointerLeave = () => {
+      studioRef.current?.clearPointer();
+      if (heroTitleRef.current) {
+        heroTitleRef.current.style.setProperty('--hero-px', '0px');
+        heroTitleRef.current.style.setProperty('--hero-py', '0px');
+      }
+    };
 
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     document.addEventListener('mouseleave', onPointerLeave);
 
     return () => {
       cancelled = true;
+      window.clearTimeout(bootTimer);
       cancelAnimationFrame(rafScroll);
       ro?.disconnect();
       io?.disconnect();
@@ -196,7 +294,13 @@ export function HomePage({
       onHeaderToneChange?.('ivory');
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [computeScrollChapters, onHeaderToneChange, onActiveChapterChange]);
+  }, [
+    computeScrollChapters,
+    handleSelectArcadeShot,
+    handleStepAsterism,
+    onHeaderToneChange,
+    onActiveChapterChange,
+  ]);
 
   useEffect(() => {
     studioRef.current?.updateEnvironment({
@@ -212,34 +316,58 @@ export function HomePage({
     });
   };
 
-  const handleStageTap = (e: React.PointerEvent<HTMLDivElement>) => {
+  const handleStagePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.target instanceof Element && e.target.closest('a, button')) return;
+    dragStateRef.current = {
+      active: true,
+      pointerId: e.pointerId,
+      pointerType: e.pointerType,
+      startX: e.clientX,
+      startY: e.clientY,
+      engagedHorizontal: false,
+      movedDist: 0,
+    };
+  };
+
+  const handleStagePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    const drag = dragStateRef.current;
+    drag.active = false;
+
+    if (e.target instanceof Element && e.target.closest('a, button')) {
+      studioRef.current?.endDrag();
+      return;
+    }
+
+    const totalDist = Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY);
+    if (totalDist > 12) {
+      // Completed a fluid wake or folio-fan drag — do not fire click splash
+      studioRef.current?.endDrag();
+      return;
+    }
+
+    studioRef.current?.endDrag();
     studioRef.current?.setPointer(
       e.clientX / Math.max(1, window.innerWidth),
       e.clientY / Math.max(1, window.innerHeight),
+      false,
     );
     studioRef.current?.handleClick(e.clientX, e.clientY);
   };
 
-  const handleSelectArcadeShot = (idx: number) => {
-    setArcadeShot(idx);
-    const shot = arcadeProject.screenshots[idx];
-    if (shot) studioRef.current?.setArcadeScreen(shot.src, idx);
-  };
-
-  const handleSelectAsterismShot = (idx: number) => {
-    setAsterismShot(idx);
-    const shot = asterismProject.screenshots[idx];
-    if (shot) studioRef.current?.setAsterismScreen(shot.src);
+  const handleStagePointerCancel = () => {
+    dragStateRef.current.active = false;
+    studioRef.current?.endDrag();
   };
 
   return (
     <div className="home-monograph">
-      {/* Full-Viewport Scroll-Choreographed Resonant Light Wavefield Studio */}
+      {/* Full-Viewport Scroll-Choreographed Resonant Light 2.0 Wavefield & Planar Reflection Studio */}
       <div
         ref={chaptersWrapRef}
         className={`studio-chapters ${webglFailed ? 'is-fallback' : ''}`}
-        onPointerUp={handleStageTap}
+        onPointerDown={handleStagePointerDown}
+        onPointerUp={handleStagePointerUp}
+        onPointerCancel={handleStagePointerCancel}
       >
         {!webglFailed ? (
           <div className="studio-canvas-pin" aria-hidden="true">
@@ -251,7 +379,7 @@ export function HomePage({
           </div>
         )}
 
-        {/* MOVEMENT 01 — HERO: THE RESONANT SURFACE */}
+        {/* MOVEMENT 01 — HERO: THE RESONANT PHASE PAVILION */}
         <section
           ref={heroSecRef}
           className="chapter chapter--hero"
@@ -266,7 +394,7 @@ export function HomePage({
 
             <div className="chapter-hero__bottom">
               <div className="chapter-hero__wordmark-col">
-                <h1 id="sona-hero-title" className="hero-display">
+                <h1 ref={heroTitleRef} id="sona-hero-title" className="hero-display">
                   SONA
                 </h1>
               </div>
@@ -301,17 +429,15 @@ export function HomePage({
           </div>
         </section>
 
-        {/* MOVEMENT 02 — WAVE PROPAGATION BRIDGE */}
+        {/* MOVEMENT 02 — RESONANT FIELD PROPAGATION BRIDGE */}
         <section
           ref={interludeRef}
           className="chapter-bridge"
           aria-label="작품 전시 도입"
         >
           <div className="container chapter-bridge__inner">
-            <div className="chapter-bridge__crest" aria-hidden="true">
-              <span className="wave-arc wave-arc--1" />
-              <span className="wave-arc wave-arc--2" />
-              <span className="wave-arc wave-arc--3" />
+            <div className="chapter-bridge__signature">
+              <ResonantFieldSignature variant="bridge" />
             </div>
 
             <div className="chapter-bridge__copy">
@@ -417,7 +543,7 @@ export function HomePage({
           </div>
         </section>
 
-        {/* MOVEMENT 04 — ASTERISM WRITE (QUIET RESONANCE, Creator: 안성주) */}
+        {/* MOVEMENT 04 — ASTERISM WRITE (QUIET DAYLIGHT, Creator: 안성주) */}
         <section
           ref={asterismSecRef}
           id="work-asterism-write"

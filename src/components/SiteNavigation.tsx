@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import type { ViewportProfile } from '../hooks/useViewportProfile';
 import type { RouteMatch } from '../lib/router';
 import type { HeaderSurfaceTone, HomeChapterId } from '../pages/HomePage';
@@ -18,7 +19,7 @@ const NAV_ITEMS = [
 ] as const;
 
 const CHAPTER_LABELS: Record<HomeChapterId, { code: string; name: string }> = {
-  hero: { code: '00', name: 'RESONANT SURFACE' },
+  hero: { code: '00', name: 'RESONANT FIELD' },
   arcade: { code: '01', name: 'SEOJUN ARCADE' },
   asterism: { code: '02', name: 'ASTERISM WRITE' },
   archive: { code: '03', name: 'ARCHIVE' },
@@ -31,6 +32,31 @@ export function SiteNavigation({
   activeHomeChapter,
   onNavigate,
 }: SiteNavigationProps) {
+  const progressBarRef = useRef<HTMLSpanElement | null>(null);
+
+  useEffect(() => {
+    let rafId = 0;
+    const sync = () => {
+      rafId = 0;
+      const el = progressBarRef.current;
+      if (!el) return;
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const ratio = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+      el.style.transform = `scaleX(${ratio.toFixed(4)})`;
+    };
+    const onScroll = () => {
+      if (!rafId) rafId = requestAnimationFrame(sync);
+    };
+    sync();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, [route]);
+
   const isItemActive = (id: (typeof NAV_ITEMS)[number]['id']): boolean => {
     if (id === 'works') return route.view === 'project';
     if (id === 'archive') return route.view === 'archive';
@@ -95,6 +121,7 @@ export function SiteNavigation({
           })}
         </nav>
       </div>
+      <span ref={progressBarRef} className="site-header__progress" aria-hidden="true" />
     </header>
   );
 }

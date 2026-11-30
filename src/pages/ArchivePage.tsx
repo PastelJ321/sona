@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { ArchiveIndex } from '../components/ArchiveIndex';
-import { SonaWaveCanvas } from '../components/SonaWaveCanvas';
+import { SonaWaveCanvas, type WaveAccentMood } from '../components/SonaWaveCanvas';
 import { PROJECTS } from '../data/projects';
 
 interface ArchivePageProps {
@@ -7,6 +8,14 @@ interface ArchivePageProps {
 }
 
 export function ArchivePage({ onNavigate }: ArchivePageProps) {
+  const [waveMood, setWaveMood] = useState<WaveAccentMood>('neutral');
+  const [pulseToken, setPulseToken] = useState(0);
+
+  const handleFocusProject = (projectId: string) => {
+    setWaveMood(projectId === 'seojun-arcade' ? 'arcade' : 'asterism');
+    setPulseToken((n) => n + 1);
+  };
+
   return (
     <div className="subpage subpage--archive">
       <section className="editorial-opener">
@@ -28,7 +37,11 @@ export function ArchivePage({ onNavigate }: ArchivePageProps) {
                 연도별로 모아 둡니다.
               </p>
               <div className="editorial-opener__strip" aria-hidden="true">
-                <SonaWaveCanvas variant="archive" />
+                <SonaWaveCanvas
+                  variant="archive"
+                  accentMood={waveMood}
+                  pulseToken={pulseToken}
+                />
               </div>
             </div>
           </div>
@@ -37,7 +50,10 @@ export function ArchivePage({ onNavigate }: ArchivePageProps) {
 
       <section className="subpage-body subpage-body--archive">
         <div className="container">
-          <ArchiveIndex onOpenProject={(slug) => onNavigate(`/works/${slug}`)} />
+          <ArchiveIndex
+            onOpenProject={(slug) => onNavigate(`/works/${slug}`)}
+            onFocusProject={handleFocusProject}
+          />
         </div>
       </section>
     </div>

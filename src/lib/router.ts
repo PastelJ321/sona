@@ -6,6 +6,8 @@ export type RouteMatch =
   | { view: 'archive' }
   | { view: 'about' };
 
+export type TransitionMood = 'luminous' | 'arcade' | 'asterism' | 'archive' | 'about';
+
 export function parseRoute(pathname: string): RouteMatch {
   const clean = pathname.replace(/\/+$/, '') || '/';
 
@@ -27,11 +29,22 @@ export function parseRoute(pathname: string): RouteMatch {
   return { view: 'home' };
 }
 
+function resolveTransitionMood(to: string): TransitionMood {
+  const match = parseRoute(to);
+  if (match.view === 'project') {
+    return match.slug === 'seojun-arcade' ? 'arcade' : 'asterism';
+  }
+  if (match.view === 'archive') return 'archive';
+  if (match.view === 'about') return 'about';
+  return 'luminous';
+}
+
 export function useRouter() {
   const [pathname, setPathname] = useState<string>(() =>
     typeof window !== 'undefined' ? window.location.pathname : '/',
   );
   const [isTransitioning, setIsTransitioning] = useState(false);
+  const [transitionMood, setTransitionMood] = useState<TransitionMood>('luminous');
 
   useEffect(() => {
     const handlePopState = () => {
@@ -73,6 +86,7 @@ export function useRouter() {
       return;
     }
 
+    setTransitionMood(resolveTransitionMood(to));
     setIsTransitioning(true);
     window.setTimeout(() => {
       window.history.pushState(null, '', targetUrl);
@@ -86,8 +100,8 @@ export function useRouter() {
       }
       window.setTimeout(() => {
         setIsTransitioning(false);
-      }, 170);
-    }, 140);
+      }, 155);
+    }, 135);
   }, []);
 
   return {
@@ -95,5 +109,6 @@ export function useRouter() {
     route: parseRoute(pathname),
     navigate,
     isTransitioning,
+    transitionMood,
   };
 }

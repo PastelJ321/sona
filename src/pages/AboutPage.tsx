@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { ResonantFieldSignature } from '../components/ResonantFieldSignature';
 import { SonaWaveCanvas } from '../components/SonaWaveCanvas';
 import { CLUB_INFO } from '../data/club';
 import { PROJECTS } from '../data/projects';
@@ -7,11 +9,13 @@ interface AboutPageProps {
 }
 
 /**
- * About SONA — Luminous Resonant Light Brand Monograph.
- * Features a full-height interactive 2D Optical Wavefield Canvas powered by the exact
- * same damped wave PDE as the 3D Homepage, alongside honest student club information.
+ * About SONA — Resonant Light 2.0 Identity Monograph.
+ * Unites bold asymmetric Korean display typography with an interactive fixed-timestep 2D
+ * Resonant Field wave surface and honest student club documentation.
  */
 export function AboutPage({ onNavigate }: AboutPageProps) {
+  const [pulseToken, setPulseToken] = useState(0);
+
   return (
     <div className="about-monograph">
       <section className="about-hero">
@@ -24,26 +28,36 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
 
           <div className="about-hero__grid">
             <div className="about-hero__copy">
-              <h1 className="about-hero__title">
-                직접 만들고,
-                <br />
-                바로 열어보는
-                <br />
-                코딩동아리.
-              </h1>
-              <p className="about-hero__lead">{CLUB_INFO.aboutParagraphs[0]}</p>
-              <p className="about-hero__sub">{CLUB_INFO.aboutParagraphs[1]}</p>
+              <div>
+                <span className="signal-eyebrow mono">SONA IDENTITY</span>
+                <h1 className="about-hero__title">
+                  직접 만들고,
+                  <br />
+                  바로 열어보는
+                  <br />
+                  코딩동아리.
+                </h1>
+              </div>
+
+              <div className="about-hero__prose">
+                <p className="about-hero__lead">{CLUB_INFO.aboutParagraphs[0]}</p>
+                <p className="about-hero__sub">{CLUB_INFO.aboutParagraphs[1]}</p>
+              </div>
             </div>
 
             <div className="about-hero__artwork">
               <div className="about-wave-frame">
-                <SonaWaveCanvas variant="about" />
+                <SonaWaveCanvas variant="about" pulseToken={pulseToken} />
                 <div className="about-wave-frame__caption mono">
-                  <span>SONA WAVEFIELD · 2D</span>
-                  <span>MOVE OR TAP</span>
+                  <span>THE RESONANT FIELD · 2D PDE</span>
+                  <span>DRAG OR TAP</span>
                 </div>
               </div>
             </div>
+          </div>
+
+          <div className="about-signature-band" aria-hidden="true">
+            <ResonantFieldSignature variant="bridge" />
           </div>
         </div>
       </section>
@@ -56,7 +70,11 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
 
             <ol className="about-works-rows">
               {PROJECTS.map((project) => (
-                <li key={project.id} className="about-works-row">
+                <li
+                  key={project.id}
+                  className="about-works-row"
+                  onPointerEnter={() => setPulseToken((n) => n + 1)}
+                >
                   <div className="about-works-row__meta mono">
                     <span>{project.indexLabel}</span>
                     <span>·</span>
