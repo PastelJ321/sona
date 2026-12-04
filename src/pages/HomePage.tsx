@@ -94,19 +94,6 @@ export function HomePage({
     [asterismProject.screenshots],
   );
 
-  const handleStepAsterism = useCallback(
-    (delta: -1 | 1) => {
-      setAsterismShot((prev) => {
-        const len = asterismProject.screenshots.length;
-        const next = ((prev + delta) % len + len) % len;
-        const shot = asterismProject.screenshots[next];
-        if (shot) studioRef.current?.setAsterismScreen(shot.src);
-        return next;
-      });
-    },
-    [asterismProject.screenshots],
-  );
-
   const computeScrollChapters = useCallback((): {
     chapters: ScrollChapters;
     activeChapter: HomeChapterId;
@@ -201,8 +188,6 @@ export function HomePage({
             deviceClass: viewport.deviceClass,
             prefersReducedMotion: viewport.prefersReducedMotion,
             onWebGLFailed: () => setWebglFailed(true),
-            onArcadeSelect: (idx) => handleSelectArcadeShot(idx),
-            onAsterismStep: (delta) => handleStepAsterism(delta),
           });
           studioRef.current = studio;
           syncScroll();
@@ -296,8 +281,6 @@ export function HomePage({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     computeScrollChapters,
-    handleSelectArcadeShot,
-    handleStepAsterism,
     onHeaderToneChange,
     onActiveChapterChange,
   ]);

@@ -266,7 +266,7 @@ a {
   flex: 1;
 }
 
-/* Destination-Aware Optical Wave Route Transitions (Interaction J) */
+/* Unified Optical Wave Horizon Route Transitions (One Brand Motion Language, Chromatic Mood Shifts) */
 .wave-transition {
   position: fixed;
   inset: 0;
@@ -277,15 +277,22 @@ a {
 
 .wave-transition__layer {
   position: absolute;
-  inset: -4%;
-  transition: transform 0.3s var(--ease-wave), opacity 0.24s ease;
+  inset: -8% -4%;
+  border-top-left-radius: 50% 12%;
+  border-top-right-radius: 50% 12%;
+  transform: translate3d(0, 112%, 0);
+  transition:
+    transform 0.32s var(--ease-wave),
+    border-radius 0.32s var(--ease-wave);
 }
 
-/* Default Luminous / About: Rising Horizon Wave */
-.wave-transition--luminous .wave-transition__layer,
-.wave-transition--about .wave-transition__layer {
-  transform: translateY(108%);
+.wave-transition.is-visible .wave-transition__layer {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+  transform: translate3d(0, 0, 0);
 }
+
+/* Default Luminous / About: SONA Brand Foundation Horizon */
 .wave-transition--luminous .wave-transition__layer--primary,
 .wave-transition--about .wave-transition__layer--primary {
   background: linear-gradient(135deg, var(--warm-rose), var(--lavender-mist));
@@ -302,16 +309,13 @@ a {
   transition-delay: 60ms;
 }
 
-/* Arcade Destination: Diagonal Chromatic Energy Sweep */
-.wave-transition--arcade .wave-transition__layer {
-  transform: translate3d(-108%, 24%, 0) skewX(-8deg);
-}
+/* Arcade Destination: Same Curved Wave Horizon Intensified into Chromatic Pulse */
 .wave-transition--arcade .wave-transition__layer--primary {
-  background: linear-gradient(125deg, var(--arcade-pink), var(--arcade-yellow));
+  background: linear-gradient(135deg, var(--arcade-pink), var(--arcade-yellow));
   transition-delay: 0ms;
 }
 .wave-transition--arcade .wave-transition__layer--secondary {
-  background: linear-gradient(125deg, var(--arcade-mint), var(--arcade-ground));
+  background: linear-gradient(135deg, var(--arcade-mint), var(--arcade-ground));
   transition-delay: 28ms;
 }
 .wave-transition--arcade .wave-transition__layer--core {
@@ -319,10 +323,7 @@ a {
   transition-delay: 56ms;
 }
 
-/* Asterism Destination: Quiet Daylight Folio Veil */
-.wave-transition--asterism .wave-transition__layer {
-  transform: translate3d(108%, 0, 0);
-}
+/* Asterism Destination: Same Curved Wave Horizon Softened into Quiet Porcelain Daylight */
 .wave-transition--asterism .wave-transition__layer--primary {
   background: linear-gradient(135deg, var(--sea-glass), var(--sky-reflection));
   transition-delay: 0ms;
@@ -336,25 +337,18 @@ a {
   transition-delay: 56ms;
 }
 
-/* Archive Destination: Horizontal Editorial Hairline Sweep */
-.wave-transition--archive .wave-transition__layer {
-  transform: translateX(-108%);
-}
+/* Archive Destination: Same Curved Wave Horizon in Editorial Warm Neutrality */
 .wave-transition--archive .wave-transition__layer--primary {
-  background: var(--warm-rose);
+  background: linear-gradient(135deg, var(--warm-rose), var(--sky-reflection));
   transition-delay: 0ms;
 }
 .wave-transition--archive .wave-transition__layer--secondary {
-  background: var(--sky-reflection);
+  background: var(--porcelain-deep);
   transition-delay: 26ms;
 }
 .wave-transition--archive .wave-transition__layer--core {
   background: var(--porcelain);
   transition-delay: 52ms;
-}
-
-.wave-transition.is-visible .wave-transition__layer {
-  transform: translate3d(0, 0, 0) skewX(0deg);
 }
 
 /* SONA Wave Signature Image Reveal (Interaction G) */

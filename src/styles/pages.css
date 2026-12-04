@@ -955,38 +955,9 @@
   background: #ffffff;
   box-shadow: 0 24px 60px rgba(23, 37, 54, 0.06);
   overflow: hidden;
-  cursor: grab;
-  user-select: none;
-  touch-action: pan-y;
 }
 
-.proof-viewer__plate:active {
-  cursor: grabbing;
-}
-
-/* Tactile Paper Corner Curl Shadow reacting to pointer proximity */
-.proof-viewer__paper-corner {
-  position: absolute;
-  top: 0;
-  right: 0;
-  z-index: 4;
-  width: calc(16px + var(--paper-curl, 0) * 58px);
-  height: calc(16px + var(--paper-curl, 0) * 58px);
-  pointer-events: none;
-  background: linear-gradient(
-    225deg,
-    var(--porcelain) 0%,
-    var(--porcelain-deep) 47%,
-    rgba(23, 37, 54, 0.16) 50%,
-    rgba(255, 255, 255, 0.92) 52%,
-    rgba(246, 241, 231, 0.72) 100%
-  );
-  box-shadow: -5px 6px 14px rgba(23, 37, 54, calc(var(--paper-curl, 0) * 0.16));
-  opacity: calc(var(--paper-curl, 0) * 0.95);
-  transition: width 0.24s var(--ease-out-expo), height 0.24s var(--ease-out-expo), opacity 0.24s ease;
-}
-
-/* Optical Daylight Glass Highlight Band sliding across proof surface */
+/* Unified Optical Daylight Glass Highlight Band sliding across the proof plate */
 .proof-viewer__glass-band {
   position: absolute;
   inset: 0;
@@ -995,12 +966,12 @@
   background: linear-gradient(
     115deg,
     transparent calc(var(--glass-glint-x, 50%) - 18%),
-    rgba(184, 217, 245, 0.16) var(--glass-glint-x, 50%),
-    rgba(255, 255, 255, 0.24) calc(var(--glass-glint-x, 50%) + 4%),
+    rgba(184, 217, 245, 0.14) var(--glass-glint-x, 50%),
+    rgba(255, 255, 255, 0.22) calc(var(--glass-glint-x, 50%) + 4%),
     transparent calc(var(--glass-glint-x, 50%) + 20%)
   );
-  opacity: calc(var(--paper-curl, 0) * 0.9);
-  transition: opacity 0.25s ease;
+  opacity: calc(var(--glass-glint-active, 0) * 0.85);
+  transition: opacity 0.3s ease;
 }
 
 .proof-viewer__media {

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { SonaWaveCanvas, type WaveAccentMood } from '../components/SonaWaveCanvas';
 import { WaveRevealImage } from '../components/WaveRevealImage';
 import { PROJECTS, getProjectBySlug, type ProjectEntry } from '../data/projects';
@@ -253,16 +253,13 @@ function ArcadeExhibitionPage({ project, nextProject, onNavigate }: ExhibitionPa
 }
 
 /* ============================================================================
-   EXHIBITION 02 — ASTERISM WRITE (Paper, Glass & Quiet Daylight, Creator: 안성주)
+   EXHIBITION 02 — ASTERISM WRITE (Quiet Porcelain Daylight, Creator: 안성주)
+   Unified SONA optical exhibition stage (no literal paper-curl or prop gimmicks).
    ============================================================================ */
 function AsterismExhibitionPage({ project, nextProject, onNavigate }: ExhibitionPageProps) {
   const [selectedShot, setSelectedShot] = useState(0);
   const [pulseToken, setPulseToken] = useState(0);
-  const [paperHover, setPaperHover] = useState<{ curl: number; glintX: number }>({
-    curl: 0,
-    glintX: 50,
-  });
-  const dragStartRef = useRef<{ x: number; y: number } | null>(null);
+  const [glint, setGlint] = useState<{ active: number; x: number }>({ active: 0, x: 50 });
 
   const primaryCtaRef = useMagneticSignal<HTMLAnchorElement>(6);
   const currentShot = project.screenshots[selectedShot] ?? project.screenshots[0];
@@ -279,37 +276,7 @@ function AsterismExhibitionPage({ project, nextProject, onNavigate }: Exhibition
     if (e.pointerType !== 'mouse') return;
     const rect = e.currentTarget.getBoundingClientRect();
     const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
-    const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / Math.max(1, rect.height)));
-    // Corner lift intensifies naturally as cursor nears top-right corner of the proof sheet
-    const cornerProx = Math.pow(nx, 1.4) * Math.pow(1 - ny, 1.2);
-    setPaperHover({ curl: Math.min(1, 0.22 + cornerProx * 0.95), glintX: nx * 100 });
-  };
-
-  const handlePlatePointerDown = (e: React.PointerEvent<HTMLElement>) => {
-    dragStartRef.current = { x: e.clientX, y: e.clientY };
-    try {
-      e.currentTarget.setPointerCapture(e.pointerId);
-    } catch {
-      // ignore synthetic pointer events
-    }
-  };
-
-  const handlePlatePointerUp = (e: React.PointerEvent<HTMLElement>) => {
-    const start = dragStartRef.current;
-    dragStartRef.current = null;
-    try {
-      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-        e.currentTarget.releasePointerCapture(e.pointerId);
-      }
-    } catch {
-      // ignore
-    }
-    if (!start) return;
-    const dx = e.clientX - start.x;
-    const dy = e.clientY - start.y;
-    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.25) {
-      handleSelectShot(selectedShot + (dx < 0 ? 1 : -1));
-    }
+    setGlint({ active: 1, x: nx * 100 });
   };
 
   return (
@@ -417,19 +384,15 @@ function AsterismExhibitionPage({ project, nextProject, onNavigate }: Exhibition
 
             <figure
               className={`proof-viewer__plate ${isTallPdf ? 'is-tall' : ''}`}
-              onDragStart={(e) => e.preventDefault()}
               onPointerMove={handlePlatePointerMove}
-              onPointerLeave={() => setPaperHover({ curl: 0, glintX: 50 })}
-              onPointerDown={handlePlatePointerDown}
-              onPointerUp={handlePlatePointerUp}
+              onPointerLeave={() => setGlint({ active: 0, x: 50 })}
               style={
                 {
-                  '--paper-curl': paperHover.curl.toFixed(3),
-                  '--glass-glint-x': `${paperHover.glintX.toFixed(1)}%`,
+                  '--glass-glint-active': glint.active,
+                  '--glass-glint-x': `${glint.x.toFixed(1)}%`,
                 } as React.CSSProperties
               }
             >
-              <div className="proof-viewer__paper-corner" aria-hidden="true" />
               <div className="proof-viewer__glass-band" aria-hidden="true" />
               <WaveRevealImage
                 src={currentShot.src}
