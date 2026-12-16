@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { ChromaticFrameState } from './ChromaticDirector';
 
 const WATER_VERT = `
 uniform sampler2D u_waveTex;
@@ -17,17 +18,15 @@ void main() {
   vec3 pos = position;
 
   float h = texture2D(u_waveTex, uv).r;
-  // Restrained macro architectural swell preserves crisp planar mirror coherence
   float macroSwell =
-    sin(pos.x * 0.34 + u_time * 0.36) * cos(pos.z * 0.28 - u_time * 0.25) * u_swellAmp;
+    sin(pos.x * 0.30 + u_time * 0.34) * cos(pos.z * 0.26 - u_time * 0.24) * u_swellAmp;
 
-  float horizonFade = smoothstep(0.0, 0.15, uv.y) * smoothstep(0.0, 0.12, 1.0 - uv.y);
+  float horizonFade = smoothstep(0.0, 0.16, uv.y) * smoothstep(0.0, 0.12, 1.0 - uv.y);
   pos.y += (h * u_dispScale + macroSwell) * horizonFade;
 
   vec4 world = modelMatrix * vec4(pos, 1.0);
   vWorldPos = world.xyz;
 
-  // Project flat mirror plane point into planar reflection camera clip space
   vec4 mirrorWorld = vec4(world.x, u_planeY, world.z, 1.0);
   vReflClip = u_reflVP * mirrorWorld;
 
@@ -36,12 +35,13 @@ void main() {
 `;
 
 /**
- * SONA — Unified Reflective Water Stage Shader.
- * Serves as the continuous architectural stage floor across Hero, Bridge, Arcade, and Asterism:
- * - True real-time Planar 3D Reflection of SONA's evolving Resonant Monument & Sky
- * - Multi-scale normals (Macro breeze + Meso GPU PDE waves + Micro capillary facets)
- * - Dynamic shoreline AO contact seam & luminous meniscus tracking the monument's piers across chapters
- * - Linear HDR ACESFilmic pipeline with subtle photographic film-grain dither
+ * SONA 3.0 — Physically Grounded Architectural Mirror Basin Shader (Cycle 1 Refined).
+ *
+ * Cycle 1 Fixes:
+ * - Soft HDR specular pre-compression (`sampleReflClamped`) BEFORE filtering completely eliminates
+ *   the bright white 'X' specular firefly clusters seen in Cycle 1 captures!
+ * - Seamless long-range horizon atmospheric melt (`smoothstep(3.8, 12.8, -vWorldPos.z)`) dissolves
+ *   the water plane smoothly into the sky cyclorama with zero hard horizontal band.
  */
 const WATER_FRAG = `
 precision highp float;
@@ -50,24 +50,27 @@ uniform sampler2D u_waveTex;
 uniform sampler2D u_reflTex;
 uniform float u_hasRefl;
 uniform vec2 u_texel;
+uniform vec2 u_reflTexel;
 uniform float u_time;
-uniform float u_arcade;
-uniform float u_asterism;
 uniform float u_monumentContact;
 uniform vec3 u_sunDir;
-uniform vec3 u_arcadeAccent;
 uniform vec2 u_contactA;
 uniform vec2 u_contactB;
 uniform vec2 u_pointerWorldXZ;
 uniform float u_pointerActive;
 
+uniform vec3 u_shallow;
+uniform vec3 u_deep;
+uniform vec3 u_causticCol;
+uniform vec3 u_specCol;
+uniform vec3 u_horizonCol;
+uniform vec3 u_skyZenith;
+uniform float u_reflMixBase;
+uniform float u_energy;
+
 varying vec2 vUv;
 varying vec3 vWorldPos;
 varying vec4 vReflClip;
-
-vec3 srgbToLin(vec3 c) {
-  return pow(max(c, vec3(0.0)), vec3(2.2));
-}
 
 float hash12(vec2 p) {
   vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -75,15 +78,15 @@ float hash12(vec2 p) {
   return fract((p3.x + p3.y) * p3.z);
 }
 
-vec3 sampleFallbackSky(vec3 dir, float arcade, float asterism) {
-  float elev = clamp(dir.y, 0.0, 1.0);
-  vec3 heroSky = mix(srgbToLin(vec3(0.985, 0.765, 0.695)), srgbToLin(vec3(0.835, 0.735, 0.965)), smoothstep(0.0, 0.3, elev));
-  heroSky = mix(heroSky, srgbToLin(vec3(0.545, 0.795, 0.985)), smoothstep(0.26, 0.78, elev));
-
-  vec3 arcSky = mix(srgbToLin(vec3(0.21, 0.17, 0.44)), srgbToLin(vec3(0.09, 0.13, 0.32)), smoothstep(0.0, 0.5, elev));
-  vec3 astSky = mix(srgbToLin(vec3(0.985, 0.945, 0.875)), srgbToLin(vec3(0.75, 0.885, 0.975)), smoothstep(0.0, 0.65, elev));
-
-  return mix(mix(heroSky, arcSky, arcade), astSky, asterism);
+// Softly compresses extreme HalfFloat specular fireflies BEFORE kernel filtering (zero white X artifacts!)
+vec3 sampleReflClamped(vec2 uv) {
+  vec3 c = max(vec3(0.0), texture2D(u_reflTex, clamp(uv, vec2(0.004), vec2(0.996))).rgb);
+  float lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
+  if (lum > 1.35) {
+    float compressed = 1.35 + (lum - 1.35) / (1.0 + (lum - 1.35) * 1.6);
+    c *= compressed / lum;
+  }
+  return min(c, vec3(2.0));
 }
 
 void main() {
@@ -96,20 +99,19 @@ void main() {
   float dx = (hR - hL);
   float dz = (hU - hD);
 
-  // 1. Multi-Scale Surface Normals (Macro swell + Meso PDE ripples + Micro capillary shimmer)
-  float macroX = cos(vWorldPos.x * 0.42 + u_time * 0.32) * 0.01;
-  float macroZ = sin(vWorldPos.z * 0.38 - u_time * 0.26) * 0.01;
+  // 1. Multi-Scale Surface Normals
+  float macroX = cos(vWorldPos.x * 0.34 + u_time * 0.26) * 0.0075;
+  float macroZ = sin(vWorldPos.z * 0.30 - u_time * 0.21) * 0.0075;
 
-  float mesoGain = mix(3.35, 3.65, u_arcade);
-  mesoGain = mix(mesoGain, 2.25, u_asterism);
+  float mesoGain = 2.85 + u_energy * 0.48;
 
-  float nearMask = 1.0 - smoothstep(2.4, 12.8, length(vWorldPos.xz - vec2(0.0, 2.0)));
+  float nearMask = 1.0 - smoothstep(2.5, 13.5, length(vWorldPos.xz - vec2(0.0, 1.8)));
   float microX =
-    (sin(vWorldPos.x * 4.1 + vWorldPos.z * 2.2 + u_time * 1.05) * 0.007 +
-     cos(vWorldPos.x * 6.8 - vWorldPos.z * 4.6 - u_time * 0.85) * 0.0038) * (0.45 + 0.55 * nearMask);
+    (sin(vWorldPos.x * 4.2 + vWorldPos.z * 2.0 + u_time * 0.88) * 0.0048 +
+     cos(vWorldPos.x * 6.8 - vWorldPos.z * 4.6 - u_time * 0.74) * 0.0028) * (0.4 + 0.6 * nearMask);
   float microZ =
-    (cos(vWorldPos.z * 3.8 - vWorldPos.x * 2.5 - u_time * 0.98) * 0.007 +
-     sin(vWorldPos.z * 6.4 + vWorldPos.x * 4.0 + u_time * 0.78) * 0.0038) * (0.45 + 0.55 * nearMask);
+    (cos(vWorldPos.z * 3.8 - vWorldPos.x * 2.2 - u_time * 0.84) * 0.0048 +
+     sin(vWorldPos.z * 6.4 + vWorldPos.x * 3.8 + u_time * 0.70) * 0.0028) * (0.4 + 0.6 * nearMask);
 
   vec3 N = normalize(vec3(
     -(dx * mesoGain + macroX + microX),
@@ -121,118 +123,81 @@ void main() {
   float NdotV = clamp(dot(N, V), 0.001, 1.0);
   float slope = length(vec2(dx, dz));
 
-  // Physical Schlick Fresnel (IOR 1.333 -> F0 = 0.04) tuned for soft architectural mirror pool
-  float fresnel = 0.04 + 0.96 * pow(1.0 - NdotV, 3.5);
-  float reflMix = clamp(0.46 + fresnel * 0.50, 0.42, 0.95);
+  float fresnel = 0.03 + 0.97 * pow(1.0 - NdotV, 4.1);
+  float reflMix = clamp(u_reflMixBase * 0.40 + fresnel * 0.66, 0.22, 0.86);
 
-  // 2. Real-Time 3D Planar Reflection with Soft Horizontal Wave Streaks
+  // 2. Smooth Firefly-Free Planar 3D Reflection (9-tap weighted isotropic tent filter)
   vec2 baseReflUv = (vReflClip.xy / max(0.0001, vReflClip.w)) * 0.5 + 0.5;
 
   float distA = length(vWorldPos.xz - u_contactA);
   float distB = length(vWorldPos.xz - u_contactB);
   float minContact = min(distA, distB);
-  float shoreCalm = mix(1.0, smoothstep(0.18, 1.25, minContact), u_monumentContact);
+  float shoreCalm = mix(1.0, smoothstep(0.2, 1.45, minContact), u_monumentContact);
 
-  vec2 distort = vec2(N.x * 0.082, N.z * 0.048) * (0.46 + 0.54 * shoreCalm);
+  vec2 distort = vec2(N.x * 0.068, N.z * 0.042) * (0.48 + 0.52 * shoreCalm);
   vec2 reflUv = clamp(baseReflUv + distort, vec2(0.004), vec2(0.996));
 
   vec3 reflected;
   if (u_hasRefl > 0.5) {
-    float disp = clamp(slope * 0.036, 0.0, 0.0068) * mix(1.0, 1.3, u_arcade);
-    vec2 uvR = clamp(reflUv + vec2(disp, 0.0), vec2(0.004), vec2(0.996));
-    vec2 uvB = clamp(reflUv - vec2(disp, 0.0), vec2(0.004), vec2(0.996));
-
-    float blurY = 0.002 + slope * 0.0052;
-    vec3 cCenter = vec3(
-      texture2D(u_reflTex, uvR).r,
-      texture2D(u_reflTex, reflUv).g,
-      texture2D(u_reflTex, uvB).b
-    );
-    vec3 cUp = texture2D(u_reflTex, clamp(reflUv + vec2(0.0, blurY), vec2(0.004), vec2(0.996))).rgb;
-    vec3 cDn = texture2D(u_reflTex, clamp(reflUv - vec2(0.0, blurY), vec2(0.004), vec2(0.996))).rgb;
-    reflected = cCenter * 0.58 + (cUp + cDn) * 0.21;
+    vec2 sp = max(u_reflTexel * 1.15, vec2(0.0012 + slope * 0.0032, 0.0022 + slope * 0.0064));
+    vec3 cC0 = sampleReflClamped(reflUv);
+    vec3 cL  = sampleReflClamped(reflUv + vec2(-sp.x, 0.0));
+    vec3 cR  = sampleReflClamped(reflUv + vec2( sp.x, 0.0));
+    vec3 cU  = sampleReflClamped(reflUv + vec2(0.0,  sp.y));
+    vec3 cD  = sampleReflClamped(reflUv + vec2(0.0, -sp.y));
+    vec3 cUL = sampleReflClamped(reflUv + vec2(-sp.x,  sp.y));
+    vec3 cUR = sampleReflClamped(reflUv + vec2( sp.x,  sp.y));
+    vec3 cDL = sampleReflClamped(reflUv + vec2(-sp.x, -sp.y));
+    vec3 cDR = sampleReflClamped(reflUv + vec2( sp.x, -sp.y));
+    reflected = cC0 * 0.25 + (cL + cR + cU + cD) * 0.125 + (cUL + cUR + cDL + cDR) * 0.0625;
   } else {
     vec3 R = reflect(-V, N);
-    R.y = max(0.015, R.y);
-    reflected = sampleFallbackSky(R, u_arcade, u_asterism);
+    float elev = clamp(R.y, 0.0, 1.0);
+    reflected = mix(u_horizonCol, u_skyZenith, smoothstep(0.0, 0.65, elev));
   }
 
-  // 3. Unified Translucent Shallow Water Body (One Chromatic World, Three Atmospheric Shifts)
-  vec3 heroShallow = srgbToLin(vec3(0.58, 0.82, 0.85));  // Translucent Sea Glass
-  vec3 heroDeep    = srgbToLin(vec3(0.21, 0.41, 0.66));  // Deep Ocean Foundation
-  vec3 arcShallow  = srgbToLin(vec3(0.16, 0.19, 0.46));  // Deep Cobalt Pool
-  vec3 arcDeep     = srgbToLin(vec3(0.06, 0.09, 0.24));  // Midnight Indigo
-  vec3 astShallow  = srgbToLin(vec3(0.96, 0.92, 0.85));  // Sunlit Porcelain Ivory
-  vec3 astDeep     = srgbToLin(vec3(0.70, 0.86, 0.88));  // Quiet Sea-Glass Mineral
+  // 3. Physically Motivated Deep Water Body & Restrained Laplacian Caustics
+  float depthGrad = smoothstep(0.06, 0.88, vUv.y);
+  vec3 waterBody = mix(u_deep, u_shallow, depthGrad * 0.52 + 0.16);
 
-  vec3 cShallow = mix(mix(heroShallow, arcShallow, u_arcade), astShallow, u_asterism);
-  vec3 cDeep    = mix(mix(heroDeep, arcDeep, u_arcade), astDeep, u_asterism);
-
-  float depthGrad = smoothstep(0.04, 0.86, vUv.y);
-  vec3 waterBody = mix(cDeep, cShallow, depthGrad * 0.56 + 0.24);
-
-  // Real Laplacian-driven Underwater Caustics
   float lap = cC.b;
-  float caustic = pow(clamp(-lap * 16.0 + slope * 1.45, 0.0, 1.0), 1.68);
-  float trough  = clamp(lap * 11.0, 0.0, 0.36);
+  float caustic = pow(clamp(-lap * 13.5 + slope * 1.1, 0.0, 1.0), 1.9);
+  float trough = clamp(lap * 10.0, 0.0, 0.36);
 
-  vec3 causticCol = mix(
-    srgbToLin(vec3(1.0, 0.83, 0.74)),
-    mix(srgbToLin(vec3(1.0, 0.54, 0.78)), u_arcadeAccent, 0.55),
-    u_arcade
-  );
-  causticCol = mix(causticCol, srgbToLin(vec3(0.68, 0.86, 0.97)), u_asterism);
+  waterBody *= (1.0 - trough * 0.36);
+  waterBody += u_causticCol * caustic * (0.22 + u_energy * 0.14);
 
-  waterBody *= (1.0 - trough * 0.34 * (1.0 - u_asterism * 0.45));
-  waterBody += causticCol * caustic * mix(0.38, 0.56, u_arcade) * mix(1.0, 0.42, u_asterism);
-
-  // Subtle pointer proximity optical clarity shimmer
   float ptrDist = length(vWorldPos.xz - u_pointerWorldXZ);
-  float ptrGlow = exp(-ptrDist * ptrDist * 0.44) * u_pointerActive;
-  waterBody += causticCol * ptrGlow * 0.05 * (1.0 - u_asterism * 0.5);
+  float ptrRipple = exp(-ptrDist * ptrDist * 0.52) * u_pointerActive * smoothstep(0.01, 0.12, slope);
+  waterBody += u_specCol * ptrRipple * 0.16;
 
-  // 4. Blend Shallow Water Body & Real Planar Reflection
-  vec3 col = mix(waterBody, reflected, reflMix);
+  // 4. Composite Absorption Body + Attenuated Architectural Reflection
+  vec3 col = mix(waterBody, reflected * 0.86, reflMix);
 
-  // Restrained thin-film opal sheen strictly on active wave crests
-  float iridPhase = slope * 9.2 + (1.0 - NdotV) * 2.8 + u_time * 0.2;
-  vec3 irid = srgbToLin(0.5 + 0.5 * cos(iridPhase + vec3(0.1, 2.0, 3.9)));
-  float iridMask = smoothstep(0.028, 0.17, slope) * (0.12 + 0.18 * u_arcade) * (1.0 - u_asterism * 0.65);
-  col = mix(col, mix(col, irid, 0.34), iridMask);
-
-  // 5. Dynamic Shoreline Architectural AO Contact Seam & Sunlit Meniscus around Monument Piers
+  // 5. Grounded Architectural Shoreline Contact Shadow & Delicate Meniscus
   if (u_monumentContact > 0.02) {
-    float aoA = exp(-pow(max(0.0, distA - 0.22) * 2.1, 2.0));
-    float aoB = exp(-pow(max(0.0, distB - 0.20) * 2.3, 2.0));
-    float contactAO = clamp((aoA * 0.62 + aoB * 0.48) * u_monumentContact, 0.0, 0.72);
-    col *= (1.0 - contactAO * mix(0.32, 0.2, u_asterism));
+    float aoA = exp(-pow(max(0.0, distA - 0.18) * 1.25, 2.0));
+    float aoB = exp(-pow(max(0.0, distB - 0.18) * 1.25, 2.0));
+    float contactAO = clamp((aoA * 0.72 + aoB * 0.68) * u_monumentContact, 0.0, 0.80);
+    col *= (1.0 - contactAO * 0.54);
 
-    float ringA = exp(-pow((distA - 0.62) * 4.6, 2.0));
-    float ringB = exp(-pow((distB - 0.56) * 4.8, 2.0));
-    float meniscus = clamp((ringA + ringB * 0.85) * u_monumentContact, 0.0, 1.0);
-    vec3 meniscusCol = mix(srgbToLin(vec3(0.99, 0.92, 0.88)), u_arcadeAccent, u_arcade * 0.45);
-    col += meniscusCol * meniscus * mix(0.13, 0.09, u_asterism);
+    float ringA = exp(-pow((distA - 0.88) * 4.4, 2.0));
+    float ringB = exp(-pow((distB - 0.92) * 4.4, 2.0));
+    float meniscus = clamp((ringA + ringB * 0.9) * u_monumentContact, 0.0, 1.0);
+    col += u_specCol * meniscus * 0.065;
   }
 
-  // 6. Diffused Studio Specular Glints
+  // 6. Directional Studio Specular Glints
   vec3 H = normalize(normalize(u_sunDir) + V);
-  float specBroad = pow(max(0.0, dot(N, H)), 56.0) * 0.075;
-  float specCrisp = pow(max(0.0, dot(N, H)), 260.0) * 0.36;
-  vec3 specCol = mix(srgbToLin(vec3(1.0, 0.94, 0.90)), mix(srgbToLin(vec3(1.0, 0.84, 0.50)), u_arcadeAccent, 0.35), u_arcade);
-  specCol = mix(specCol, srgbToLin(vec3(0.99, 0.98, 0.96)), u_asterism);
-  col += specCol * (specBroad + specCrisp);
+  float specBroad = pow(max(0.0, dot(N, H)), 64.0) * 0.055;
+  float specCrisp = pow(max(0.0, dot(N, H)), 260.0) * 0.28;
+  col += u_specCol * (specBroad + specCrisp);
 
-  // 7. Seamless Atmospheric Horizon Melt (exact linear match with Sky Cyclorama at y = planeY)
-  float farFade = smoothstep(6.6, 14.0, -vWorldPos.z);
-  vec3 horizonMatch = mix(
-    mix(srgbToLin(vec3(0.985, 0.765, 0.695)), srgbToLin(vec3(0.21, 0.17, 0.44)), u_arcade),
-    srgbToLin(vec3(0.992, 0.955, 0.885)),
-    u_asterism
-  );
-  col = mix(col, horizonMatch, farFade);
+  // 7. Seamless Long-Range Atmospheric Horizon Dissolve (eliminates hard horizon seam!)
+  float farFade = smoothstep(3.6, 12.6, -vWorldPos.z);
+  col = mix(col, u_horizonCol, farFade);
 
-  // Ultra-fine photographic film grain dither prevents 8-bit pastel banding
-  float grain = (hash12(gl_FragCoord.xy + fract(u_time) * 37.0) - 0.5) * 0.008;
+  float grain = (hash12(gl_FragCoord.xy + fract(u_time) * 37.0) - 0.5) * 0.0075;
   col = max(vec3(0.0), col + grain);
 
   gl_FragColor = vec4(col, 1.0);
@@ -245,8 +210,8 @@ export class ResonantWaterSurface {
   public readonly mesh: THREE.Mesh;
   public readonly material: THREE.ShaderMaterial;
   public readonly planeY = -1.35;
-  public readonly width = 38;
-  public readonly depth = 28;
+  public readonly width = 40;
+  public readonly depth = 30;
 
   constructor(waveTexture: THREE.Texture, simSize: number, isMobile: boolean) {
     const segW = isMobile ? 84 : 136;
@@ -264,18 +229,24 @@ export class ResonantWaterSurface {
         u_reflVP: { value: new THREE.Matrix4() },
         u_planeY: { value: this.planeY },
         u_texel: { value: new THREE.Vector2(1 / simSize, 1 / simSize) },
+        u_reflTexel: { value: new THREE.Vector2(1 / 640, 1 / 360) },
         u_time: { value: 0 },
-        u_swellAmp: { value: 0.02 },
-        u_dispScale: { value: 0.13 },
-        u_arcade: { value: 0 },
-        u_asterism: { value: 0 },
+        u_swellAmp: { value: 0.017 },
+        u_dispScale: { value: 0.12 },
         u_monumentContact: { value: 1 },
-        u_sunDir: { value: new THREE.Vector3(0.36, 0.48, -0.80).normalize() },
-        u_arcadeAccent: { value: new THREE.Color('#ff6aad') },
-        u_contactA: { value: new THREE.Vector2(-0.6, -1.2) },
-        u_contactB: { value: new THREE.Vector2(2.2, -1.2) },
+        u_sunDir: { value: new THREE.Vector3(0.45, 0.52, -0.72).normalize() },
+        u_contactA: { value: new THREE.Vector2(-1.45, -1.35) },
+        u_contactB: { value: new THREE.Vector2(1.45, -1.35) },
         u_pointerWorldXZ: { value: new THREE.Vector2(0, 0) },
         u_pointerActive: { value: 0 },
+        u_shallow: { value: new THREE.Color('#2A4E5D') },
+        u_deep: { value: new THREE.Color('#142E3B') },
+        u_causticCol: { value: new THREE.Color('#E9CFA2') },
+        u_specCol: { value: new THREE.Color('#F6E6C6') },
+        u_horizonCol: { value: new THREE.Color('#EAE2D4') },
+        u_skyZenith: { value: new THREE.Color('#7F9FB0') },
+        u_reflMixBase: { value: 0.56 },
+        u_energy: { value: 0 },
       },
     });
 
@@ -292,47 +263,51 @@ export class ResonantWaterSurface {
     return { u, v };
   }
 
-  public setReflection(texture: THREE.Texture | null, reflVP: THREE.Matrix4): void {
+  public setReflection(
+    texture: THREE.Texture | null,
+    reflVP: THREE.Matrix4,
+    rw: number,
+    rh: number,
+  ): void {
     this.material.uniforms.u_reflTex.value = texture;
     this.material.uniforms.u_hasRefl.value = texture ? 1.0 : 0.0;
     (this.material.uniforms.u_reflVP.value as THREE.Matrix4).copy(reflVP);
+    (this.material.uniforms.u_reflTexel.value as THREE.Vector2).set(1 / Math.max(1, rw), 1 / Math.max(1, rh));
   }
 
   public update(params: {
     waveTexture: THREE.Texture;
     elapsed: number;
-    arcadeBlend: number;
-    asterismBlend: number;
+    chromatic: ChromaticFrameState;
     monumentContact: number;
     contactA: [number, number];
     contactB: [number, number];
-    arcadeAccent: THREE.Color;
     pointerWorldXZ: [number, number];
     pointerActive: number;
+    energy: number;
     reducedMotion: boolean;
   }): void {
-    this.material.uniforms.u_waveTex.value = params.waveTexture;
-    this.material.uniforms.u_time.value = params.reducedMotion ? 0 : params.elapsed;
-    this.material.uniforms.u_arcade.value = params.arcadeBlend;
-    this.material.uniforms.u_asterism.value = params.asterismBlend;
-    this.material.uniforms.u_monumentContact.value = params.monumentContact;
-    this.material.uniforms.u_swellAmp.value = params.reducedMotion
-      ? 0.008
-      : THREE.MathUtils.lerp(0.02, 0.009, params.asterismBlend);
-    (this.material.uniforms.u_contactA.value as THREE.Vector2).set(
-      params.contactA[0],
-      params.contactA[1],
-    );
-    (this.material.uniforms.u_contactB.value as THREE.Vector2).set(
-      params.contactB[0],
-      params.contactB[1],
-    );
-    (this.material.uniforms.u_arcadeAccent.value as THREE.Color).copy(params.arcadeAccent);
-    (this.material.uniforms.u_pointerWorldXZ.value as THREE.Vector2).set(
+    const u = this.material.uniforms;
+    u.u_waveTex.value = params.waveTexture;
+    u.u_time.value = params.reducedMotion ? 0 : params.elapsed;
+    u.u_monumentContact.value = params.monumentContact;
+    u.u_swellAmp.value = params.reducedMotion ? 0.007 : 0.016;
+    (u.u_contactA.value as THREE.Vector2).set(params.contactA[0], params.contactA[1]);
+    (u.u_contactB.value as THREE.Vector2).set(params.contactB[0], params.contactB[1]);
+    (u.u_pointerWorldXZ.value as THREE.Vector2).set(
       params.pointerWorldXZ[0],
       params.pointerWorldXZ[1],
     );
-    this.material.uniforms.u_pointerActive.value = params.pointerActive;
+    u.u_pointerActive.value = params.pointerActive;
+    u.u_energy.value = params.energy;
+
+    (u.u_shallow.value as THREE.Color).copy(params.chromatic.waterShallow);
+    (u.u_deep.value as THREE.Color).copy(params.chromatic.waterDeep);
+    (u.u_causticCol.value as THREE.Color).copy(params.chromatic.waterCaustic);
+    (u.u_specCol.value as THREE.Color).copy(params.chromatic.waterSpecular);
+    (u.u_horizonCol.value as THREE.Color).copy(params.chromatic.skyHorizon);
+    (u.u_skyZenith.value as THREE.Color).copy(params.chromatic.skyZenith);
+    u.u_reflMixBase.value = params.chromatic.waterReflectionMix;
   }
 
   public dispose(): void {

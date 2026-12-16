@@ -39,41 +39,56 @@
 }
 
 :root {
-  /* Core SONA — RESONANT LIGHT Atmospheric Palette */
-  --warm-rose: #f6c9be;
-  --soft-peach: #f4d2b4;
-  --lavender-mist: #dfcaf1;
-  --sky-reflection: #b8d9f5;
-  --sea-glass: #b9dfd8;
+  /* =========================================================
+     SONA CREATIVE DIRECTION 3.0 — RESONANT MATTER TOKENS
+     ========================================================= */
 
-  --porcelain: #f6f1e7;
-  --porcelain-paper: #fbf8f3;
-  --porcelain-deep: #ece4d6;
+  /* Foundation / Mineral & Metal Matter */
+  --matter-chalk: #f5f2e9;
+  --matter-ivory: #ede7da;
+  --matter-paper: #f1ece2;
+  --matter-paper-elevated: #f9f6ef;
+  --matter-paper-deep: #e4ddd0;
+  --matter-limestone: #d4c6af;
+  --matter-titanium: #b5b9b8;
+  --matter-graphite: #3a4349;
 
-  --deep-ocean: #274b79;
-  --midnight-ink: #172536;
-  --midnight-elevated: #203248;
+  /* Depth / Atmosphere & Water */
+  --depth-ink: #101a21;
+  --depth-obsidian: #171c1f;
+  --depth-petrol: #193b49;
+  --depth-ocean: #273e48;
+  --depth-cobalt: #162447;
+  --depth-cobalt-deep: #0d152a;
+  --depth-atmos: #91afbd;
 
-  /* Chromatic Pulse Exhibition Palette (서준이네 오락실) */
-  --arcade-ground: #1a2452;
-  --arcade-deep: #11183b;
-  --arcade-yellow: #ffd23f;
-  --arcade-mint: #5ef2c8;
-  --arcade-pink: #ff70b0;
+  /* Controlled Chromatic Accents */
+  --accent-ultramarine: #2854c5;
+  --accent-cobalt: #2d5399;
+  --accent-amber: #d69a45;
+  --accent-amber-bright: #e4aa52;
+  --accent-amber-ink: #9c6514;
+  --accent-vermilion: #c94f40;
+  --accent-emerald: #286a58;
 
-  /* Quiet Resonance Exhibition Palette (Asterism Write) */
-  --asterism-ground: #f6f1e7;
-  --asterism-ocean: #274b79;
+  /* Optical / Reflected Light */
+  --light-glacial: #c5dce7;
+  --light-champagne: #f3dba5;
+  --light-opal: #dfe4e1;
 
-  /* Semantic Ink & Hairlines */
-  --ink-dark: #172536;
-  --ink-dark-muted: #4b5e73;
-  --ink-light: #f6f1e7;
-  --ink-light-muted: rgba(246, 241, 231, 0.76);
-  --line-dark: rgba(23, 37, 54, 0.14);
-  --line-dark-strong: rgba(23, 37, 54, 0.34);
-  --line-light: rgba(246, 241, 231, 0.18);
-  --line-light-strong: rgba(246, 241, 231, 0.42);
+  /* Semantic Ink & Architectural Hairlines (WCAG AA Calibrated) */
+  --ink-dark: #101a21;
+  --ink-dark-muted: #384e5c;
+  --ink-light: #f5f2e9;
+  --ink-light-muted: rgba(245, 242, 233, 0.8);
+  --line-dark: rgba(16, 26, 33, 0.15);
+  --line-dark-strong: rgba(16, 26, 33, 0.36);
+  --line-light: rgba(245, 242, 233, 0.18);
+  --line-light-strong: rgba(245, 242, 233, 0.42);
+
+  /* Live ChromaticDirector Synchronized Properties */
+  --live-scene-accent: var(--accent-cobalt);
+  --live-header-bg: rgba(239, 234, 224, 0.72);
 
   /* Typography */
   --font-sans: 'IBM Plex Sans KR', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
@@ -84,12 +99,24 @@
   --gutter: clamp(18px, 3.8vw, 56px);
   --header-h: 66px;
   --radius-xs: 2px;
-  --radius-sm: 6px;
-  --radius-md: 12px;
-  --radius-pill: 999px;
+  --radius-sm: 4px;
 
-  /* Unified Fluid Motion Curves */
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  /* 4-Tier Motion Design System Curves */
+  --ease-micro: cubic-bezier(0.2, 0, 0, 1);
   --ease-tactile: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-wave: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-cinematic: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* Progressive Display-P3 Wide-Gamut Chromatic Enhancement (sRGB safe fallback above) */
+@supports (color: color(display-p3 1 1 1)) {
+  @media (color-gamut: p3) {
+    :root {
+      --accent-amber: color(display-p3 0.84 0.605 0.27);
+      --accent-amber-bright: color(display-p3 0.90 0.675 0.325);
+      --accent-ultramarine: color(display-p3 0.165 0.335 0.79);
+      --accent-cobalt: color(display-p3 0.175 0.33 0.62);
+      --accent-vermilion: color(display-p3 0.81 0.31 0.25);
+    }
+  }
 }

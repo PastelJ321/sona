@@ -1,19 +1,25 @@
 import * as THREE from 'three';
+import {
+  MATERIAL_STUDY_LIGHTS,
+  type MaterialStudyLightingId,
+} from '../design/scenePalettes';
 import type { DeviceClass } from '../hooks/useViewportProfile';
+import { ChromaticDirector } from './ChromaticDirector';
 import { MaterialLibrary } from './MaterialLibrary';
+import { MaterialStudyStage } from './MaterialStudyStage';
 import { ResonantWaterSurface } from './ResonantWaterSurface';
 import { PointerDynamics } from './SpringPhysics';
 import { buildStudioEnvironments, type StudioEnvTextures } from './StudioEnvironment';
 import { WaveHeightfieldSim } from './WaveHeightfieldSim';
-import { ResonantMonument } from './sculptures/ResonantMonument';
+import { ResonantMatterSculpture } from './sculptures/ResonantMatterSculpture';
 
 export interface ScrollChapters {
   heroExit: number;        // 0 = Hero, 1 = exited Hero
-  interludeFocus: number;  // 0..1 Wave propagation bridge
-  arcadeFocus: number;     // 0..1 서준이네 오락실 (Chromatic Pulse)
-  asterismFocus: number;   // 0..1 Asterism Write (Quiet Daylight)
-  arcadeMood: number;      // 0..1 Chromatic cobalt-rose palette blend
-  asterismMood: number;    // 0..1 Porcelain ivory & sea-glass calm blend
+  interludeFocus: number;  // 0..1 Kinetic Threshold Bridge
+  arcadeFocus: number;     // 0..1 서준이네 오락실 (Chromatic Resonance)
+  asterismFocus: number;   // 0..1 Asterism Write (Optical Precision)
+  arcadeMood: number;      // 0..1 Midnight Cobalt & Amber mood blend
+  asterismMood: number;    // 0..1 Chalk & Mineral Cobalt precision blend
 }
 
 export interface StudioEngineOptions {
@@ -21,6 +27,24 @@ export interface StudioEngineOptions {
   deviceClass: DeviceClass;
   prefersReducedMotion: boolean;
   onWebGLFailed: () => void;
+}
+
+export interface StudioPerfStats {
+  fps: number;
+  frameMs: number;
+  drawCalls: number;
+  triangles: number;
+  qualityTier: 'high' | 'medium' | 'low';
+  toneMapping: 'agx' | 'aces';
+  dpr: number;
+  reflectionSize: [number, number];
+  mode: 'sculpture' | 'material-study';
+}
+
+declare global {
+  interface Window {
+    __SONA_STUDIO_STATS__?: StudioPerfStats;
+  }
 }
 
 const SKY_VERT = `
@@ -35,27 +59,26 @@ void main() {
 `;
 
 /**
- * World-Elevation Linear Atmospheric Sky Cyclorama.
- * Unifies Hero Luminous Pastel, Arcade Chromatic Pulse, and Asterism Quiet Porcelain
- * through one continuous elevation-matched light horizon with zero seam across water reflections.
+ * SONA 3.0 — Continuous Linear Atmospheric Cyclorama Shader.
+ * Driven purely by ChromaticDirector linear uniforms so sky horizon, water reflection melt,
+ * directional skylight glow, and subtle film grain belong to ONE unified optical world.
  */
 const SKY_FRAG = `
 precision highp float;
 
 uniform float u_time;
-uniform float u_arcade;
-uniform float u_asterism;
-uniform float u_interlude;
 uniform float u_planeY;
 uniform vec2 u_pointer;
-uniform vec3 u_arcadeAccent;
+uniform vec3 u_horizon;
+uniform vec3 u_mid;
+uniform vec3 u_zenith;
+uniform vec3 u_sunGlow;
+uniform float u_sunStrength;
+uniform float u_bridge;
+uniform float u_spectral;
 
 varying vec2 vUv;
 varying vec3 vWorldPos;
-
-vec3 srgbToLin(vec3 c) {
-  return pow(max(c, vec3(0.0)), vec3(2.2));
-}
 
 float hash12(vec2 p) {
   vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -64,48 +87,23 @@ float hash12(vec2 p) {
 }
 
 void main() {
-  float h = clamp((vWorldPos.y - u_planeY) / 10.6, 0.0, 1.0);
+  float h = clamp((vWorldPos.y - u_planeY) / 11.4, 0.0, 1.0);
   float az = clamp(vWorldPos.x / 18.0, -1.0, 1.0);
 
-  // HERO: Soft Peach horizon -> Warm Rose -> Lavender Mist -> Sky Reflection Blue
-  vec3 hBot = srgbToLin(vec3(0.985, 0.765, 0.695));
-  vec3 hLow = srgbToLin(vec3(0.980, 0.725, 0.745));
-  vec3 hMid = srgbToLin(vec3(0.835, 0.735, 0.965));
-  vec3 hTop = srgbToLin(vec3(0.545, 0.795, 0.985));
-  vec3 heroCol = mix(hBot, hLow, smoothstep(0.0, 0.26, h));
-  heroCol = mix(heroCol, hMid, smoothstep(0.22, 0.60, h));
-  heroCol = mix(heroCol, hTop, smoothstep(0.54, 1.0, h));
+  vec3 col = mix(u_horizon, u_mid, smoothstep(0.0, 0.42, h));
+  col = mix(col, u_zenith, smoothstep(0.36, 1.0, h));
 
-  // Soft apricot atmospheric sunlight glow behind the Monument
-  vec2 sunRel = vec2(az - (0.12 + u_pointer.x * 0.08), h - (0.28 - u_pointer.y * 0.04));
-  float sunGlow = exp(-dot(sunRel, sunRel) * 4.8);
-  heroCol += srgbToLin(vec3(1.0, 0.86, 0.72)) * sunGlow * 0.24;
+  // Tighter directional skylight scatter behind sculpture (never washes out dark cobalt skies!)
+  vec2 sunRel = vec2(az - (0.14 + u_pointer.x * 0.08), h - (0.24 - u_pointer.y * 0.05));
+  float sunGlow = exp(-dot(sunRel, sunRel) * 9.5);
+  col += u_sunGlow * sunGlow * u_sunStrength;
 
-  // ARCADE: Deep Cobalt-Indigo sky melting into Twilight Plum horizon with game-reactive rim bloom
-  vec3 aBot = srgbToLin(vec3(0.21, 0.17, 0.44));
-  vec3 aMid = srgbToLin(vec3(0.13, 0.16, 0.40));
-  vec3 aTop = srgbToLin(vec3(0.07, 0.10, 0.26));
-  vec3 arcCol = mix(aBot, aMid, smoothstep(0.0, 0.40, h));
-  arcCol = mix(arcCol, aTop, smoothstep(0.36, 1.0, h));
+  // Controlled diagonal optical sweep strictly during Act II Bridge / State 05 Spectral Moment
+  float diag = (az * 0.72 + h * 0.65) - (0.22 + sin(u_time * 0.18) * 0.06);
+  float sweep = exp(-diag * diag * 22.0) * (u_bridge * 0.09 + u_spectral * 0.16);
+  col += u_sunGlow * sweep;
 
-  vec2 arcRel = vec2(az - 0.34, h - 0.26);
-  arcCol += u_arcadeAccent * exp(-dot(arcRel, arcRel) * 6.0) * 0.24;
-
-  // ASTERISM: Warm Sunlit Porcelain Ivory horizon -> Delicate Sea Glass -> Clear Sky Reflection
-  vec3 sBot = srgbToLin(vec3(0.992, 0.955, 0.885));
-  vec3 sMid = srgbToLin(vec3(0.925, 0.955, 0.938));
-  vec3 sTop = srgbToLin(vec3(0.765, 0.895, 0.978));
-  vec3 astCol = mix(sBot, sMid, smoothstep(0.0, 0.44, h));
-  astCol = mix(astCol, sTop, smoothstep(0.40, 1.0, h));
-
-  vec3 col = mix(heroCol, arcCol, u_arcade);
-  col = mix(col, astCol, u_asterism);
-
-  // Subtle atmospheric phase-interference wave light across the sky
-  float wave = sin(az * 4.5 - u_time * 0.22 + sin(h * 4.8) * 0.55);
-  float ribbon = 1.0 - smoothstep(0.0, 0.032, abs(wave));
-  col += vec3(0.96, 0.92, 0.89) * ribbon * (0.015 + u_interlude * 0.04) * (1.0 - u_asterism * 0.65);
-
+  // Ultra-fine photographic film grain eliminates 8-bit sky banding
   float grain = (hash12(gl_FragCoord.xy + fract(u_time) * 29.0) - 0.5) * 0.007;
   col = max(vec3(0.0), col + grain);
 
@@ -116,9 +114,15 @@ void main() {
 `;
 
 /**
- * SONA — Unified Wavefield, Planar Reflection & Evolving Monument Studio Engine.
- * Drives ONE shared monumental 3D sculpture across Hero, Bridge, Arcade, and Asterism,
- * replacing isolated literal project dioramas with one continuous spatial light exhibition.
+ * SONA 3.0 — RESONANT MATTER Real-Time 3D Studio Engine.
+ *
+ * Architectural pillars:
+ * 1. AgX Filmic Tone Mapping (with ?tm=aces comparison mode) & strict Linear-sRGB color pipeline
+ * 2. Real-time PCFSoftShadowMap architectural self-shadowing across split mineral shells & ribs
+ * 3. Multisampled WebGL2 Planar Reflection RT + 5-tap water filter (zero jagged aliasing!)
+ * 4. Single Neutral High-Contrast Studio PMREM + 6-Role Cinematic Lighting Rig + ChromaticDirector
+ * 5. Pure Unified Sculptural World (ResonantMatterSculpture) with zero fake 3D TV monitor boxes
+ * 6. Built-in Material Study Lab (?studio=material&light=neutral|warm|cool|chromatic|lowkey|directional)
  */
 export class ResonantWaveStudio {
   private readonly canvas: HTMLCanvasElement;
@@ -127,19 +131,28 @@ export class ResonantWaveStudio {
   private camera!: THREE.PerspectiveCamera;
   private reflectionCamera!: THREE.PerspectiveCamera;
   private reflectionRT: THREE.WebGLRenderTarget | null = null;
+  private reflW = 640;
+  private reflH = 360;
 
   private envTextures: StudioEnvTextures | null = null;
   private materials: MaterialLibrary | null = null;
   private waveSim: WaveHeightfieldSim | null = null;
   private waterSurface: ResonantWaterSurface | null = null;
-  private monument!: ResonantMonument;
+  private sculpture: ResonantMatterSculpture | null = null;
+  private studyStage: MaterialStudyStage | null = null;
+
+  private readonly chromatic = new ChromaticDirector();
 
   private skyMat!: THREE.ShaderMaterial;
+  private skyMesh!: THREE.Mesh;
+
+  // 6-Role Cinematic Lighting Rig
   private keyLight!: THREE.DirectionalLight;
   private fillLight!: THREE.DirectionalLight;
   private rimLight!: THREE.DirectionalLight;
+  private bounceLight!: THREE.DirectionalLight;
   private hemiLight!: THREE.HemisphereLight;
-  private pointerLight!: THREE.PointLight;
+  private coreAccentLight!: THREE.PointLight;
 
   private readonly pointer = new PointerDynamics();
   private readonly raycaster = new THREE.Raycaster();
@@ -148,11 +161,14 @@ export class ResonantWaveStudio {
   private readonly waterClipPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 1.35);
   private readonly hitPoint = new THREE.Vector3();
   private readonly reflVP = new THREE.Matrix4();
-  private readonly camLookTarget = new THREE.Vector3(0, -0.15, -1.2);
+  private readonly camLookTarget = new THREE.Vector3(0, 0.15, -1.35);
+  private readonly tmpVec = new THREE.Vector3();
 
   private deviceClass: DeviceClass;
   private prefersReducedMotion: boolean;
-  private activeEnvMode: 'luminous' | 'chromatic' | 'porcelain' = 'luminous';
+  private qualityTier: 'high' | 'medium' | 'low';
+  private toneMappingMode: 'agx' | 'aces' = 'agx';
+  private studyLightingId: MaterialStudyLightingId | null = null;
 
   private targetChapters: ScrollChapters = {
     heroExit: 0,
@@ -164,11 +180,8 @@ export class ResonantWaveStudio {
   };
   private smoothChapters: ScrollChapters = { ...this.targetChapters };
 
-  private readonly bgHero = new THREE.Color('#F3D1C5');
-  private readonly bgArcade = new THREE.Color('#181E49');
-  private readonly bgAsterism = new THREE.Color('#F6F1E7');
-  private readonly tmpCol = new THREE.Color();
-  private readonly tmpLight = new THREE.Color();
+  private arcadeShotIndex = 0;
+  private spectralImpulse = 0;
 
   private rafId = 0;
   private isRunning = false;
@@ -183,10 +196,25 @@ export class ResonantWaveStudio {
   private pointerWorldXZ: [number, number] = [0, 0];
   private pointerActiveStrength = 0;
 
+  // Adaptive performance telemetry
+  private fpsAccum = 0;
+  private fpsFrames = 0;
+  private smoothFps = 60;
+  private smoothFrameMs = 16.6;
+  private slowFrameStreak = 0;
+
   constructor(options: StudioEngineOptions) {
     this.canvas = options.canvas;
     this.deviceClass = options.deviceClass;
     this.prefersReducedMotion = options.prefersReducedMotion;
+    this.qualityTier =
+      options.deviceClass === 'mobile'
+        ? 'medium'
+        : options.deviceClass === 'tablet-portrait'
+          ? 'medium'
+          : 'high';
+
+    this.parseDiagnosticParams();
 
     if (!this.init()) {
       options.onWebGLFailed();
@@ -203,6 +231,26 @@ export class ResonantWaveStudio {
     }
   }
 
+  private parseDiagnosticParams(): void {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('tm') === 'aces') {
+      this.toneMappingMode = 'aces';
+    }
+    if (params.get('studio') === 'material') {
+      const lightParam = params.get('light') as MaterialStudyLightingId | null;
+      const valid: MaterialStudyLightingId[] = [
+        'neutral',
+        'warm',
+        'cool',
+        'chromatic',
+        'lowkey',
+        'directional',
+      ];
+      this.studyLightingId = lightParam && valid.includes(lightParam) ? lightParam : 'neutral';
+    }
+  }
+
   private init(): boolean {
     try {
       const isMobile = this.deviceClass === 'mobile';
@@ -212,95 +260,125 @@ export class ResonantWaveStudio {
         alpha: false,
         powerPreference: 'high-performance',
       });
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.05;
+
+      renderer.toneMapping =
+        this.toneMappingMode === 'aces'
+          ? THREE.ACESFilmicToneMapping
+          : THREE.AgXToneMapping;
+      renderer.toneMappingExposure = 1.04;
       renderer.outputColorSpace = THREE.SRGBColorSpace;
-      renderer.shadowMap.enabled = false;
+
+      // Real-time architectural soft shadows (key upgrade over 2.0!)
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.localClippingEnabled = true;
       this.renderer = renderer;
 
       this.scene = new THREE.Scene();
-      this.scene.background = this.bgHero.clone();
+      this.scene.background = new THREE.Color('#D9DFE1');
 
       this.envTextures = buildStudioEnvironments(renderer);
-      this.scene.environment = this.envTextures.luminousDaylight.texture;
-      this.scene.environmentIntensity = 1.15;
+      this.scene.environment = this.envTextures.architectural.texture;
+      this.scene.environmentIntensity = 0.92;
 
       this.camera = new THREE.PerspectiveCamera(35, 16 / 9, 0.2, 85);
-      this.camera.position.set(0, 1.12, 8.6);
+      this.camera.position.set(0, 1.08, 8.8);
       this.camera.lookAt(this.camLookTarget);
 
       this.reflectionCamera = new THREE.PerspectiveCamera(35, 16 / 9, 0.2, 85);
 
+      const isWebGL2 = renderer.capabilities.isWebGL2;
       const canHalfFloat =
-        renderer.capabilities.isWebGL2 &&
+        isWebGL2 &&
         (renderer.extensions.has('EXT_color_buffer_half_float') ||
           renderer.extensions.has('EXT_color_buffer_float'));
 
-      this.reflectionRT = new THREE.WebGLRenderTarget(512, 288, {
+      // Multisampled WebGL2 reflection target eliminates jagged stair-stepped water reflections!
+      const reflSamples = isWebGL2 ? (isMobile ? 0 : this.deviceClass === 'desktop' ? 4 : 2) : 0;
+      this.reflectionRT = new THREE.WebGLRenderTarget(this.reflW, this.reflH, {
         type: canHalfFloat ? THREE.HalfFloatType : THREE.UnsignedByteType,
         format: THREE.RGBAFormat,
         minFilter: THREE.LinearFilter,
         magFilter: THREE.LinearFilter,
         depthBuffer: true,
         stencilBuffer: false,
+        samples: reflSamples,
       });
 
       this.skyMat = new THREE.ShaderMaterial({
         depthWrite: false,
         uniforms: {
           u_time: { value: 0 },
-          u_arcade: { value: 0 },
-          u_asterism: { value: 0 },
-          u_interlude: { value: 0 },
           u_planeY: { value: -1.35 },
           u_pointer: { value: new THREE.Vector2(0, 0) },
-          u_arcadeAccent: { value: new THREE.Color('#ff6aad') },
+          u_horizon: { value: new THREE.Color('#EAE2D4') },
+          u_mid: { value: new THREE.Color('#CEDAE0') },
+          u_zenith: { value: new THREE.Color('#7F9FB0') },
+          u_sunGlow: { value: new THREE.Color('#F5DFBA') },
+          u_sunStrength: { value: 0.24 },
+          u_bridge: { value: 0 },
+          u_spectral: { value: 0 },
         },
         vertexShader: SKY_VERT,
         fragmentShader: SKY_FRAG,
       });
-      const skyBackdrop = new THREE.Mesh(new THREE.PlaneGeometry(82, 52), this.skyMat);
-      skyBackdrop.position.set(0, 6.2, -16.5);
-      this.scene.add(skyBackdrop);
+      this.skyMesh = new THREE.Mesh(new THREE.PlaneGeometry(86, 56), this.skyMat);
+      this.skyMesh.position.set(0, 6.2, -17.0);
+      this.scene.add(this.skyMesh);
 
-      // Architectural Gallery Lighting Rig
-      this.hemiLight = new THREE.HemisphereLight(0xf6f9ff, 0xf2cfb2, 1.12);
+      // 6-Role Cinematic Studio Lighting Rig
+      this.hemiLight = new THREE.HemisphereLight(0xd5e4ed, 0x1e3c4a, 0.68);
       this.scene.add(this.hemiLight);
 
-      this.keyLight = new THREE.DirectionalLight(0xfff6ea, 2.55);
-      this.keyLight.position.set(5.6, 8.4, 6.5);
+      this.keyLight = new THREE.DirectionalLight(0xfff0d6, 3.15);
+      this.keyLight.position.set(6.2, 8.2, 5.8);
+      this.keyLight.castShadow = true;
+      const shadowSize = isMobile ? 512 : 1024;
+      this.keyLight.shadow.mapSize.set(shadowSize, shadowSize);
+      this.keyLight.shadow.camera.near = 1.5;
+      this.keyLight.shadow.camera.far = 24;
+      this.keyLight.shadow.camera.left = -5.2;
+      this.keyLight.shadow.camera.right = 5.2;
+      this.keyLight.shadow.camera.top = 5.2;
+      this.keyLight.shadow.camera.bottom = -4.0;
+      this.keyLight.shadow.bias = -0.0005;
+      this.keyLight.shadow.normalBias = 0.025;
       this.scene.add(this.keyLight);
 
-      this.fillLight = new THREE.DirectionalLight(0xb8d9f5, 1.15);
-      this.fillLight.position.set(-7.5, 3.0, 5.4);
+      this.fillLight = new THREE.DirectionalLight(0x8fb4cc, 0.82);
+      this.fillLight.position.set(-7.5, 3.6, 5.2);
       this.scene.add(this.fillLight);
 
-      this.rimLight = new THREE.DirectionalLight(0xf6c9be, 1.38);
-      this.rimLight.position.set(-2.5, 4.8, -7.4);
+      this.rimLight = new THREE.DirectionalLight(0xc5dce7, 1.25);
+      this.rimLight.position.set(-2.4, 5.0, -7.8);
       this.scene.add(this.rimLight);
 
-      this.pointerLight = new THREE.PointLight(0xfff1e6, 3.6, 16, 1.45);
-      this.pointerLight.position.set(1.2, 1.1, 4.2);
-      this.scene.add(this.pointerLight);
+      // Upward bounce light simulating Petrol / Cobalt water reflection illuminating sculpture underside
+      this.bounceLight = new THREE.DirectionalLight(0x254c5c, 0.72);
+      this.bounceLight.position.set(0.0, -6.5, 2.5);
+      this.scene.add(this.bounceLight);
 
-      // Fixed-Timestep GPU Wavefield Simulator + Reflective Mirror Water Stage
+      // Localized Practical Core Accent Light nested inside the Cast Optical Prism
+      this.coreAccentLight = new THREE.PointLight(0xe3aa54, 3.2, 8.5, 1.6);
+      this.coreAccentLight.position.set(0, 0.2, -1.1);
+      this.scene.add(this.coreAccentLight);
+
+      // Fixed-Timestep 60Hz GPU Wavefield Simulator + Architectural Mirror Basin
       const simSize = isMobile ? 128 : 192;
       this.waveSim = new WaveHeightfieldSim(renderer, simSize);
       this.waterSurface = new ResonantWaterSurface(this.waveSim.texture, simSize, isMobile);
       this.scene.add(this.waterSurface.mesh);
 
-      // Single Unified Sculptural System
-      this.materials = new MaterialLibrary();
-      const loadingManager = new THREE.LoadingManager(() => {
-        if (this.prefersReducedMotion && !this.disposed) {
-          this.renderFrame(0.016);
-        }
-      });
-      const texLoader = new THREE.TextureLoader(loadingManager);
+      // Tactile Architectural Material Library
+      this.materials = new MaterialLibrary(isMobile);
 
-      this.monument = new ResonantMonument(this.materials, texLoader);
-      this.scene.add(this.monument.group);
+      if (this.studyLightingId) {
+        this.studyStage = new MaterialStudyStage(this.materials);
+        this.scene.add(this.studyStage.group);
+      } else {
+        this.sculpture = new ResonantMatterSculpture(this.materials);
+        this.scene.add(this.sculpture.group);
+      }
 
       return true;
     } catch {
@@ -350,20 +428,38 @@ export class ResonantWaveStudio {
     const w = Math.max(1, Math.round(rect.width));
     const h = Math.max(1, Math.round(rect.height));
 
-    const maxDpr = this.deviceClass === 'mobile' ? 1.35 : w >= 1600 ? 1.25 : 1.5;
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
+    const tierDprCap =
+      this.qualityTier === 'low'
+        ? 1.0
+        : this.qualityTier === 'medium'
+          ? 1.35
+          : w >= 1800
+            ? 1.45
+            : 1.75;
+    const dpr = Math.min(window.devicePixelRatio || 1, tierDprCap);
+    this.renderer.setPixelRatio(dpr);
     this.renderer.setSize(w, h, false);
 
     const aspect = w / h;
     this.camera.aspect = aspect;
-    this.camera.fov = aspect < 0.78 ? 44 : aspect < 1.1 ? 39 : 35;
+    this.camera.fov =
+      aspect < 0.65 ? 41 : aspect < 0.85 ? 39 : aspect < 1.15 ? 37 : aspect > 2.0 ? 33 : 35;
     this.camera.updateProjectionMatrix();
 
     if (this.reflectionRT) {
-      const reflScale = this.deviceClass === 'mobile' ? 0.32 : 0.42;
-      const rw = Math.min(544, Math.max(128, Math.round(w * reflScale)));
-      const rh = Math.min(340, Math.max(96, Math.round(h * reflScale)));
-      this.reflectionRT.setSize(rw, rh);
+      const reflScale =
+        this.qualityTier === 'low'
+          ? 0.36
+          : this.deviceClass === 'mobile'
+            ? 0.48
+            : this.deviceClass === 'desktop'
+              ? 0.62
+              : 0.54;
+      const maxW = this.deviceClass === 'desktop' ? 960 : 640;
+      const maxH = this.deviceClass === 'desktop' ? 540 : 440;
+      this.reflW = Math.min(maxW, Math.max(224, Math.round(w * reflScale)));
+      this.reflH = Math.min(maxH, Math.max(160, Math.round(h * reflScale)));
+      this.reflectionRT.setSize(this.reflW, this.reflH);
     }
 
     if (this.prefersReducedMotion) {
@@ -389,8 +485,8 @@ export class ResonantWaveStudio {
       this.waveSim?.addDrop(
         0.5 + (Math.random() - 0.5) * 0.14,
         0.48 + (Math.random() - 0.5) * 0.1,
-        0.04,
-        Math.min(0.18, scrollDelta * 0.38),
+        0.038,
+        Math.min(0.16, scrollDelta * 0.34),
       );
     }
 
@@ -401,13 +497,8 @@ export class ResonantWaveStudio {
     }
   }
 
-  /**
-   * Unified Spatial Field Pointer Response:
-   * Gently ripples the reflective water via swept directional wakes and shifts
-   * the entire sculptural field (arch balance, optical glass phase, studio light, camera).
-   */
   public setPointer(normX: number, normY: number, isDragging = false): void {
-    this.pointer.setNormalized(normX, normY);
+    this.pointer.setNormalized(normX, normY, isDragging);
     this.pointerActiveStrength = 1.0;
 
     if (!this.waveSim || !this.waterSurface || this.prefersReducedMotion) return;
@@ -422,13 +513,13 @@ export class ResonantWaveStudio {
         if (this.lastWaterUv) {
           const segDist = Math.hypot(uv.u - this.lastWaterUv.u, uv.v - this.lastWaterUv.v);
           if (segDist > 0.0025 && segDist < 0.22) {
-            const speedFactor = Math.min(1, 0.2 + this.pointer.speed * 0.85);
-            const dragMult = isDragging ? 1.65 : 1.0;
-            const radius = (isDragging ? 0.024 : 0.018) + speedFactor * 0.01;
+            const speedFactor = Math.min(1, 0.22 + this.pointer.speed * 0.85);
+            const dragMult = isDragging ? 1.55 : 1.0;
+            const radius = (isDragging ? 0.023 : 0.017) + speedFactor * 0.01;
             const strength =
-              (0.052 + speedFactor * 0.105) *
+              (0.05 + speedFactor * 0.10) *
               dragMult *
-              (1 - this.smoothChapters.asterismMood * 0.42);
+              (1 - this.smoothChapters.asterismMood * 0.38);
             this.waveSim.addWakeSegment(
               this.lastWaterUv.u,
               this.lastWaterUv.v,
@@ -447,6 +538,7 @@ export class ResonantWaveStudio {
   }
 
   public endDrag(): void {
+    this.pointer.endDrag();
     this.lastWaterUv = null;
   }
 
@@ -455,36 +547,32 @@ export class ResonantWaveStudio {
     this.lastWaterUv = null;
   }
 
-  /**
-   * Unified Holistic Click Resonance:
-   * Sends a coherent harmonic pulse through the entire Resonant Monument AND ripples the water
-   * at the cursor point or dual monument shoreline piers (zero gimmicky prop animations!).
-   */
   public handleClick(clientX: number, clientY: number): void {
-    if (!this.renderer) return;
+    if (!this.renderer || !this.sculpture) return;
     const rect = this.canvas.getBoundingClientRect();
     this.ndc.x = ((clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
     this.ndc.y = -((clientY - rect.top) / Math.max(1, rect.height)) * 2 + 1;
 
-    this.pointer.triggerClickImpulse(0.92);
+    this.pointer.triggerClickImpulse(0.95);
+    this.spectralImpulse = Math.min(1.0, this.spectralImpulse + 0.85);
     this.raycaster.setFromCamera(this.ndc, this.camera);
 
-    const monumentHits = this.raycaster.intersectObject(this.monument.hitMesh, false);
-    if (monumentHits.length > 0) {
-      this.monument.triggerResonancePulse(1.05);
-      const [cA, cB] = this.monument.getShorelineContacts();
+    const hits = this.raycaster.intersectObject(this.sculpture.hitMesh, false);
+    if (hits.length > 0) {
+      this.sculpture.triggerResonancePulse(1.08);
+      const [cA, cB] = this.sculpture.getShorelineContacts();
       if (this.waveSim && this.waterSurface) {
-        const uvA = this.waterSurface.worldToWaveUv(new THREE.Vector3(cA[0], -1.35, cA[1]));
-        const uvB = this.waterSurface.worldToWaveUv(new THREE.Vector3(cB[0], -1.35, cB[1]));
+        const uvA = this.waterSurface.worldToWaveUv(this.tmpVec.set(cA[0], -1.35, cA[1]));
         if (uvA) this.waveSim.addDrop(uvA.u, uvA.v, 0.036, 0.34);
-        if (uvB) this.waveSim.addDrop(uvB.u, uvB.v, 0.032, 0.28);
+        const uvB = this.waterSurface.worldToWaveUv(this.tmpVec.set(cB[0], -1.35, cB[1]));
+        if (uvB) this.waveSim.addDrop(uvB.u, uvB.v, 0.032, 0.3);
       }
     } else if (this.waveSim && this.waterSurface) {
       if (this.raycaster.ray.intersectPlane(this.waterPlaneMath, this.hitPoint)) {
         const uv = this.waterSurface.worldToWaveUv(this.hitPoint);
         if (uv) this.waveSim.addDrop(uv.u, uv.v, 0.036, 0.34);
       }
-      this.monument.triggerResonancePulse(0.6);
+      this.sculpture.triggerResonancePulse(0.62);
     }
 
     if (this.prefersReducedMotion) {
@@ -492,15 +580,21 @@ export class ResonantWaveStudio {
     }
   }
 
-  public setArcadeScreen(src: string, idx: number): void {
-    this.monument.setArcadeScreen(src, idx);
-    this.waveSim?.addDrop(0.58, 0.48, 0.044, 0.34);
-    if (this.prefersReducedMotion) this.renderFrame(0.016);
-  }
-
-  public setAsterismScreen(src: string): void {
-    this.monument.setAsterismScreen(src);
-    this.waveSim?.addDrop(0.42, 0.48, 0.042, 0.2);
+  /**
+   * Project tab switching triggers a coherent physical resonance & optical warmth shift
+   * in the sculptural world without overlaying fake 3D TV screens!
+   */
+  public triggerProjectResonance(project: 'arcade' | 'asterism', shotIndex: number): void {
+    if (project === 'arcade') {
+      this.arcadeShotIndex = shotIndex;
+      this.spectralImpulse = Math.min(1.0, this.spectralImpulse + 0.72);
+      this.sculpture?.triggerResonancePulse(0.88);
+      this.waveSim?.addDrop(0.58, 0.48, 0.04, 0.3);
+    } else {
+      this.spectralImpulse = Math.min(1.0, this.spectralImpulse + 0.38);
+      this.sculpture?.triggerResonancePulse(0.55);
+      this.waveSim?.addDrop(0.42, 0.48, 0.038, 0.18);
+    }
     if (this.prefersReducedMotion) this.renderFrame(0.016);
   }
 
@@ -523,9 +617,47 @@ export class ResonantWaveStudio {
     if (!this.isRunning || this.disposed) return;
     const rawMs = Math.min(48, Math.max(4, now - this.lastTs));
     this.lastTs = now;
+    this.updatePerfTelemetry(rawMs);
     this.renderFrame(rawMs / 1000);
     this.rafId = requestAnimationFrame(this.tick);
   };
+
+  private updatePerfTelemetry(frameMs: number): void {
+    this.fpsAccum += frameMs;
+    this.fpsFrames++;
+    if (this.fpsAccum >= 500) {
+      this.smoothFrameMs = this.fpsAccum / this.fpsFrames;
+      this.smoothFps = Math.round(1000 / Math.max(1, this.smoothFrameMs));
+      this.fpsAccum = 0;
+      this.fpsFrames = 0;
+
+      // Adaptive quality downscale only if persistently sluggish (never alters artistic palette!)
+      if (this.smoothFps < 26 && this.qualityTier !== 'low') {
+        this.slowFrameStreak++;
+        if (this.slowFrameStreak >= 4) {
+          this.qualityTier = this.qualityTier === 'high' ? 'medium' : 'low';
+          this.slowFrameStreak = 0;
+          this.resize();
+        }
+      } else {
+        this.slowFrameStreak = 0;
+      }
+
+      if (typeof window !== 'undefined' && this.renderer) {
+        window.__SONA_STUDIO_STATS__ = {
+          fps: this.smoothFps,
+          frameMs: Number(this.smoothFrameMs.toFixed(1)),
+          drawCalls: this.renderer.info.render.calls,
+          triangles: this.renderer.info.render.triangles,
+          qualityTier: this.qualityTier,
+          toneMapping: this.toneMappingMode,
+          dpr: Number(this.renderer.getPixelRatio().toFixed(2)),
+          reflectionSize: [this.reflW, this.reflH],
+          mode: this.studyStage ? 'material-study' : 'sculpture',
+        };
+      }
+    }
+  }
 
   private renderPlanarReflectionPass(planeY: number): void {
     if (!this.renderer || !this.reflectionRT || !this.waterSurface) return;
@@ -554,7 +686,8 @@ export class ResonantWaveStudio {
     );
 
     this.waterSurface.mesh.visible = false;
-    this.monument.setClipPlaneY(planeY);
+    this.sculpture?.setReflectionPassMode(true);
+    this.studyStage?.setReflectionPassMode(true);
 
     const prevClipping = this.renderer.clippingPlanes;
     this.renderer.clippingPlanes = [this.waterClipPlane];
@@ -566,16 +699,92 @@ export class ResonantWaveStudio {
     this.renderer.setRenderTarget(prevTarget);
 
     this.renderer.clippingPlanes = prevClipping;
-    this.monument.setClipPlaneY(-999.0);
+    this.sculpture?.setReflectionPassMode(false);
+    this.studyStage?.setReflectionPassMode(false);
     this.waterSurface.mesh.visible = true;
 
-    this.waterSurface.setReflection(this.reflectionRT.texture, this.reflVP);
+    this.waterSurface.setReflection(this.reflectionRT.texture, this.reflVP, this.reflW, this.reflH);
+  }
+
+  private renderMaterialStudyFrame(dt: number): void {
+    if (!this.renderer || !this.studyStage || !this.studyLightingId) return;
+    const preset = MATERIAL_STUDY_LIGHTS[this.studyLightingId];
+    const planeY = this.waterSurface!.planeY;
+
+    this.skyMesh.visible = false;
+    if (this.scene.background instanceof THREE.Color) {
+      this.scene.background.set(preset.bg);
+    }
+
+    this.keyLight.color.set(preset.keyColor);
+    this.keyLight.intensity = preset.keyIntensity;
+    this.keyLight.position.set(...preset.keyPos);
+
+    this.fillLight.color.set(preset.fillColor);
+    this.fillLight.intensity = preset.fillIntensity;
+    this.fillLight.position.set(...preset.fillPos);
+
+    this.rimLight.color.set(preset.rimColor);
+    this.rimLight.intensity = preset.rimIntensity;
+    this.rimLight.position.set(...preset.rimPos);
+
+    this.hemiLight.color.set(preset.hemiSky);
+    this.hemiLight.groundColor.set(preset.hemiGround);
+    this.hemiLight.intensity = preset.hemiIntensity;
+    this.bounceLight.intensity = 0.28;
+    this.coreAccentLight.position.set(2.7, planeY + 1.05, -0.5);
+    this.coreAccentLight.intensity = preset.id === 'chromatic' ? 6.5 : 2.2;
+
+    this.scene.environmentIntensity = preset.envIntensity;
+    this.renderer.toneMappingExposure = preset.exposure;
+
+    this.camera.position.set(0, 0.72, 7.6);
+    this.camLookTarget.set(0, -0.45, -0.6);
+    this.camera.lookAt(this.camLookTarget);
+
+    this.waveSim?.update(dt);
+    this.studyStage.update(this.elapsed, planeY);
+    this.renderPlanarReflectionPass(planeY);
+
+    const chromaticFrame = this.chromatic.update({
+      heroExit: 0,
+      interludeFocus: 0,
+      arcadeFocus: preset.id === 'chromatic' ? 1 : 0,
+      asterismFocus: preset.id === 'cool' ? 1 : 0,
+      arcadeMood: preset.id === 'chromatic' || preset.id === 'lowkey' ? 0.9 : 0,
+      asterismMood: preset.id === 'cool' ? 0.85 : 0,
+      spectralImpulse: 0,
+      arcadeShotIndex: 0,
+    });
+    chromaticFrame.skyHorizon.set(preset.bg);
+    chromaticFrame.skyZenith.set(preset.bg);
+
+    this.waterSurface?.update({
+      waveTexture: this.waveSim!.texture,
+      elapsed: this.elapsed,
+      chromatic: chromaticFrame,
+      monumentContact: 0,
+      contactA: [0, 0],
+      contactB: [0, 0],
+      pointerWorldXZ: [0, 0],
+      pointerActive: 0,
+      energy: 0.2,
+      reducedMotion: this.prefersReducedMotion,
+    });
+
+    this.renderer.render(this.scene, this.camera);
   }
 
   private renderFrame(dt: number): void {
     if (!this.renderer) return;
     this.elapsed += dt;
-    this.pointerActiveStrength *= Math.exp(-dt * 2.2);
+    this.pointerActiveStrength *= Math.exp(-dt * 2.1);
+    this.spectralImpulse *= Math.exp(-dt * 1.9);
+
+    if (this.studyStage && this.studyLightingId) {
+      this.renderMaterialStudyFrame(dt);
+      return;
+    }
 
     const maxDelta = Math.max(
       Math.abs(this.targetChapters.heroExit - this.smoothChapters.heroExit),
@@ -584,7 +793,7 @@ export class ResonantWaveStudio {
       Math.abs(this.targetChapters.arcadeMood - this.smoothChapters.arcadeMood),
       Math.abs(this.targetChapters.asterismMood - this.smoothChapters.asterismMood),
     );
-    const chLerp = this.prefersReducedMotion ? 1 : Math.min(1, dt * (maxDelta > 0.35 ? 24.0 : 12.5));
+    const chLerp = this.prefersReducedMotion ? 1 : Math.min(1, dt * (maxDelta > 0.35 ? 22.0 : 11.5));
 
     this.smoothChapters.heroExit += (this.targetChapters.heroExit - this.smoothChapters.heroExit) * chLerp;
     this.smoothChapters.interludeFocus +=
@@ -607,128 +816,131 @@ export class ResonantWaveStudio {
     const { heroExit, interludeFocus, arcadeFocus, asterismFocus, arcadeMood, asterismMood } =
       this.smoothChapters;
 
-    // 1. Fixed-Timestep 60Hz Wave Physics (chapter-calibrated rhythm: serene Hero, energetic Arcade, calm Asterism)
+    // 1. Fixed-Timestep 60Hz Wave Physics
     if (this.waveSim && !this.prefersReducedMotion) {
       const waveSpeed = THREE.MathUtils.lerp(
-        THREE.MathUtils.lerp(0.58, 0.78, arcadeMood),
+        THREE.MathUtils.lerp(0.56, 0.74, arcadeMood),
         0.44,
         asterismMood,
       );
       const waveDamp = THREE.MathUtils.lerp(
-        THREE.MathUtils.lerp(0.986, 0.983, arcadeMood),
+        THREE.MathUtils.lerp(0.986, 0.984, arcadeMood),
         0.979,
         asterismMood,
       );
       this.waveSim.setDynamics(waveSpeed, waveDamp);
 
       this.ambientDropTimer += dt;
-      const dropInterval = arcadeMood > 0.5 ? 2.3 : asterismMood > 0.5 ? 4.2 : 3.4;
+      const dropInterval = arcadeMood > 0.5 ? 2.5 : asterismMood > 0.5 ? 4.4 : 3.6;
       if (this.ambientDropTimer > dropInterval) {
         this.ambientDropTimer = 0;
-        const dropU = 0.42 + Math.sin(this.elapsed * 0.65) * 0.18;
-        const dropV = 0.46 + Math.cos(this.elapsed * 0.48) * 0.12;
-        this.waveSim.addDrop(dropU, dropV, 0.024, asterismMood > 0.5 ? 0.09 : 0.16);
+        const dropU = 0.44 + Math.sin(this.elapsed * 0.62) * 0.16;
+        const dropV = 0.47 + Math.cos(this.elapsed * 0.46) * 0.11;
+        this.waveSim.addDrop(dropU, dropV, 0.024, asterismMood > 0.5 ? 0.08 : 0.14);
       }
-
       this.waveSim.update(dt);
     }
 
-    const isPortrait = this.deviceClass === 'mobile' || this.deviceClass === 'tablet-portrait';
-    const isTabletLand = this.deviceClass === 'tablet-landscape';
+    // 2. Unified Chromatic Director Evaluation (Linear 3D + OKLab DOM Sync)
+    const chromaticState = this.chromatic.update({
+      heroExit,
+      interludeFocus,
+      arcadeFocus,
+      asterismFocus,
+      arcadeMood,
+      asterismMood,
+      spectralImpulse: this.spectralImpulse,
+      arcadeShotIndex: this.arcadeShotIndex,
+    });
 
-    // 2. Swap 3 Harmonious Architectural PMREM Environments
-    const desiredEnv: 'luminous' | 'chromatic' | 'porcelain' =
-      asterismMood > 0.45 ? 'porcelain' : arcadeMood > 0.42 ? 'chromatic' : 'luminous';
-    if (desiredEnv !== this.activeEnvMode && this.envTextures) {
-      this.activeEnvMode = desiredEnv;
-      this.scene.environment =
-        desiredEnv === 'chromatic'
-          ? this.envTextures.chromaticPulse.texture
-          : desiredEnv === 'porcelain'
-            ? this.envTextures.quietPorcelain.texture
-            : this.envTextures.luminousDaylight.texture;
-    }
+    // 3. Sky Cyclorama & Environment Continuity (Smooth Environment Rotation — Zero PMREM Popping!)
+    const su = this.skyMat.uniforms;
+    su.u_time.value = this.prefersReducedMotion ? 0 : this.elapsed;
+    (su.u_pointer.value as THREE.Vector2).set(this.pointer.heavyX.value, this.pointer.heavyY.value);
+    (su.u_horizon.value as THREE.Color).copy(chromaticState.skyHorizon);
+    (su.u_mid.value as THREE.Color).copy(chromaticState.skyMid);
+    (su.u_zenith.value as THREE.Color).copy(chromaticState.skyZenith);
+    (su.u_sunGlow.value as THREE.Color).copy(chromaticState.sunGlow);
+    su.u_sunStrength.value = chromaticState.sunGlowStrength;
+    su.u_bridge.value = interludeFocus;
+    su.u_spectral.value = this.spectralImpulse;
 
-    // 3. Sky Cyclorama & Background Color Grading
-    this.skyMat.uniforms.u_time.value = this.prefersReducedMotion ? 0 : this.elapsed;
-    this.skyMat.uniforms.u_arcade.value = arcadeMood;
-    this.skyMat.uniforms.u_asterism.value = asterismMood;
-    this.skyMat.uniforms.u_interlude.value = interludeFocus;
-    (this.skyMat.uniforms.u_pointer.value as THREE.Vector2).set(
-      this.pointer.heavyX.value,
-      this.pointer.heavyY.value,
-    );
-    (this.skyMat.uniforms.u_arcadeAccent.value as THREE.Color).copy(
-      this.monument.activeArcadeAccent,
-    );
-
-    this.tmpCol.copy(this.bgHero).lerp(this.bgArcade, arcadeMood).lerp(this.bgAsterism, asterismMood);
     if (this.scene.background instanceof THREE.Color) {
-      this.scene.background.copy(this.tmpCol);
+      this.scene.background.copy(chromaticState.sceneBackground);
     }
-
-    // 4. Sculptural Light Rig Choreography
-    this.hemiLight.intensity = THREE.MathUtils.lerp(
-      THREE.MathUtils.lerp(1.12, 0.78, arcadeMood),
-      1.32,
-      asterismMood,
-    );
-    this.keyLight.intensity = THREE.MathUtils.lerp(
-      THREE.MathUtils.lerp(2.55, 2.75, arcadeMood),
-      2.35,
-      asterismMood,
-    );
-    this.keyLight.position.set(
-      THREE.MathUtils.lerp(5.6, -5.8, asterismMood),
-      8.4,
-      6.5,
-    );
-    this.fillLight.color
-      .setHex(0xb8d9f5)
-      .lerp(this.monument.activeArcadeAccent, arcadeMood * 0.78)
-      .lerp(this.tmpLight.setHex(0xfbf8f2), asterismMood * 0.85);
-    this.rimLight.color
-      .setHex(0xf6c9be)
-      .lerp(this.tmpLight.setHex(0xffd23f), arcadeMood * 0.85)
-      .lerp(this.tmpLight.setHex(0x9bcbe8), asterismMood * 0.85);
-
-    this.pointerLight.position.set(
-      this.pointer.midX.value * 4.2,
-      1.2 - this.pointer.midY.value * 2.2,
-      4.4,
-    );
-    this.pointerLight.color
-      .setHex(0xfff1e6)
-      .lerp(this.monument.activeArcadeAccent, arcadeMood * 0.85)
-      .lerp(this.tmpLight.setHex(0xdaf0ff), asterismMood * 0.85);
-    this.pointerLight.intensity = THREE.MathUtils.lerp(3.4, 6.4, arcadeMood);
-
-    // 5. Restrained Architectural Camera Choreography
-    const exhWeight = Math.max(arcadeFocus, asterismFocus);
-    const camZ = (isPortrait ? 10.2 : isTabletLand ? 9.2 : 8.5) + interludeFocus * 0.55;
-    const camY = isPortrait
-      ? THREE.MathUtils.lerp(1.12, 1.24, exhWeight)
-      : THREE.MathUtils.lerp(1.12, 0.76, exhWeight);
-    const targetCamX = this.pointer.heavyX.value * (isPortrait ? 0.14 : 0.42);
-    const targetCamY = camY - this.pointer.heavyY.value * (isPortrait ? 0.07 : 0.2);
-    this.camera.position.set(targetCamX, targetCamY, camZ);
-    this.camLookTarget.set(
+    this.scene.environmentIntensity = chromaticState.envIntensity;
+    this.scene.environmentRotation.set(
       0,
-      THREE.MathUtils.lerp(
-        isPortrait ? -0.1 : -0.22,
-        isPortrait ? -1.95 : -0.1,
-        exhWeight,
-      ),
+      arcadeMood * 0.65 - asterismMood * 0.55 + this.pointer.heavyX.value * 0.18,
+      0,
+    );
+    this.renderer.toneMappingExposure = chromaticState.exposure;
+
+    // 4. 6-Role Cinematic Lighting Rig Sync
+    this.hemiLight.color.copy(chromaticState.hemiSky);
+    this.hemiLight.groundColor.copy(chromaticState.hemiGround);
+    this.hemiLight.intensity = chromaticState.hemiIntensity;
+
+    this.keyLight.color.copy(chromaticState.keyColor);
+    this.keyLight.intensity = chromaticState.keyIntensity;
+    this.keyLight.position.set(
+      THREE.MathUtils.lerp(6.4, -5.8, asterismMood) + this.pointer.heavyX.value * 1.4,
+      8.2 - arcadeMood * 1.1 - this.pointer.heavyY.value * 0.8,
+      5.8 + arcadeMood * 0.8,
+    );
+
+    this.fillLight.color.copy(chromaticState.fillColor);
+    this.fillLight.intensity = chromaticState.fillIntensity;
+
+    this.rimLight.color.copy(chromaticState.rimColor);
+    this.rimLight.intensity = chromaticState.rimIntensity;
+    this.rimLight.position.set(
+      -2.4 + arcadeMood * 4.2 + this.pointer.midX.value * 1.8,
+      5.0,
+      -7.8,
+    );
+
+    this.bounceLight.color.copy(chromaticState.bounceColor);
+    this.bounceLight.intensity = chromaticState.bounceIntensity;
+
+    // 5. Independent Aspect-Aware Camera Choreography (Fixes Portrait Empty-Sky Bug!)
+    const aspect = this.camera.aspect;
+    const isMobile = this.deviceClass === 'mobile';
+    const isTabletPort = this.deviceClass === 'tablet-portrait';
+    const isPortrait = isMobile || isTabletPort;
+    const isTabletLand = this.deviceClass === 'tablet-landscape';
+    const exhWeight = Math.max(arcadeFocus, asterismFocus);
+
+    const camZ =
+      (isMobile ? 8.3 : isTabletPort ? 8.1 : isTabletLand ? 9.1 : aspect > 2.0 ? 9.2 : 8.65) +
+      interludeFocus * 0.65 -
+      exhWeight * 0.2;
+
+    // Portrait framing positions sculpture & reflection cleanly in upper-mid gallery zone (zero 250px empty sky!)
+    const camY = isPortrait
+      ? THREE.MathUtils.lerp(0.92, 1.05, exhWeight)
+      : THREE.MathUtils.lerp(1.06, 0.92, exhWeight);
+
+    const ptrCamX = this.pointer.heavyX.value * (isPortrait ? 0.14 : 0.44);
+    const ptrCamY = -this.pointer.heavyY.value * (isPortrait ? 0.08 : 0.2);
+
+    this.camera.position.set(ptrCamX, camY + ptrCamY, camZ);
+    this.camLookTarget.set(
+      THREE.MathUtils.lerp(0, isPortrait ? 0 : arcadeMood > asterismMood ? -0.26 : 0.26, exhWeight),
+      isPortrait
+        ? THREE.MathUtils.lerp(-0.92, -1.65, exhWeight)
+        : THREE.MathUtils.lerp(0.08, 0.12, exhWeight),
       -1.35,
     );
     this.camera.lookAt(this.camLookTarget);
 
-    // 6. Update Unified Evolving Monument BEFORE Planar Reflection Pass
+    // 6. Update Unified Sculptural World BEFORE Planar Reflection Pass
     const planeY = this.waterSurface!.planeY;
-    this.monument.update({
+    this.sculpture?.update({
       dt,
       elapsed: this.elapsed,
       pointer: this.pointer,
+      chromatic: chromaticState,
       heroExit,
       interludeFocus,
       arcadeFocus,
@@ -736,27 +948,37 @@ export class ResonantWaveStudio {
       arcadeMood,
       asterismMood,
       waterPlaneY: planeY,
-      isPortrait,
-      isTabletLand,
+      deviceClass: this.deviceClass,
+      aspect,
       reducedMotion: this.prefersReducedMotion,
     });
 
-    // 7. Render Real-Time 3D Planar Reflection Pass
+    // Lock internal practical Core Accent Light cleanly inside the optical prism cavity
+    if (this.sculpture) {
+      this.coreAccentLight.position.copy(this.sculpture.coreWorldPos);
+      this.coreAccentLight.position.z += 0.45;
+      this.coreAccentLight.color.copy(chromaticState.coreColor);
+      this.coreAccentLight.intensity = chromaticState.coreIntensity;
+    }
+
+    // 7. Render Multisampled Real-Time 3D Planar Reflection Pass
     this.renderPlanarReflectionPass(planeY);
 
-    // 8. Sync Water Surface with Dynamic Shoreline Pier Contacts & Reflected Scene
-    const [contactA, contactB] = this.monument.getShorelineContacts();
+    // 8. Sync Architectural Water Basin with Shoreline Contacts & Continuous Chromatic State
+    const [contactA, contactB] = this.sculpture
+      ? this.sculpture.getShorelineContacts()
+      : ([[-1.3, -1.2], [1.3, -1.2]] as [[number, number], [number, number]]);
+
     this.waterSurface?.update({
       waveTexture: this.waveSim!.texture,
       elapsed: this.elapsed,
-      arcadeBlend: arcadeMood,
-      asterismBlend: asterismMood,
+      chromatic: chromaticState,
       monumentContact: 1.0,
       contactA,
       contactB,
-      arcadeAccent: this.monument.activeArcadeAccent,
       pointerWorldXZ: this.pointerWorldXZ,
       pointerActive: this.pointerActiveStrength,
+      energy: this.pointer.energy.value + this.spectralImpulse * 0.5,
       reducedMotion: this.prefersReducedMotion,
     });
 
@@ -767,21 +989,16 @@ export class ResonantWaveStudio {
   public dispose(): void {
     this.disposed = true;
     this.stop();
+    this.chromatic.resetDomTokens();
     this.canvas.removeEventListener('webglcontextlost', this.handleContextLost);
     this.canvas.removeEventListener('webglcontextrestored', this.handleContextRestored);
 
-    this.monument?.dispose();
+    this.sculpture?.dispose();
+    this.studyStage?.dispose();
 
     this.scene?.traverse((obj) => {
       if (obj instanceof THREE.Mesh) {
         obj.geometry?.dispose();
-        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-        for (const m of mats) {
-          if (m && m !== this.skyMat && m !== this.waterSurface?.material) {
-            const std = m as THREE.MeshStandardMaterial;
-            std.map?.dispose();
-          }
-        }
       }
     });
     this.reflectionRT?.dispose();

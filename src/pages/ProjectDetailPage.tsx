@@ -1,15 +1,18 @@
 import { useState } from 'react';
+import { ProjectLightbox } from '../components/ProjectLightbox';
 import { SonaWaveCanvas, type WaveAccentMood } from '../components/SonaWaveCanvas';
 import { WaveRevealImage } from '../components/WaveRevealImage';
 import { PROJECTS, getProjectBySlug, type ProjectEntry } from '../data/projects';
+import type { NavigateOptions } from '../lib/router';
 import { useMagneticSignal } from '../motion/SignalMotion';
 
 interface ProjectDetailPageProps {
   slug: string;
-  onNavigate: (to: string, options?: { hash?: string }) => void;
+  sharedSlug: string | null;
+  onNavigate: (to: string, options?: NavigateOptions) => void;
 }
 
-export function ProjectDetailPage({ slug, onNavigate }: ProjectDetailPageProps) {
+export function ProjectDetailPage({ slug, sharedSlug, onNavigate }: ProjectDetailPageProps) {
   const project = getProjectBySlug(slug) ?? PROJECTS[0];
   const nextProject =
     PROJECTS[(PROJECTS.findIndex((p) => p.id === project.id) + 1) % PROJECTS.length];
@@ -20,6 +23,7 @@ export function ProjectDetailPage({ slug, onNavigate }: ProjectDetailPageProps) 
         key={project.id}
         project={project}
         nextProject={nextProject}
+        sharedSlug={sharedSlug}
         onNavigate={onNavigate}
       />
     );
@@ -30,6 +34,7 @@ export function ProjectDetailPage({ slug, onNavigate }: ProjectDetailPageProps) 
       key={project.id}
       project={project}
       nextProject={nextProject}
+      sharedSlug={sharedSlug}
       onNavigate={onNavigate}
     />
   );
@@ -38,23 +43,33 @@ export function ProjectDetailPage({ slug, onNavigate }: ProjectDetailPageProps) 
 interface ExhibitionPageProps {
   project: ProjectEntry;
   nextProject: ProjectEntry;
-  onNavigate: (to: string, options?: { hash?: string }) => void;
+  sharedSlug: string | null;
+  onNavigate: (to: string, options?: NavigateOptions) => void;
 }
 
-const ARCADE_WAVE_MOODS: WaveAccentMood[] = ['arcade', 'arcade-mint', 'arcade-yellow'];
+const ARCADE_WAVE_MOODS: WaveAccentMood[] = ['arcade', 'arcade-copper', 'arcade-vermilion'];
 
 /* ============================================================================
-   EXHIBITION 01 — SEOJUN ARCADE (Chromatic Pulse & Tactile Switches, Creator: 염서준)
+   EXHIBITION 01 — SEOJUN ARCADE (Chromatic Resonance: Midnight Cobalt × Amber)
+   Creator: 염서준 — Unified Resonant Matter language (zero RGB neon box clutter).
    ============================================================================ */
-function ArcadeExhibitionPage({ project, nextProject, onNavigate }: ExhibitionPageProps) {
+function ArcadeExhibitionPage({
+  project,
+  nextProject,
+  sharedSlug,
+  onNavigate,
+}: ExhibitionPageProps) {
   const [selectedShot, setSelectedShot] = useState(0);
   const [pulseToken, setPulseToken] = useState(0);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+
   const primaryCtaRef = useMagneticSignal<HTMLAnchorElement>(6);
   const currentShot = project.screenshots[selectedShot] ?? project.screenshots[0];
   const activeMood = ARCADE_WAVE_MOODS[selectedShot] ?? 'arcade';
 
   const handleSelectShot = (idx: number) => {
-    setSelectedShot(idx);
+    const len = project.screenshots.length;
+    setSelectedShot(((idx % len) + len) % len);
     setPulseToken((n) => n + 1);
   };
 
@@ -66,7 +81,7 @@ function ArcadeExhibitionPage({ project, nextProject, onNavigate }: ExhibitionPa
             <button
               type="button"
               className="case-back-btn"
-              onClick={() => onNavigate('/')}
+              onClick={() => onNavigate('/', { sharedSlug: project.slug })}
             >
               ← SONA 홈
             </button>
@@ -115,22 +130,31 @@ function ArcadeExhibitionPage({ project, nextProject, onNavigate }: ExhibitionPa
             </div>
           </div>
 
-          {/* Live Chromatic Pulse Wavefield Strip reacting to game switches */}
-          <div className="case-wave-strip case-wave-strip--arcade" aria-hidden="true">
-            <SonaWaveCanvas
-              variant="arcade"
-              accentMood={activeMood}
-              pulseToken={pulseToken}
-            />
-          </div>
-
           <div className="arcade-cinema">
             <div className="arcade-cinema__frame">
               <div className="arcade-cinema__chrome mono">
-                <span>SCREEN · {currentShot.badge}</span>
-                <span>{project.externalUrl.replace(/^https?:\/\//, '')}</span>
+                <span>
+                  FIG. 0{selectedShot + 1} · {currentShot.badge}
+                </span>
+                <div className="arcade-cinema__chrome-right">
+                  <span>{project.externalUrl.replace(/^https?:\/\//, '')}</span>
+                  <button
+                    type="button"
+                    className="cinema-expand-btn"
+                    onClick={() => setLightboxOpen(true)}
+                  >
+                    EXPAND +
+                  </button>
+                </div>
               </div>
-              <div className="arcade-cinema__viewport">
+              <div
+                className="arcade-cinema__viewport"
+                style={
+                  sharedSlug === project.slug
+                    ? { viewTransitionName: `project-plate-${project.slug}` }
+                    : undefined
+                }
+              >
                 <WaveRevealImage
                   src={currentShot.src}
                   alt={currentShot.alt}
@@ -146,24 +170,42 @@ function ArcadeExhibitionPage({ project, nextProject, onNavigate }: ExhibitionPa
               </div>
             </div>
 
-            <div className="arcade-cinema__switcher" role="tablist" aria-label="오락실 화면 선택">
-              {project.screenshots.map((shot, idx) => (
-                <button
-                  key={shot.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={idx === selectedShot}
-                  className={`arcade-switch-btn arcade-switch-btn--${idx} ${
-                    idx === selectedShot ? 'is-active' : ''
-                  }`}
-                  onClick={() => handleSelectShot(idx)}
-                >
-                  <span className="mono">
-                    0{idx + 1} · {shot.badge}
-                  </span>
-                  <strong>{shot.label}</strong>
-                </button>
-              ))}
+            <div className="arcade-cinema__aside">
+              <div
+                className="arcade-cinema__switcher"
+                role="tablist"
+                aria-label="오락실 화면 선택"
+              >
+                {project.screenshots.map((shot, idx) => (
+                  <button
+                    key={shot.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={idx === selectedShot}
+                    className={`arcade-switch-btn ${idx === selectedShot ? 'is-active' : ''}`}
+                    onClick={() => handleSelectShot(idx)}
+                  >
+                    <span className="arcade-switch-btn__thumb" aria-hidden="true">
+                      <img src={shot.src} alt="" loading="lazy" />
+                    </span>
+                    <span className="arcade-switch-btn__copy">
+                      <span className="mono">
+                        0{idx + 1} · {shot.badge}
+                      </span>
+                      <strong>{shot.label}</strong>
+                    </span>
+                  </button>
+                ))}
+              </div>
+
+              <div className="case-wave-panel case-wave-panel--arcade" aria-hidden="true">
+                <SonaWaveCanvas
+                  variant="arcade"
+                  accentMood={activeMood}
+                  pulseToken={pulseToken}
+                />
+                <span className="case-wave-panel__label mono">RESONANT BASIN · INTERACTIVE</span>
+              </div>
             </div>
           </div>
         </div>
@@ -184,7 +226,7 @@ function ArcadeExhibitionPage({ project, nextProject, onNavigate }: ExhibitionPa
                   href={game.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`game-poster game-poster--${idx === 0 ? 'mint' : 'yellow'}`}
+                  className={`game-poster game-poster--${idx === 0 ? 'primary' : 'secondary'}`}
                 >
                   <div className="game-poster__top mono">
                     <span>GAME 0{idx + 1}</span>
@@ -248,18 +290,33 @@ function ArcadeExhibitionPage({ project, nextProject, onNavigate }: ExhibitionPa
       </section>
 
       <NextWorkCurtain nextProject={nextProject} onNavigate={onNavigate} />
+
+      <ProjectLightbox
+        projectTitle={project.title}
+        screenshots={project.screenshots}
+        activeIndex={selectedShot}
+        open={lightboxOpen}
+        polarity="dark"
+        onSelectIndex={handleSelectShot}
+        onClose={() => setLightboxOpen(false)}
+      />
     </article>
   );
 }
 
 /* ============================================================================
-   EXHIBITION 02 — ASTERISM WRITE (Quiet Porcelain Daylight, Creator: 안성주)
-   Unified SONA optical exhibition stage (no literal paper-curl or prop gimmicks).
+   EXHIBITION 02 — ASTERISM WRITE (Optical Precision: Warm Chalk × Mineral Cobalt)
+   Creator: 안성주
    ============================================================================ */
-function AsterismExhibitionPage({ project, nextProject, onNavigate }: ExhibitionPageProps) {
+function AsterismExhibitionPage({
+  project,
+  nextProject,
+  sharedSlug,
+  onNavigate,
+}: ExhibitionPageProps) {
   const [selectedShot, setSelectedShot] = useState(0);
   const [pulseToken, setPulseToken] = useState(0);
-  const [glint, setGlint] = useState<{ active: number; x: number }>({ active: 0, x: 50 });
+  const [lightboxOpen, setLightboxOpen] = useState(false);
 
   const primaryCtaRef = useMagneticSignal<HTMLAnchorElement>(6);
   const currentShot = project.screenshots[selectedShot] ?? project.screenshots[0];
@@ -272,13 +329,6 @@ function AsterismExhibitionPage({ project, nextProject, onNavigate }: Exhibition
     setPulseToken((n) => n + 1);
   };
 
-  const handlePlatePointerMove = (e: React.PointerEvent<HTMLElement>) => {
-    if (e.pointerType !== 'mouse') return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
-    setGlint({ active: 1, x: nx * 100 });
-  };
-
   return (
     <article className="case-exhibition case-exhibition--asterism">
       <section className="asterism-case-hero">
@@ -287,7 +337,7 @@ function AsterismExhibitionPage({ project, nextProject, onNavigate }: Exhibition
             <button
               type="button"
               className="case-back-btn case-back-btn--light"
-              onClick={() => onNavigate('/')}
+              onClick={() => onNavigate('/', { sharedSlug: project.slug })}
             >
               ← SONA 홈
             </button>
@@ -359,41 +409,41 @@ function AsterismExhibitionPage({ project, nextProject, onNavigate }: Exhibition
             </div>
           </div>
 
-          {/* Quiet Daylight Porcelain-Sea-Glass Wave Ribbon */}
-          <div className="case-wave-strip case-wave-strip--asterism" aria-hidden="true">
-            <SonaWaveCanvas variant="asterism" pulseToken={pulseToken} />
-          </div>
-
           <div className="proof-viewer">
-            <div className="proof-viewer__tabs" role="tablist" aria-label="편집기 화면 선택">
-              {project.screenshots.map((shot, idx) => (
-                <button
-                  key={shot.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={idx === selectedShot}
-                  className={`proof-tab ${idx === selectedShot ? 'is-active' : ''}`}
-                  onClick={() => handleSelectShot(idx)}
-                >
-                  <span className="mono">FIG. 0{idx + 1}</span>
-                  <strong>{shot.label}</strong>
-                  <small>{shot.badge}</small>
-                </button>
-              ))}
+            <div className="proof-viewer__top">
+              <div className="proof-viewer__tabs" role="tablist" aria-label="편집기 화면 선택">
+                {project.screenshots.map((shot, idx) => (
+                  <button
+                    key={shot.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={idx === selectedShot}
+                    className={`proof-tab ${idx === selectedShot ? 'is-active' : ''}`}
+                    onClick={() => handleSelectShot(idx)}
+                  >
+                    <span className="mono">FIG. 0{idx + 1}</span>
+                    <strong>{shot.label}</strong>
+                    <small>{shot.badge}</small>
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                className="proof-expand-btn mono"
+                onClick={() => setLightboxOpen(true)}
+              >
+                EXPAND +
+              </button>
             </div>
 
             <figure
               className={`proof-viewer__plate ${isTallPdf ? 'is-tall' : ''}`}
-              onPointerMove={handlePlatePointerMove}
-              onPointerLeave={() => setGlint({ active: 0, x: 50 })}
               style={
-                {
-                  '--glass-glint-active': glint.active,
-                  '--glass-glint-x': `${glint.x.toFixed(1)}%`,
-                } as React.CSSProperties
+                sharedSlug === project.slug
+                  ? { viewTransitionName: `project-plate-${project.slug}` }
+                  : undefined
               }
             >
-              <div className="proof-viewer__glass-band" aria-hidden="true" />
               <WaveRevealImage
                 src={currentShot.src}
                 alt={currentShot.alt}
@@ -410,6 +460,11 @@ function AsterismExhibitionPage({ project, nextProject, onNavigate }: Exhibition
                 <span>{currentShot.caption}</span>
               </figcaption>
             </figure>
+
+            <div className="case-wave-panel case-wave-panel--asterism" aria-hidden="true">
+              <SonaWaveCanvas variant="asterism" pulseToken={pulseToken} />
+              <span className="case-wave-panel__label mono">OPTICAL SLATE BASIN · INTERACTIVE</span>
+            </div>
           </div>
         </div>
       </section>
@@ -480,6 +535,16 @@ function AsterismExhibitionPage({ project, nextProject, onNavigate }: Exhibition
       </section>
 
       <NextWorkCurtain nextProject={nextProject} onNavigate={onNavigate} />
+
+      <ProjectLightbox
+        projectTitle={project.title}
+        screenshots={project.screenshots}
+        activeIndex={selectedShot}
+        open={lightboxOpen}
+        polarity="light"
+        onSelectIndex={handleSelectShot}
+        onClose={() => setLightboxOpen(false)}
+      />
     </article>
   );
 }
@@ -489,7 +554,7 @@ function NextWorkCurtain({
   onNavigate,
 }: {
   nextProject: ProjectEntry;
-  onNavigate: (to: string, options?: { hash?: string }) => void;
+  onNavigate: (to: string, options?: NavigateOptions) => void;
 }) {
   return (
     <section

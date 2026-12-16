@@ -9,7 +9,8 @@ import { WaveRevealImage } from './WaveRevealImage';
 
 interface ArchiveIndexProps {
   compact?: boolean;
-  onOpenProject: (slug: string) => void;
+  sharedSlug?: string | null;
+  onOpenProject: (slug: string, options?: { sharedSlug?: string }) => void;
   onOpenFullArchive?: () => void;
   onFocusProject?: (projectId: string) => void;
 }
@@ -20,6 +21,7 @@ type LayoutMode = 'index' | 'board';
 
 export function ArchiveIndex({
   compact = false,
+  sharedSlug = null,
   onOpenProject,
   onOpenFullArchive,
   onFocusProject,
@@ -64,7 +66,7 @@ export function ArchiveIndex({
     const rect = e.currentTarget.getBoundingClientRect();
     const nx = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
     const ny = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
-    setPreviewTilt({ x: nx * 5.2, y: ny * 3.8 });
+    setPreviewTilt({ x: nx * 4.2, y: ny * 3.0 });
   };
 
   return (
@@ -183,7 +185,9 @@ export function ArchiveIndex({
                               type="button"
                               className="archive-typo-row__btn"
                               onFocus={() => handleFocus(project.id)}
-                              onClick={() => onOpenProject(project.slug)}
+                              onClick={() =>
+                                onOpenProject(project.slug, { sharedSlug: project.slug })
+                              }
                             >
                               <span>{project.title}</span>
                               <span className="archive-typo-row__arrow" aria-hidden="true">
@@ -197,7 +201,9 @@ export function ArchiveIndex({
                         <button
                           type="button"
                           className="archive-typo-row__mobile-thumb"
-                          onClick={() => onOpenProject(project.slug)}
+                          onClick={() =>
+                            onOpenProject(project.slug, { sharedSlug: project.slug })
+                          }
                           aria-label={`${project.title} 자세히 보기`}
                         >
                           <img
@@ -212,7 +218,9 @@ export function ArchiveIndex({
                           <button
                             type="button"
                             className="archive-inline-action"
-                            onClick={() => onOpenProject(project.slug)}
+                            onClick={() =>
+                              onOpenProject(project.slug, { sharedSlug: project.slug })
+                            }
                           >
                             자세히 보기 →
                           </button>
@@ -255,7 +263,14 @@ export function ArchiveIndex({
                 <button
                   type="button"
                   className="archive-preview-frame__media"
-                  onClick={() => onOpenProject(activePreview.slug)}
+                  style={
+                    sharedSlug === activePreview.slug
+                      ? { viewTransitionName: `project-plate-${activePreview.slug}` }
+                      : undefined
+                  }
+                  onClick={() =>
+                    onOpenProject(activePreview.slug, { sharedSlug: activePreview.slug })
+                  }
                   aria-label={`${activePreview.title} 상세 페이지로 이동`}
                 >
                   <WaveRevealImage
@@ -297,7 +312,12 @@ export function ArchiveIndex({
                     <button
                       type="button"
                       className="archive-plate__media"
-                      onClick={() => onOpenProject(project.slug)}
+                      style={
+                        sharedSlug === project.slug
+                          ? { viewTransitionName: `project-plate-${project.slug}` }
+                          : undefined
+                      }
+                      onClick={() => onOpenProject(project.slug, { sharedSlug: project.slug })}
                       aria-label={`${project.title} 자세히 보기`}
                     >
                       <span className="archive-plate__corner mono">{project.indexLabel}</span>
@@ -316,7 +336,12 @@ export function ArchiveIndex({
                         <span>{project.creator}</span>
                       </div>
                       <h3>
-                        <button type="button" onClick={() => onOpenProject(project.slug)}>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onOpenProject(project.slug, { sharedSlug: project.slug })
+                          }
+                        >
                           {project.title}
                         </button>
                       </h3>
@@ -325,7 +350,9 @@ export function ArchiveIndex({
                         <button
                           type="button"
                           className="archive-inline-action"
-                          onClick={() => onOpenProject(project.slug)}
+                          onClick={() =>
+                            onOpenProject(project.slug, { sharedSlug: project.slug })
+                          }
                         >
                           상세 →
                         </button>
@@ -348,9 +375,7 @@ export function ArchiveIndex({
       )}
 
       <div className="archive-footnote">
-        <p className="mono">
-          새 작업물이 나오면 같은 연도 목록에 이어서 추가합니다.
-        </p>
+        <p className="mono">새 작업물이 나오면 같은 연도 목록에 이어서 추가합니다.</p>
         {compact && onOpenFullArchive && (
           <button
             type="button"

@@ -2,12 +2,14 @@ import { useState } from 'react';
 import { ArchiveIndex } from '../components/ArchiveIndex';
 import { SonaWaveCanvas, type WaveAccentMood } from '../components/SonaWaveCanvas';
 import { PROJECTS } from '../data/projects';
+import type { NavigateOptions } from '../lib/router';
 
 interface ArchivePageProps {
-  onNavigate: (to: string, options?: { hash?: string }) => void;
+  sharedSlug: string | null;
+  onNavigate: (to: string, options?: NavigateOptions) => void;
 }
 
-export function ArchivePage({ onNavigate }: ArchivePageProps) {
+export function ArchivePage({ sharedSlug, onNavigate }: ArchivePageProps) {
   const [waveMood, setWaveMood] = useState<WaveAccentMood>('neutral');
   const [pulseToken, setPulseToken] = useState(0);
 
@@ -21,7 +23,7 @@ export function ArchivePage({ onNavigate }: ArchivePageProps) {
       <section className="editorial-opener">
         <div className="container">
           <div className="editorial-opener__bar mono">
-            <span>SONA ARCHIVE</span>
+            <span>SONA ARCHIVE · EXHIBITION MONOGRAPH</span>
             <span>2026 · {String(PROJECTS.length).padStart(2, '0')} WORKS</span>
           </div>
 
@@ -42,6 +44,7 @@ export function ArchivePage({ onNavigate }: ArchivePageProps) {
                   accentMood={waveMood}
                   pulseToken={pulseToken}
                 />
+                <span className="case-wave-panel__label mono">RESONANT INDEX · INTERACTIVE</span>
               </div>
             </div>
           </div>
@@ -51,7 +54,8 @@ export function ArchivePage({ onNavigate }: ArchivePageProps) {
       <section className="subpage-body subpage-body--archive">
         <div className="container">
           <ArchiveIndex
-            onOpenProject={(slug) => onNavigate(`/works/${slug}`)}
+            sharedSlug={sharedSlug}
+            onOpenProject={(slug, opts) => onNavigate(`/works/${slug}`, opts)}
             onFocusProject={handleFocusProject}
           />
         </div>

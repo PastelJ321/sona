@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { prefersReducedMotion } from '../motion/SignalMotion';
 
 export type WaveCanvasVariant = 'about' | 'fallback' | 'archive' | 'arcade' | 'asterism';
-export type WaveAccentMood = 'neutral' | 'arcade' | 'asterism' | 'arcade-mint' | 'arcade-yellow';
+export type WaveAccentMood = 'neutral' | 'arcade' | 'asterism' | 'arcade-copper' | 'arcade-vermilion';
 
 interface SonaWaveCanvasProps {
   variant?: WaveCanvasVariant;
@@ -12,13 +12,12 @@ interface SonaWaveCanvasProps {
 }
 
 /**
- * 2D Fixed-Timestep Optical Wavefield Renderer (SONA — RESONANT LIGHT 2.0).
+ * 2D Fixed-Timestep Architectural Mineral Wavefield Renderer — SONA 3.0 (Resonant Matter).
  *
- * Upgrades over 1.0:
- * - Strict 60Hz fixed-timestep accumulator (consistent wave speed on 60Hz & 120Hz displays)
- * - Swept directional pointer/drag wakes instead of circular dot stamps
- * - Higher crispness & zero blurry center artifacts
- * - 4 art-directed chromatic variants (about, archive, arcade, asterism) + external UI pulse coupling
+ * Completely eliminates washed-out pastel pink/blue gradients:
+ * - Renders high-contrast Petrol Slate, Midnight Cobalt, Warm Champagne specular, and Mineral Slate
+ *   water optics sharing the exact same 60Hz Velocity-Verlet PDE solver as the WebGL stage.
+ * - Looks crisp, sculpted, and tactile across /about, /archive, /works/:slug, and WebGL fallback.
  */
 export function SonaWaveCanvas({
   variant = 'about',
@@ -38,7 +37,7 @@ export function SonaWaveCanvas({
 
   useEffect(() => {
     if (pulseToken > 0) {
-      const u = 0.28 + ((pulseToken * 0.23) % 0.46);
+      const u = 0.26 + ((pulseToken * 0.23) % 0.48);
       const v = 0.38 + ((pulseToken * 0.17) % 0.28);
       triggerExternalPulseRef.current?.(u, v, 0.56);
     }
@@ -52,8 +51,8 @@ export function SonaWaveCanvas({
 
     const reduced = prefersReducedMotion();
     const isRibbon = variant === 'archive' || variant === 'arcade' || variant === 'asterism';
-    const gridW = isRibbon ? 156 : 152;
-    const gridH = isRibbon ? 42 : 102;
+    const gridW = isRibbon ? 180 : 176;
+    const gridH = isRibbon ? 48 : 118;
     const total = gridW * gridH;
 
     const h = new Float32Array(total);
@@ -135,8 +134,8 @@ export function SonaWaveCanvas({
     };
 
     const stepSimulation = () => {
-      const speed = variant === 'arcade' ? 0.68 : variant === 'asterism' ? 0.52 : 0.6;
-      const damp = variant === 'asterism' ? 0.98 : 0.984;
+      const speed = variant === 'arcade' ? 0.66 : variant === 'asterism' ? 0.5 : 0.58;
+      const damp = variant === 'asterism' ? 0.981 : 0.985;
       for (let y = 1; y < gridH - 1; y++) {
         const row = y * gridW;
         for (let x = 1; x < gridW - 1; x++) {
@@ -157,19 +156,19 @@ export function SonaWaveCanvas({
           const bx = Math.min(1, nx / 0.1, (1 - nx) / 0.1);
           const sponge = 0.85 + 0.15 * bx * by;
           const i = y * gridW + x;
-          h[i] = Math.max(-1.2, Math.min(1.2, (h[i] + v[i]) * 0.9965 * sponge));
+          h[i] = Math.max(-1.2, Math.min(1.2, (h[i] + v[i]) * 0.9966 * sponge));
           v[i] *= sponge;
         }
       }
     };
 
-    // Dual-source interference pre-seed (crisp sweeping interference arcs, zero blurry center dot!)
-    addWake(0.22, 0.58, 0.38, 0.44, 0.11, 0.52);
+    // Sculpted smooth low-frequency dual-source interference seed (zero moire ringing!)
+    addWake(0.18, 0.58, 0.4, 0.42, 0.15, 0.44);
+    for (let k = 0; k < 22; k++) stepSimulation();
+    addDrop(0.68, 0.44, 0.135, 0.46);
     for (let k = 0; k < 18; k++) stepSimulation();
-    addDrop(0.68, 0.42, 0.09, 0.56);
+    addWake(0.46, 0.64, 0.64, 0.46, 0.13, 0.34);
     for (let k = 0; k < 14; k++) stepSimulation();
-    addWake(0.46, 0.62, 0.58, 0.48, 0.09, 0.36);
-    for (let k = 0; k < 10; k++) stepSimulation();
 
     const renderOpticalWave = () => {
       const mood = accentRef.current;
@@ -185,83 +184,113 @@ export function SonaWaveCanvas({
           const yU = Math.max(0, y - 1);
           const yD = Math.min(gridH - 1, y + 1);
 
-          const dx = (h[y * gridW + xR] - h[y * gridW + xL]) * 4.4;
-          const dy = (h[yD * gridW + x] - h[yU * gridW + x]) * 4.4;
+          const dx = (h[y * gridW + xR] - h[y * gridW + xL]) * 4.1;
+          const dy = (h[yD * gridW + x] - h[yU * gridW + x]) * 4.1;
           const invLen = 1 / Math.hypot(dx, dy, 1);
           const nX = -dx * invLen;
           const nY = -dy * invLen;
           const nZ = invLen;
 
-          const uRef = Math.max(0, Math.min(1, nx + nX * 0.24));
-          const vRef = Math.max(0, Math.min(1, ny + nY * 0.24));
+          const uRef = Math.max(0, Math.min(1, nx + nX * 0.22));
+          const vRef = Math.max(0, Math.min(1, ny + nY * 0.22));
 
           let r: number;
           let g: number;
           let b: number;
+          let specR = 243;
+          let specG = 219;
+          let specB = 165;
 
           if (variant === 'arcade') {
-            // Chromatic Pulse twilight water shifting subtly with selected game accent!
-            const t = Math.sin(uRef * Math.PI * 1.15 + vRef * 0.6);
-            if (mood === 'arcade-mint') {
-              r = 28 + t * 24 + nX * 52;
-              g = 56 + t * 76 + nY * 42;
-              b = 112 + t * 56 - nX * 26;
-            } else if (mood === 'arcade-yellow') {
-              r = 46 + t * 88 + nX * 56;
-              g = 54 + t * 72 + nY * 34;
-              b = 114 - t * 18 - nX * 22;
+            // Deep Midnight Cobalt basin with controlled Warm Amber / Copper / Vermilion refraction
+            const band = Math.exp(-Math.pow((uRef - 0.54) * 2.1, 2));
+            const depth = 0.45 + 0.55 * (1 - vRef);
+            r = 16 + depth * 12 + band * (mood === 'arcade-vermilion' ? 46 : mood === 'arcade-copper' ? 38 : 30);
+            g = 26 + depth * 22 + band * (mood === 'arcade-vermilion' ? 20 : 28);
+            b = 58 + depth * 44 - band * 8;
+            if (mood === 'arcade-vermilion') {
+              specR = 236;
+              specG = 132;
+              specB = 98;
             } else {
-              r = 42 + t * 74 + nX * 58;
-              g = 34 + t * 26 + nY * 34;
-              b = 104 + t * 44 - nX * 22;
+              specR = 236;
+              specG = 182;
+              specB = 104;
             }
           } else if (variant === 'asterism') {
-            // Quiet Porcelain Ivory -> Sea Glass -> Soft Sky Reflection
-            const t = Math.sin(uRef * Math.PI * 0.9 + vRef * 0.45);
-            r = 242 - t * 26 + nX * 28;
-            g = 238 - t * 6 + nY * 18;
-            b = 230 + t * 14 - nX * 20;
+            // Calm Architectural Mineral Slate-Blue reflecting Chalk Horizon
+            const skyGrad = Math.max(0, Math.min(1, 1 - vRef * 0.85));
+            r = 68 + skyGrad * 94 + nX * 26;
+            g = 94 + skyGrad * 92 + nY * 22;
+            b = 112 + skyGrad * 88 - nX * 14;
+            specR = 245;
+            specG = 242;
+            specB = 233;
           } else if (variant === 'archive') {
-            // Editorial Neutrality reacting crisply to hovered project accent!
-            const t = Math.sin(uRef * Math.PI * 1.1);
+            // Deep Petrol Slate reacting subtly to focused project (Cobalt vs Warm Amber tint)
+            const glow = Math.exp(-Math.pow((uRef - 0.5) * 2.2, 2));
             if (mood === 'arcade') {
-              r = 224 - t * 44 + nX * 48;
-              g = 198 - t * 22 + nY * 32;
-              b = 238 + t * 12 - nX * 26;
+              r = 22 + glow * 34;
+              g = 38 + glow * 26;
+              b = 72 + glow * 36;
+              specR = 232;
+              specG = 178;
+              specB = 98;
             } else if (mood === 'asterism') {
-              r = 216 - t * 22 + nX * 32;
-              g = 234 + t * 6 + nY * 22;
-              b = 236 + t * 12 - nX * 24;
+              r = 34 + glow * 36;
+              g = 62 + glow * 44;
+              b = 84 + glow * 52;
+              specR = 224;
+              specG = 238;
+              specB = 246;
             } else {
-              r = 242 - t * 28 + nX * 38;
-              g = 218 + t * 8 + nY * 22;
-              b = 216 + t * 26 - nX * 24;
+              r = 25 + glow * 26;
+              g = 56 + glow * 32;
+              b = 69 + glow * 34;
+              specR = 243;
+              specG = 219;
+              specB = 165;
             }
           } else {
-            // Full SONA Shared Chromatic Foundation (Warm Rose, Peach, Lavender, Sky, Sea Glass)
-            const roseW = Math.max(0, 1 - Math.hypot(uRef - 0.22, vRef - 0.68) * 1.08);
-            const lavW = Math.max(0, 1 - Math.hypot(uRef - 0.52, vRef - 0.34) * 1.05);
-            const skyW = Math.max(0, 1 - Math.hypot(uRef - 0.82, vRef - 0.24) * 1.02);
-            const seaW = Math.max(0, 1 - Math.hypot(uRef - 0.7, vRef - 0.82) * 1.08);
-
-            const sum = roseW + lavW + skyW + seaW + 0.32;
-            r = (240 * 0.32 + 244 * roseW + 216 * lavW + 158 * skyW + 162 * seaW) / sum;
-            g = (214 * 0.32 + 190 * roseW + 188 * lavW + 206 * skyW + 218 * seaW) / sum;
-            b = (210 * 0.32 + 184 * roseW + 238 * lavW + 246 * skyW + 214 * seaW) / sum;
+            // 'about' & WebGL 'fallback' — Resonant Matter Mineral Horizon & Deep Petrol Basin
+            const horizonBand = Math.exp(-Math.pow((vRef - 0.34) * 3.4, 2));
+            const warmSun = Math.exp(-Math.pow((uRef - 0.64) * 2.5, 2) - Math.pow((vRef - 0.32) * 3.2, 2));
+            if (variant === 'fallback' && ny < 0.44) {
+              // Architectural Mineral Daylight Sky above horizon
+              const skyT = ny / 0.44;
+              r = 127 + skyT * 108 + warmSun * 18;
+              g = 159 + skyT * 68 + warmSun * 14;
+              b = 176 + skyT * 36 - warmSun * 8;
+            } else {
+              // Deep Petrol Architectural Water Basin below horizon
+              const waterT = variant === 'fallback' ? (ny - 0.44) / 0.56 : vRef;
+              r = 20 + (1 - waterT) * 28 + horizonBand * 52 + warmSun * 46;
+              g = 46 + (1 - waterT) * 38 + horizonBand * 48 + warmSun * 36;
+              b = 59 + (1 - waterT) * 40 + horizonBand * 38 + warmSun * 12;
+            }
           }
 
-          // Refined sunlit specular + Deep Ocean wave trough shading + Laplacian caustics
-          const lightDot = Math.max(0, nX * 0.45 - nY * 0.52 + nZ * 0.72);
-          const specPow = variant === 'arcade' ? 22 : 18;
-          const specGain = variant === 'arcade' ? 115 : variant === 'asterism' ? 42 : 76;
+          // Directional warm key specular + crisp mineral troughs + subtle Laplacian caustics
+          const lightDot = Math.max(0, nX * 0.48 - nY * 0.54 + nZ * 0.69);
+          const specPow = variant === 'asterism' ? 20 : 26;
+          const specGain = variant === 'asterism' ? 0.52 : 0.78;
           const spec = Math.pow(lightDot, specPow) * specGain;
-          const caustic = Math.max(0, -lapBuf[i] * (variant === 'arcade' ? 390 : 300));
-          const troughShade = Math.max(0, lapBuf[i] * (variant === 'asterism' ? 170 : 250));
+          const caustic = Math.max(0, -lapBuf[i] * 2.15);
+          const trough = Math.max(0, lapBuf[i] * 1.9);
 
           const pIdx = i * 4;
-          pixels[pIdx] = Math.max(0, Math.min(255, r + spec + caustic * 0.92 - troughShade * 0.85 + nX * 22));
-          pixels[pIdx + 1] = Math.max(0, Math.min(255, g + spec * 0.94 + caustic * 0.86 - troughShade * 0.58));
-          pixels[pIdx + 2] = Math.max(0, Math.min(255, b + spec * 0.9 + caustic * 0.84 - troughShade * 0.24 - nX * 18));
+          pixels[pIdx] = Math.max(
+            0,
+            Math.min(255, r * (1 - trough * 0.45) + spec * specR + caustic * specR * 0.34),
+          );
+          pixels[pIdx + 1] = Math.max(
+            0,
+            Math.min(255, g * (1 - trough * 0.38) + spec * specG + caustic * specG * 0.32),
+          );
+          pixels[pIdx + 2] = Math.max(
+            0,
+            Math.min(255, b * (1 - trough * 0.28) + spec * specB + caustic * specB * 0.30),
+          );
           pixels[pIdx + 3] = 255;
         }
       }
@@ -295,13 +324,13 @@ export function SonaWaveCanvas({
       elapsed += dt;
       ambientTimer += dt;
 
-      if (ambientTimer > 2.8) {
+      if (ambientTimer > 2.9) {
         ambientTimer = 0;
         addDrop(
-          0.24 + (Math.sin(elapsed * 0.82) + 1) * 0.26,
-          0.34 + (Math.cos(elapsed * 0.61) + 1) * 0.18,
+          0.22 + (Math.sin(elapsed * 0.78) + 1) * 0.28,
+          0.34 + (Math.cos(elapsed * 0.58) + 1) * 0.18,
           0.09,
-          variant === 'asterism' ? 0.16 : 0.24,
+          variant === 'asterism' ? 0.15 : 0.24,
         );
       }
 
@@ -351,7 +380,11 @@ export function SonaWaveCanvas({
       }
     };
 
-    const ro = new ResizeObserver(resize);
+    let resizeRaf = 0;
+    const ro = new ResizeObserver(() => {
+      cancelAnimationFrame(resizeRaf);
+      resizeRaf = requestAnimationFrame(resize);
+    });
     ro.observe(canvas);
 
     const io = new IntersectionObserver(
@@ -382,6 +415,7 @@ export function SonaWaveCanvas({
     return () => {
       triggerExternalPulseRef.current = null;
       cancelAnimationFrame(rafId);
+      cancelAnimationFrame(resizeRaf);
       ro.disconnect();
       io.disconnect();
       canvas.removeEventListener('pointermove', onPointerMove);

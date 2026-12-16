@@ -1,13 +1,19 @@
 import { CLUB_INFO } from '../data/club';
 import { PROJECTS } from '../data/projects';
+import type { NavigateOptions } from '../lib/router';
 import { useMagneticSignal } from '../motion/SignalMotion';
 import { ResonantFieldSignature } from './ResonantFieldSignature';
 import { SonaBrandMark } from './SonaBrandMark';
 
 interface SiteFooterProps {
-  onNavigate: (to: string, options?: { hash?: string }) => void;
+  onNavigate: (to: string, options?: NavigateOptions) => void;
 }
 
+/**
+ * ACT VI — AFTERIMAGE (Nocturnal Matter Colophon).
+ * Reinterprets SONA's daylight mineral horizon in deep nocturnal ink (#101A21 -> #142A35),
+ * deep emerald reflection (#286A58), and a restrained champagne-light horizon line (#F3DBA5).
+ */
 export function SiteFooter({ onNavigate }: SiteFooterProps) {
   const topBtnRef = useMagneticSignal<HTMLButtonElement>(6);
 
@@ -22,7 +28,7 @@ export function SiteFooter({ onNavigate }: SiteFooterProps) {
 
   return (
     <footer className="site-footer">
-      <div className="site-footer__spectrum" aria-hidden="true" />
+      <div className="site-footer__horizon-line" aria-hidden="true" />
 
       <div className="container site-footer__inner">
         <div className="site-footer__top">
@@ -84,12 +90,14 @@ export function SiteFooter({ onNavigate }: SiteFooterProps) {
                 {PROJECTS.map((project) => (
                   <li key={project.id}>
                     <a
-                      href={project.externalUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                      href={`/works/${project.slug}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onNavigate(`/works/${project.slug}`);
+                      }}
                     >
                       <span>{project.title}</span>
-                      <span className="site-footer__creator mono"> · {project.creator} ↗</span>
+                      <span className="site-footer__creator mono"> · {project.creator} →</span>
                     </a>
                   </li>
                 ))}
@@ -129,7 +137,7 @@ export function SiteFooter({ onNavigate }: SiteFooterProps) {
             <ResonantFieldSignature variant="footer" className="site-footer__signature" />
           </div>
           <div className="site-footer__bottom-bar">
-            <p className="mono">SONA · YANGIL HIGH SCHOOL CODING CLUB · 2026</p>
+            <p className="mono">SONA · RESONANT MATTER · YANGIL HIGH SCHOOL CODING CLUB · 2026</p>
             <button
               ref={topBtnRef}
               type="button"

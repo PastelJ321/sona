@@ -12,8 +12,8 @@ import { ProjectDetailPage } from './pages/ProjectDetailPage';
 
 export function App() {
   const viewport = useViewportProfile();
-  const { route, navigate, isTransitioning, transitionMood } = useRouter();
-  const [homeHeaderTone, setHomeHeaderTone] = useState<HeaderSurfaceTone>('luminous');
+  const { route, navigate, isTransitioning, transitionMood, sharedSlug } = useRouter();
+  const [homeHeaderTone, setHomeHeaderTone] = useState<HeaderSurfaceTone>('daylight');
   const [activeHomeChapter, setActiveHomeChapter] = useState<HomeChapterId>('hero');
 
   useEffect(() => {
@@ -29,12 +29,16 @@ export function App() {
     }
   }, [route]);
 
+  const isMaterialStudy =
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('studio') === 'material';
+
   const headerTone: HeaderSurfaceTone =
     route.view === 'home'
       ? homeHeaderTone
       : route.view === 'project' && route.slug === 'seojun-arcade'
-        ? 'chromatic'
-        : 'ivory';
+        ? 'nocturnal'
+        : 'mineral';
 
   return (
     <div
@@ -46,31 +50,40 @@ export function App() {
         본문으로 바로가기
       </a>
 
-      <SiteNavigation
-        route={route}
-        viewport={viewport}
-        headerTone={headerTone}
-        activeHomeChapter={activeHomeChapter}
-        onNavigate={navigate}
-      />
+      {!isMaterialStudy && (
+        <SiteNavigation
+          route={route}
+          viewport={viewport}
+          headerTone={headerTone}
+          activeHomeChapter={activeHomeChapter}
+          onNavigate={navigate}
+        />
+      )}
 
       <main id="main-content" className="app-main" tabIndex={-1}>
         {route.view === 'home' && (
           <HomePage
             viewport={viewport}
+            sharedSlug={sharedSlug}
             onNavigate={navigate}
             onHeaderToneChange={setHomeHeaderTone}
             onActiveChapterChange={setActiveHomeChapter}
           />
         )}
         {route.view === 'project' && (
-          <ProjectDetailPage slug={route.slug} onNavigate={navigate} />
+          <ProjectDetailPage
+            slug={route.slug}
+            sharedSlug={sharedSlug}
+            onNavigate={navigate}
+          />
         )}
-        {route.view === 'archive' && <ArchivePage onNavigate={navigate} />}
+        {route.view === 'archive' && (
+          <ArchivePage sharedSlug={sharedSlug} onNavigate={navigate} />
+        )}
         {route.view === 'about' && <AboutPage onNavigate={navigate} />}
       </main>
 
-      <SiteFooter onNavigate={navigate} />
+      {!isMaterialStudy && <SiteFooter onNavigate={navigate} />}
 
       <WaveTransition visible={isTransitioning} mood={transitionMood} />
     </div>

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { ViewportProfile } from '../hooks/useViewportProfile';
-import type { RouteMatch } from '../lib/router';
+import type { NavigateOptions, RouteMatch } from '../lib/router';
 import type { HeaderSurfaceTone, HomeChapterId } from '../pages/HomePage';
 import { SonaBrandMark } from './SonaBrandMark';
 
@@ -9,7 +9,7 @@ interface SiteNavigationProps {
   viewport: ViewportProfile;
   headerTone: HeaderSurfaceTone;
   activeHomeChapter: HomeChapterId;
-  onNavigate: (to: string, options?: { hash?: string }) => void;
+  onNavigate: (to: string, options?: NavigateOptions) => void;
 }
 
 const NAV_ITEMS = [
@@ -19,10 +19,11 @@ const NAV_ITEMS = [
 ] as const;
 
 const CHAPTER_LABELS: Record<HomeChapterId, { code: string; name: string }> = {
-  hero: { code: '00', name: 'RESONANT FIELD' },
-  arcade: { code: '01', name: 'SEOJUN ARCADE' },
-  asterism: { code: '02', name: 'ASTERISM WRITE' },
-  archive: { code: '03', name: 'ARCHIVE' },
+  hero: { code: '00', name: 'MINERAL DAYLIGHT' },
+  bridge: { code: '01', name: 'KINETIC THRESHOLD' },
+  arcade: { code: '02', name: 'SEOJUN ARCADE' },
+  asterism: { code: '03', name: 'ASTERISM WRITE' },
+  archive: { code: '04', name: 'ARCHIVE' },
 };
 
 export function SiteNavigation({
@@ -87,11 +88,7 @@ export function SiteNavigation({
 
         {viewport.isDesktop && route.view === 'home' && (
           <div className="site-header__chapter mono" aria-live="polite">
-            <span className="chapter-wave-glyph" aria-hidden="true">
-              <i />
-              <i />
-              <i />
-            </span>
+            <span className="chapter-prism-glyph" aria-hidden="true" />
             <span className="site-header__chapter-code">{chapterInfo.code}</span>
             <span>{chapterInfo.name}</span>
           </div>
@@ -113,9 +110,7 @@ export function SiteNavigation({
                 }}
               >
                 <span>{item.label}</span>
-                {viewport.isDesktop && (
-                  <span className="site-nav__en mono">{item.en}</span>
-                )}
+                {viewport.isDesktop && <span className="site-nav__en mono">{item.en}</span>}
               </a>
             );
           })}

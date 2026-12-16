@@ -1,7 +1,7 @@
 /**
- * Damped harmonic spring physics & velocity-aware pointer dynamics.
- * Enables layered physical inertia where heavy frames, articulated blades,
- * and light optical glass settle at distinct, natural physical rhythms.
+ * Damped harmonic spring physics & rich velocity/acceleration/drag-aware pointer dynamics.
+ * "Input as Material" — enables distinct physical mass tiers (heavy stone shells, medium kinetic
+ * titanium lamellae, light optical prism core) plus drag-inertia exploration.
  */
 export class SpringValue {
   public value: number;
@@ -59,13 +59,12 @@ export class SpringValue {
 
     if (this.value < this.min) {
       this.value = this.min;
-      this.velocity *= -0.2;
+      this.velocity *= -0.18;
     } else if (this.value > this.max) {
       this.value = this.max;
-      this.velocity *= -0.2;
+      this.velocity *= -0.18;
     }
 
-    // Settle cleanly to prevent endless micro-jitter
     if (Math.abs(this.velocity) < 0.0001 && Math.abs(this.target - this.value) < 0.0001) {
       this.value = this.target;
       this.velocity = 0;
@@ -79,31 +78,47 @@ export class PointerDynamics {
   public rawY = 0;
   public velX = 0;
   public velY = 0;
+  public dirX = 0;
+  public dirY = 0;
   public speed = 0;
+  public acceleration = 0;
   public active = false;
+  public dragging = false;
+  public dragDuration = 0;
 
-  // Three physical mass tiers for layered 3D response
-  public readonly lightX = new SpringValue(0, { stiffness: 185, damping: 18, mass: 0.65, min: -1.1, max: 1.1 });
-  public readonly lightY = new SpringValue(0, { stiffness: 185, damping: 18, mass: 0.65, min: -1.1, max: 1.1 });
+  // Three distinct physical mass tiers
+  public readonly lightX = new SpringValue(0, { stiffness: 190, damping: 18, mass: 0.62, min: -1.1, max: 1.1 });
+  public readonly lightY = new SpringValue(0, { stiffness: 190, damping: 18, mass: 0.62, min: -1.1, max: 1.1 });
 
-  public readonly midX = new SpringValue(0, { stiffness: 110, damping: 17, mass: 1.0, min: -1.0, max: 1.0 });
-  public readonly midY = new SpringValue(0, { stiffness: 110, damping: 17, mass: 1.0, min: -1.0, max: 1.0 });
+  public readonly midX = new SpringValue(0, { stiffness: 108, damping: 16, mass: 1.0, min: -1.0, max: 1.0 });
+  public readonly midY = new SpringValue(0, { stiffness: 108, damping: 16, mass: 1.0, min: -1.0, max: 1.0 });
 
-  public readonly heavyX = new SpringValue(0, { stiffness: 52, damping: 15, mass: 1.65, min: -0.9, max: 0.9 });
-  public readonly heavyY = new SpringValue(0, { stiffness: 52, damping: 15, mass: 1.65, min: -0.9, max: 0.9 });
+  public readonly heavyX = new SpringValue(0, { stiffness: 46, damping: 15, mass: 1.85, min: -0.9, max: 0.9 });
+  public readonly heavyY = new SpringValue(0, { stiffness: 46, damping: 15, mass: 1.85, min: -0.9, max: 0.9 });
 
-  public readonly energy = new SpringValue(0, { stiffness: 70, damping: 14, mass: 1.0, min: 0, max: 1.4 });
+  // Accumulated interaction energy & tactile drag manipulation springs
+  public readonly energy = new SpringValue(0, { stiffness: 64, damping: 13, mass: 1.0, min: 0, max: 1.5 });
+  public readonly dragYaw = new SpringValue(0, { stiffness: 54, damping: 13, mass: 1.4, min: -0.78, max: 0.78 });
+  public readonly dragSpread = new SpringValue(0, { stiffness: 48, damping: 13, mass: 1.5, min: 0, max: 1.0 });
 
   private prevRawX = 0;
   private prevRawY = 0;
+  private prevSpeed = 0;
 
-  public setNormalized(nx: number, ny: number): void {
-    // Map [0..1] to [-1..1]
+  public setNormalized(nx: number, ny: number, isDragging = false): void {
     const cx = Math.max(-1, Math.min(1, (nx - 0.5) * 2));
     const cy = Math.max(-1, Math.min(1, (ny - 0.5) * 2));
+
+    if (isDragging && this.active) {
+      const dx = cx - this.rawX;
+      this.dragYaw.setTarget(this.dragYaw.target + dx * 0.92);
+      this.dragSpread.setTarget(Math.min(1, this.dragSpread.target + Math.abs(dx) * 1.15 + 0.04));
+    }
+
     this.rawX = cx;
     this.rawY = cy;
     this.active = true;
+    this.dragging = isDragging;
 
     this.lightX.setTarget(cx);
     this.lightY.setTarget(cy);
@@ -113,8 +128,20 @@ export class PointerDynamics {
     this.heavyY.setTarget(cy);
   }
 
+  public endDrag(): void {
+    if (this.dragging) {
+      // Impart gentle rotational follow-through momentum before spring restoration
+      this.dragYaw.impulse(this.velX * 0.22);
+    }
+    this.dragging = false;
+    this.dragDuration = 0;
+    this.dragYaw.setTarget(0);
+    this.dragSpread.setTarget(0);
+  }
+
   public release(): void {
     this.active = false;
+    this.endDrag();
     this.lightX.setTarget(0);
     this.lightY.setTarget(0);
     this.midX.setTarget(0);
@@ -124,7 +151,7 @@ export class PointerDynamics {
   }
 
   public triggerClickImpulse(strength = 0.85): void {
-    this.energy.impulse(strength * 6.5);
+    this.energy.impulse(strength * 6.8);
   }
 
   public update(dt: number): void {
@@ -136,12 +163,24 @@ export class PointerDynamics {
 
     const instVx = Math.max(-12, Math.min(12, dx / safeDt));
     const instVy = Math.max(-12, Math.min(12, dy / safeDt));
-    this.velX = this.velX * 0.82 + instVx * 0.18;
-    this.velY = this.velY * 0.82 + instVy * 0.18;
-    this.speed = Math.min(1.5, Math.hypot(this.velX, this.velY) * 0.24);
+    this.velX = this.velX * 0.8 + instVx * 0.2;
+    this.velY = this.velY * 0.8 + instVy * 0.2;
 
-    // Feed velocity into spring energy (decays back to 0 when mouse stops)
-    this.energy.setTarget(this.speed * 0.72);
+    const vMag = Math.hypot(this.velX, this.velY);
+    if (vMag > 0.02) {
+      this.dirX = this.velX / vMag;
+      this.dirY = this.velY / vMag;
+    }
+
+    this.speed = Math.min(1.5, vMag * 0.24);
+    this.acceleration = Math.min(2.0, Math.abs(this.speed - this.prevSpeed) / safeDt * 0.16);
+    this.prevSpeed = this.speed;
+
+    if (this.dragging) {
+      this.dragDuration += safeDt;
+    }
+
+    this.energy.setTarget(Math.min(1.2, this.speed * 0.68 + this.acceleration * 0.25 + (this.dragging ? 0.35 : 0)));
 
     this.lightX.step(safeDt);
     this.lightY.step(safeDt);
@@ -150,5 +189,7 @@ export class PointerDynamics {
     this.heavyX.step(safeDt);
     this.heavyY.step(safeDt);
     this.energy.step(safeDt);
+    this.dragYaw.step(safeDt);
+    this.dragSpread.step(safeDt);
   }
 }

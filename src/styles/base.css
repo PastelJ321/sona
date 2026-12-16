@@ -5,7 +5,7 @@
 }
 
 html {
-  background: var(--porcelain);
+  background: var(--matter-paper);
   color: var(--ink-dark);
   font-family: var(--font-sans);
   font-synthesis-weight: none;
@@ -18,10 +18,11 @@ html {
 body {
   margin: 0;
   min-height: 100svh;
-  background: var(--porcelain);
+  background: var(--matter-paper);
   color: var(--ink-dark);
   line-height: 1.65;
   word-break: keep-all;
+  line-break: strict;
   overflow-x: clip;
 }
 
@@ -50,9 +51,9 @@ a {
 }
 
 :focus-visible {
-  outline: 2px solid var(--deep-ocean);
+  outline: 2px solid var(--accent-cobalt);
   outline-offset: 3px;
-  border-radius: 3px;
+  border-radius: 2px;
 }
 
 .sr-only {
@@ -73,12 +74,12 @@ a {
   left: 12px;
   z-index: 300;
   padding: 10px 16px;
-  background: var(--midnight-ink);
-  color: var(--porcelain);
+  background: var(--depth-ink);
+  color: var(--matter-chalk);
   font-weight: 600;
   font-size: 14px;
   transform: translateY(-160%);
-  transition: transform 0.2s var(--ease-out-expo);
+  transition: transform 0.2s var(--ease-editorial);
 }
 
 .skip-link:focus {
@@ -87,7 +88,7 @@ a {
 
 .mono {
   font-family: var(--font-mono);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.045em;
 }
 
 .container {
@@ -95,12 +96,19 @@ a {
   margin-inline: auto;
 }
 
-/* Shared Eyebrow with Resonant Wave Dash */
+/* Native View Transitions API Spatial Continuity Curves */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.34s;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Shared Editorial Eyebrow with Mineral Hairline */
 .signal-eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 500;
   color: var(--ink-dark-muted);
   text-transform: uppercase;
@@ -110,17 +118,17 @@ a {
 .signal-eyebrow::before {
   content: '';
   width: 22px;
-  height: 2px;
-  background: linear-gradient(90deg, var(--deep-ocean), var(--warm-rose));
+  height: 1.5px;
+  background: linear-gradient(90deg, var(--accent-cobalt), var(--accent-amber));
   flex-shrink: 0;
 }
 
 .signal-eyebrow--light {
-  color: rgba(246, 241, 231, 0.72);
+  color: var(--ink-light-muted);
 }
 
 .signal-eyebrow--light::before {
-  background: linear-gradient(90deg, var(--arcade-mint), var(--arcade-pink));
+  background: linear-gradient(90deg, var(--accent-amber), var(--light-glacial));
 }
 
 .magnetic-target {
@@ -144,67 +152,68 @@ a {
   white-space: nowrap;
   transition:
     transform 0.24s var(--ease-tactile),
-    background-color 0.2s ease,
-    border-color 0.2s ease,
-    color 0.2s ease;
+    background-color 0.2s var(--ease-micro),
+    border-color 0.2s var(--ease-micro),
+    color 0.2s var(--ease-micro);
 }
 
 .btn:active {
-  transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0) scale(0.97);
+  transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0) scale(0.975);
 }
 
 .btn--dark {
-  background: var(--midnight-ink);
-  color: var(--porcelain);
-  border-color: var(--midnight-ink);
+  background: var(--depth-ink);
+  color: var(--matter-chalk);
+  border-color: var(--depth-ink);
 }
 
 .btn--dark:hover {
-  background: var(--deep-ocean);
-  border-color: var(--deep-ocean);
+  background: var(--depth-petrol);
+  border-color: var(--depth-petrol);
 }
 
 .btn--outline-dark {
-  background: rgba(246, 241, 231, 0.45);
-  color: var(--midnight-ink);
+  background: rgba(245, 242, 233, 0.52);
+  color: var(--depth-ink);
   border-color: var(--line-dark-strong);
 }
 
 .btn--outline-dark:hover {
-  background: rgba(23, 37, 54, 0.08);
-  border-color: var(--midnight-ink);
+  background: rgba(16, 26, 33, 0.08);
+  border-color: var(--depth-ink);
 }
 
 .btn--ghost-light {
-  background: transparent;
-  color: var(--porcelain);
+  background: rgba(16, 26, 33, 0.24);
+  color: var(--matter-chalk);
   border-color: var(--line-light-strong);
 }
 
 .btn--ghost-light:hover {
-  background: rgba(246, 241, 231, 0.12);
-  border-color: var(--porcelain);
+  background: rgba(245, 242, 233, 0.12);
+  border-color: var(--matter-chalk);
 }
 
 .btn--arcade-primary {
-  background: var(--arcade-yellow);
-  color: #161f48;
-  border-color: var(--arcade-yellow);
+  background: var(--accent-amber-bright);
+  color: var(--depth-ink);
+  border-color: var(--accent-amber-bright);
 }
 
 .btn--arcade-primary:hover {
-  background: #ffe173;
+  background: var(--light-champagne);
+  border-color: var(--light-champagne);
 }
 
 .btn--asterism-primary {
-  background: var(--deep-ocean);
-  color: var(--porcelain);
-  border-color: var(--deep-ocean);
+  background: var(--accent-cobalt);
+  color: var(--matter-chalk);
+  border-color: var(--accent-cobalt);
 }
 
 .btn--asterism-primary:hover {
-  background: var(--midnight-ink);
-  border-color: var(--midnight-ink);
+  background: var(--depth-ink);
+  border-color: var(--depth-ink);
 }
 
 /* Editorial Kinetic Underline Link */
@@ -220,7 +229,7 @@ a {
   font-size: 14.5px;
   font-weight: 600;
   letter-spacing: -0.015em;
-  transition: color 0.2s ease;
+  transition: color 0.2s var(--ease-micro);
 }
 
 .editorial-text-link::after {
@@ -233,7 +242,7 @@ a {
   background: currentColor;
   transform: scaleX(0.35);
   transform-origin: left;
-  transition: transform 0.32s var(--ease-out-expo);
+  transition: transform 0.32s var(--ease-editorial);
 }
 
 .editorial-text-link:hover::after {
@@ -241,19 +250,19 @@ a {
 }
 
 .editorial-text-link--light {
-  color: var(--porcelain);
+  color: var(--matter-chalk);
 }
 
 .editorial-text-link--light:hover {
-  color: var(--arcade-mint);
+  color: var(--accent-amber-bright);
 }
 
 .editorial-text-link--dark {
-  color: var(--midnight-ink);
+  color: var(--depth-ink);
 }
 
 .editorial-text-link--dark:hover {
-  color: var(--deep-ocean);
+  color: var(--accent-cobalt);
 }
 
 .app-shell {
@@ -266,92 +275,55 @@ a {
   flex: 1;
 }
 
-/* Unified Optical Wave Horizon Route Transitions (One Brand Motion Language, Chromatic Mood Shifts) */
-.wave-transition {
+/* Fallback Optical Aperture Dissolve (understated atmospheric veil, zero rainbow curtains) */
+.optical-transition {
   position: fixed;
   inset: 0;
   z-index: 220;
   pointer-events: none;
-  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.24s var(--ease-cinematic);
 }
 
-.wave-transition__layer {
+.optical-transition.is-visible {
+  opacity: 1;
+}
+
+.optical-transition__veil {
   position: absolute;
-  inset: -8% -4%;
-  border-top-left-radius: 50% 12%;
-  border-top-right-radius: 50% 12%;
-  transform: translate3d(0, 112%, 0);
-  transition:
-    transform 0.32s var(--ease-wave),
-    border-radius 0.32s var(--ease-wave);
+  inset: 0;
+  background: var(--depth-ink);
 }
 
-.wave-transition.is-visible .wave-transition__layer {
-  border-top-left-radius: 0;
-  border-top-right-radius: 0;
-  transform: translate3d(0, 0, 0);
+.optical-transition--asterism .optical-transition__veil,
+.optical-transition--archive .optical-transition__veil,
+.optical-transition--about .optical-transition__veil,
+.optical-transition--daylight .optical-transition__veil {
+  background: var(--matter-ivory);
 }
 
-/* Default Luminous / About: SONA Brand Foundation Horizon */
-.wave-transition--luminous .wave-transition__layer--primary,
-.wave-transition--about .wave-transition__layer--primary {
-  background: linear-gradient(135deg, var(--warm-rose), var(--lavender-mist));
-  transition-delay: 0ms;
-}
-.wave-transition--luminous .wave-transition__layer--secondary,
-.wave-transition--about .wave-transition__layer--secondary {
-  background: linear-gradient(135deg, var(--sky-reflection), var(--sea-glass));
-  transition-delay: 30ms;
-}
-.wave-transition--luminous .wave-transition__layer--core,
-.wave-transition--about .wave-transition__layer--core {
-  background: var(--midnight-ink);
-  transition-delay: 60ms;
+.optical-transition--arcade .optical-transition__veil {
+  background: var(--depth-cobalt-deep);
 }
 
-/* Arcade Destination: Same Curved Wave Horizon Intensified into Chromatic Pulse */
-.wave-transition--arcade .wave-transition__layer--primary {
-  background: linear-gradient(135deg, var(--arcade-pink), var(--arcade-yellow));
-  transition-delay: 0ms;
-}
-.wave-transition--arcade .wave-transition__layer--secondary {
-  background: linear-gradient(135deg, var(--arcade-mint), var(--arcade-ground));
-  transition-delay: 28ms;
-}
-.wave-transition--arcade .wave-transition__layer--core {
-  background: var(--arcade-deep);
-  transition-delay: 56ms;
+.optical-transition__horizon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent-amber), var(--light-glacial), transparent);
+  transform: scaleX(0.2);
+  opacity: 0;
+  transition: transform 0.32s var(--ease-editorial), opacity 0.24s ease;
 }
 
-/* Asterism Destination: Same Curved Wave Horizon Softened into Quiet Porcelain Daylight */
-.wave-transition--asterism .wave-transition__layer--primary {
-  background: linear-gradient(135deg, var(--sea-glass), var(--sky-reflection));
-  transition-delay: 0ms;
-}
-.wave-transition--asterism .wave-transition__layer--secondary {
-  background: var(--porcelain-deep);
-  transition-delay: 28ms;
-}
-.wave-transition--asterism .wave-transition__layer--core {
-  background: var(--porcelain);
-  transition-delay: 56ms;
+.optical-transition.is-visible .optical-transition__horizon {
+  transform: scaleX(1);
+  opacity: 0.72;
 }
 
-/* Archive Destination: Same Curved Wave Horizon in Editorial Warm Neutrality */
-.wave-transition--archive .wave-transition__layer--primary {
-  background: linear-gradient(135deg, var(--warm-rose), var(--sky-reflection));
-  transition-delay: 0ms;
-}
-.wave-transition--archive .wave-transition__layer--secondary {
-  background: var(--porcelain-deep);
-  transition-delay: 26ms;
-}
-.wave-transition--archive .wave-transition__layer--core {
-  background: var(--porcelain);
-  transition-delay: 52ms;
-}
-
-/* SONA Wave Signature Image Reveal (Interaction G) */
+/* Curved Wavefront Image Reveal */
 .wave-reveal {
   position: relative;
   width: 100%;
@@ -364,9 +336,9 @@ a {
   height: 100%;
   object-fit: cover;
   object-position: top center;
-  transform: translate3d(var(--img-px, 0px), var(--img-py, 0px), 0) scale(1.025);
-  transition: transform 0.36s var(--ease-out-expo);
-  animation: sonaWavefrontReveal 0.56s var(--ease-out-expo);
+  transform: translate3d(var(--img-px, 0px), var(--img-py, 0px), 0) scale(1.015);
+  transition: transform 0.36s var(--ease-editorial);
+  animation: sonaWavefrontReveal 0.48s var(--ease-editorial);
 }
 
 .wave-reveal__sheen {
@@ -375,52 +347,50 @@ a {
   pointer-events: none;
   background: linear-gradient(
     112deg,
-    transparent 24%,
-    rgba(255, 255, 255, 0.24) 48%,
-    rgba(184, 217, 245, 0.22) 54%,
+    transparent 26%,
+    rgba(243, 219, 165, 0.16) 49%,
+    rgba(197, 220, 231, 0.14) 55%,
     transparent 74%
   );
   background-size: 220% 100%;
   background-position: var(--glint-x, 50%) 0;
   opacity: 0;
-  animation: sonaWavefrontSheen 0.62s var(--ease-out-expo);
+  animation: sonaWavefrontSheen 0.56s var(--ease-editorial);
 }
 
 .wave-reveal--arcade .wave-reveal__sheen {
   background: linear-gradient(
     112deg,
-    transparent 22%,
-    rgba(255, 106, 173, 0.26) 46%,
-    rgba(86, 240, 196, 0.22) 54%,
+    transparent 24%,
+    rgba(228, 170, 82, 0.22) 48%,
+    rgba(197, 220, 231, 0.14) 56%,
     transparent 76%
   );
 }
 
 @keyframes sonaWavefrontReveal {
   0% {
-    clip-path: ellipse(18% 14% at 15% 88%);
-    filter: brightness(1.1) saturate(1.12);
-    transform: scale(1.06);
+    clip-path: inset(0 0 100% 0);
+    transform: scale(1.035);
   }
   100% {
-    clip-path: ellipse(150% 150% at 50% 50%);
-    filter: brightness(1) saturate(1);
-    transform: scale(1.025);
+    clip-path: inset(0 0 0 0);
+    transform: scale(1.015);
   }
 }
 
 @keyframes sonaWavefrontSheen {
   0% {
-    opacity: 0.9;
-    transform: translateX(-55%);
+    opacity: 0.8;
+    transform: translateX(-48%);
   }
   100% {
     opacity: 0;
-    transform: translateX(55%);
+    transform: translateX(48%);
   }
 }
 
-/* SONA Original Resonant Field Interference Graphic */
+/* SONA Graphic Signature */
 .resonant-signature {
   display: block;
   width: 100%;
@@ -429,10 +399,10 @@ a {
 }
 
 .resonant-signature__curve {
-  transition: transform 0.45s var(--ease-out-expo), stroke-opacity 0.3s ease;
+  transition: transform 0.45s var(--ease-editorial), stroke-opacity 0.3s ease;
 }
 
-/* 2D Optical Wavefield Canvas */
+/* 2D Interactive Basin Canvas */
 .sona-wave-canvas {
   width: 100%;
   height: 100%;
@@ -441,8 +411,166 @@ a {
 }
 
 /* =========================================================
-   HEADER & UNIFIED NAVIGATION (Luminous / Chromatic / Ivory)
-   Zero slow color fade so polarity flips stay razor-sharp!
+   FULL-RESOLUTION MUSEUM LIGHTBOX
+   ========================================================= */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 260;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(16px, 3vw, 40px);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  animation: lightboxFadeIn 0.24s var(--ease-editorial);
+}
+
+.lightbox--dark {
+  background: rgba(10, 16, 30, 0.88);
+  color: var(--matter-chalk);
+}
+
+.lightbox--light {
+  background: rgba(237, 231, 218, 0.92);
+  color: var(--depth-ink);
+}
+
+.lightbox__panel {
+  width: min(1240px, 100%);
+  max-height: 92svh;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line-light);
+  background: var(--depth-ink);
+  box-shadow: 0 32px 96px rgba(0, 0, 0, 0.48);
+}
+
+.lightbox--light .lightbox__panel {
+  border-color: var(--line-dark);
+  background: var(--matter-paper-elevated);
+  box-shadow: 0 28px 80px rgba(16, 26, 33, 0.16);
+}
+
+.lightbox__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 18px;
+  font-size: 11px;
+  border-bottom: 1px solid var(--line-light);
+}
+
+.lightbox--light .lightbox__header {
+  border-bottom-color: var(--line-dark);
+  color: var(--ink-dark-muted);
+}
+
+.lightbox__meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.lightbox__close {
+  border: 1px solid currentColor;
+  background: transparent;
+  padding: 5px 12px;
+  font-size: 11px;
+  opacity: 0.82;
+  transition: opacity 0.18s ease, background-color 0.18s ease;
+}
+
+.lightbox__close:hover {
+  opacity: 1;
+  background: rgba(128, 128, 128, 0.14);
+}
+
+.lightbox__stage {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 18px;
+  background: #0a1018;
+}
+
+.lightbox--light .lightbox__stage {
+  background: #e6e0d4;
+}
+
+.lightbox__img {
+  max-width: 100%;
+  height: auto;
+  max-height: 70svh;
+  object-fit: contain;
+}
+
+.lightbox__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 12px 18px;
+  border-top: 1px solid var(--line-light);
+  font-size: 13px;
+}
+
+.lightbox--light .lightbox__footer {
+  border-top-color: var(--line-dark);
+}
+
+.lightbox__caption {
+  margin: 0;
+  opacity: 0.82;
+}
+
+.lightbox__nav {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.lightbox__tab {
+  padding: 6px 10px;
+  border: 1px solid var(--line-light);
+  background: transparent;
+  font-size: 11px;
+  opacity: 0.72;
+  transition: opacity 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.lightbox--light .lightbox__tab {
+  border-color: var(--line-dark);
+}
+
+.lightbox__tab.is-active {
+  opacity: 1;
+  border-color: var(--accent-amber-bright);
+  color: var(--accent-amber-bright);
+}
+
+.lightbox--light .lightbox__tab.is-active {
+  border-color: var(--accent-cobalt);
+  color: var(--accent-cobalt);
+}
+
+@keyframes lightboxFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* =========================================================
+   HEADER & UNIFIED NAVIGATION (Daylight / Nocturnal / Mineral)
    ========================================================= */
 .site-header {
   position: fixed;
@@ -455,31 +583,31 @@ a {
   display: flex;
   align-items: center;
   border-bottom: 1px solid transparent;
+  transition: background-color 0.25s ease, border-color 0.25s ease;
 }
 
-.site-header--luminous {
-  color: var(--midnight-ink);
+.site-header--daylight {
+  color: var(--depth-ink);
   background: linear-gradient(
     180deg,
-    rgba(246, 241, 231, 0.56) 0%,
-    rgba(246, 241, 231, 0.14) 72%,
-    rgba(246, 241, 231, 0) 100%
+    rgba(237, 231, 218, 0.56) 0%,
+    rgba(237, 231, 218, 0.16) 76%,
+    rgba(237, 231, 218, 0) 100%
   );
-  border-bottom-color: rgba(23, 37, 54, 0.08);
+  border-bottom-color: rgba(16, 26, 33, 0.09);
 }
 
-.site-header--chromatic {
-  color: var(--porcelain);
-  background: rgba(18, 25, 62, 0.84);
+.site-header--nocturnal {
+  color: var(--matter-chalk);
+  background: rgba(14, 23, 46, 0.86);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-bottom-color: var(--line-light);
 }
 
-.site-header--ivory {
-  color: var(--midnight-ink);
-  background-color: rgba(246, 241, 231, 0.94);
-  background-image: none;
+.site-header--mineral {
+  color: var(--depth-ink);
+  background: rgba(241, 236, 226, 0.92);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-bottom-color: var(--line-dark);
@@ -501,11 +629,11 @@ a {
 }
 
 .site-brand__mark {
-  transition: transform 0.36s var(--ease-out-expo);
+  transition: transform 0.36s var(--ease-editorial);
 }
 
 .site-brand:hover .site-brand__mark {
-  transform: scale(1.08) rotate(-6deg);
+  transform: scale(1.07) rotate(-4deg);
 }
 
 .site-header__progress {
@@ -517,17 +645,12 @@ a {
   transform-origin: left center;
   transform: scaleX(0);
   pointer-events: none;
-  background: linear-gradient(
-    90deg,
-    var(--deep-ocean) 0%,
-    var(--warm-rose) 52%,
-    var(--sky-reflection) 100%
-  );
-  opacity: 0.72;
+  background: linear-gradient(90deg, var(--accent-cobalt) 0%, var(--accent-amber) 100%);
+  opacity: 0.78;
 }
 
-.site-header--chromatic .site-header__progress {
-  background: linear-gradient(90deg, var(--arcade-pink), var(--arcade-yellow), var(--arcade-mint));
+.site-header--nocturnal .site-header__progress {
+  background: linear-gradient(90deg, var(--accent-amber), var(--light-glacial));
   opacity: 0.9;
 }
 
@@ -545,7 +668,7 @@ a {
 
 .site-brand__sub {
   font-size: 10.5px;
-  opacity: 0.72;
+  opacity: 0.74;
   letter-spacing: -0.01em;
 }
 
@@ -555,37 +678,24 @@ a {
   align-items: center;
   gap: 9px;
   font-size: 11px;
-  opacity: 0.82;
+  opacity: 0.86;
+}
+
+.chapter-prism-glyph {
+  width: 7px;
+  height: 7px;
+  background: var(--accent-amber);
+  transform: rotate(45deg);
+  display: inline-block;
 }
 
 .site-header__chapter-code {
   font-weight: 600;
-  color: var(--deep-ocean);
+  color: var(--accent-cobalt);
 }
 
-.site-header--chromatic .site-header__chapter-code {
-  color: var(--arcade-yellow);
-}
-
-.chapter-wave-glyph {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-}
-
-.chapter-wave-glyph i {
-  display: block;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  border: 1.25px solid currentColor;
-  opacity: 0.45;
-}
-
-.chapter-wave-glyph i:nth-child(2) {
-  width: 9px;
-  height: 9px;
-  opacity: 1;
+.site-header--nocturnal .site-header__chapter-code {
+  color: var(--accent-amber-bright);
 }
 
 .site-nav {
@@ -618,7 +728,7 @@ a {
   background: currentColor;
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 0.28s var(--ease-out-expo);
+  transition: transform 0.28s var(--ease-editorial);
 }
 
 .site-nav__link:hover::after,
@@ -630,18 +740,18 @@ a {
   font-weight: 700;
 }
 
-.site-header--chromatic .site-nav__link.is-active {
-  color: var(--arcade-yellow);
+.site-header--nocturnal .site-nav__link.is-active {
+  color: var(--accent-amber-bright);
 }
 
-.site-header--ivory .site-nav__link.is-active,
-.site-header--luminous .site-nav__link.is-active {
-  color: var(--deep-ocean);
+.site-header--mineral .site-nav__link.is-active,
+.site-header--daylight .site-nav__link.is-active {
+  color: var(--accent-cobalt);
 }
 
 .site-nav__en {
   font-size: 10px;
-  opacity: 0.56;
+  opacity: 0.58;
   line-height: 1;
 }
 

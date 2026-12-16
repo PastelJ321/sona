@@ -33,7 +33,9 @@ function readViewportProfile(): ViewportProfile {
   const height = window.innerHeight;
   const isCoarsePointer = window.matchMedia('(pointer: coarse)').matches;
   const isTouch = isCoarsePointer || navigator.maxTouchPoints > 0;
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const prefersReducedMotion =
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+    new URLSearchParams(window.location.search).get('reduced') === '1';
 
   let deviceClass: DeviceClass;
   if (width < 768) {

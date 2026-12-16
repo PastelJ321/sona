@@ -5,7 +5,8 @@ interface SonaBrandMarkProps extends SVGProps<SVGSVGElement> {
 }
 
 /**
- * SONA Resonant Wave Emblem — concentric optical wave interference crests around a luminous core.
+ * SONA 3.0 Resonant Matter Emblem — asymmetric split crescent arcs framing an optical resonance node.
+ * Mirrors the split dual-face mineral sculpture directly in the 2D graphic identity.
  */
 export function SonaBrandMark({ size = 28, ...rest }: SonaBrandMarkProps) {
   return (
@@ -25,25 +26,31 @@ export function SonaBrandMark({ size = 28, ...rest }: SonaBrandMarkProps) {
         strokeOpacity="0.22"
         strokeWidth="1.2"
       />
+      {/* Left split architectural arc */}
       <path
-        d="M8.5 20.5C12 14.5 16.2 14.5 20 20C23.8 25.5 28 25.5 31.5 19.5"
+        d="M11 28.5C9.5 22.5 11.5 14 17.5 10.2"
         stroke="currentColor"
-        strokeWidth="2.1"
+        strokeWidth="2.2"
         strokeLinecap="round"
       />
+      {/* Right counter-arc */}
       <path
-        d="M10.5 14.5C14.2 10.6 25.8 10.6 29.5 14.5"
-        stroke="#7DAFD9"
+        d="M29 28.5C30.5 22.2 28.2 13.8 22.2 9.8"
+        stroke="currentColor"
+        strokeOpacity="0.65"
         strokeWidth="1.8"
         strokeLinecap="round"
       />
+      {/* Horizon waterline */}
       <path
-        d="M10.5 25.5C14.2 29.4 25.8 29.4 29.5 25.5"
-        stroke="#E8A295"
-        strokeWidth="1.8"
+        d="M8.5 28.5H31.5"
+        stroke="currentColor"
+        strokeOpacity="0.34"
+        strokeWidth="1.15"
         strokeLinecap="round"
       />
-      <circle cx="20" cy="20" r="2.6" fill="#274B79" />
+      {/* Optical prism core node */}
+      <polygon points="20,15.5 24,20 20,24.5 16,20" fill="#D69A45" />
     </svg>
   );
 }

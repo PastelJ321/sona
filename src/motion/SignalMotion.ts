@@ -19,7 +19,10 @@ export const SIGNAL_SPRINGS = {
 
 export function prefersReducedMotion(): boolean {
   if (typeof window === 'undefined') return false;
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return (
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+    new URLSearchParams(window.location.search).get('reduced') === '1'
+  );
 }
 
 /**

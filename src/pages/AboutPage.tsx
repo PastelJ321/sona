@@ -3,15 +3,16 @@ import { ResonantFieldSignature } from '../components/ResonantFieldSignature';
 import { SonaWaveCanvas } from '../components/SonaWaveCanvas';
 import { CLUB_INFO } from '../data/club';
 import { PROJECTS } from '../data/projects';
+import type { NavigateOptions } from '../lib/router';
 
 interface AboutPageProps {
-  onNavigate: (to: string, options?: { hash?: string }) => void;
+  onNavigate: (to: string, options?: NavigateOptions) => void;
 }
 
 /**
- * About SONA — Resonant Light 2.0 Identity Monograph.
- * Unites bold asymmetric Korean display typography with an interactive fixed-timestep 2D
- * Resonant Field wave surface and honest student club documentation.
+ * About SONA — Resonant Matter Identity Monograph.
+ * Unites Mineral Ivory editorial typography with a high-contrast Deep Petrol 2D PDE interactive basin
+ * and honest student coding club documentation.
  */
 export function AboutPage({ onNavigate }: AboutPageProps) {
   const [pulseToken, setPulseToken] = useState(0);
@@ -49,7 +50,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
               <div className="about-wave-frame">
                 <SonaWaveCanvas variant="about" pulseToken={pulseToken} />
                 <div className="about-wave-frame__caption mono">
-                  <span>THE RESONANT FIELD · 2D PDE</span>
+                  <span>RESONANT BASIN · 2D PDE</span>
                   <span>DRAG OR TAP</span>
                 </div>
               </div>
