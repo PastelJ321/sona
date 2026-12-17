@@ -1,881 +1,236 @@
 /* =========================================================
-   SONA 3.0 — RESONANT MATTER: SPATIAL STAGE & EXHIBITIONS
-   Mineral Daylight -> Kinetic Threshold -> Chromatic Resonance -> Optical Precision
+   SONA 4.0 — HOME ACTS I–V:
+   CURRENT -> FLUID TO PAPER -> PLAYFUL EXHIBITION ->
+   EDITORIAL COLLECTION -> CLUB COLLECTIVE
    ========================================================= */
-.home-monograph {
+
+.home-playful {
   position: relative;
 }
 
-.studio-chapters {
-  position: relative;
-  z-index: 2;
-  background: var(--matter-ivory);
+/* ---------------------------------------------------------
+   ACT I — CURRENT (Sunlit Water + Optical Glass Ribbon)
+   --------------------------------------------------------- */
+.hero-current { height:100svh; min-height:320px; position:relative; isolation:isolate; background:#def2fd; touch-action:pan-y pinch-zoom; }
+.hero-current__stage, .hero-current__stage img, .hero-current__canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none }
+.hero-current__canvas {opacity:0;transition:opacity .32s}
+.hero-current__canvas.ready {opacity:1}
+.hero-current__overlay { position:absolute; bottom:calc(7% + env(safe-area-inset-bottom)); left:var(--gutter);right:var(--gutter);display:grid;grid-template-columns:1fr auto 1fr; align-items:center; pointer-events:none; color:#092945; font-weight:600; font-size:14px;}
+.hero-date{text-align:right;letter-spacing:.05em}
+.hero-enter {pointer-events:auto;display:flex;align-items:center;gap:32px;font-weight:600;font-size:16px;background:#fffcf5;border:1px solid white;padding:6px 7px 6px 22px;border-radius:50px;color:#102e41;box-shadow:0 6px 20px #153c5329}
+.hero-enter span {display:grid;place-items:center;border-radius:100%;background:#15324c;color:white;width:42px;height:42px;font-size:24px;transition:transform .25s}
+.hero-enter:hover span {transform:rotate(-35deg)}
+@media(max-width:740px){
+ .hero-current__overlay {display:flex;flex-direction:column;gap:12px}
+ .hero-date {display:none}
+ .hero-credit {font-size:13px}
+}
+@media(max-height:520px){
+ .hero-current__overlay {bottom:5%}
+ .hero-enter {padding-block:2px}
+ .hero-credit,.hero-date {visibility:hidden}
 }
 
-.studio-canvas-pin {
+.perf-telemetry-pill {
   position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100vh;
-  height: 100dvh;
-  z-index: 1;
+  right: 16px;
+  bottom: 14px;
+  z-index: 180;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: rgba(21, 43, 57, 0.86);
+  color: #f4f1e8;
+  font-size: 10.5px;
   pointer-events: none;
-}
-
-.studio-canvas-pin--fallback {
-  pointer-events: auto;
-}
-
-.fallback-sculpture-emblem {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  padding-right: clamp(24px, 10vw, 180px);
-  padding-bottom: 6vh;
-  pointer-events: none;
-}
-
-.fallback-sculpture-emblem svg {
-  width: min(460px, 56vw);
-  height: auto;
-  filter: drop-shadow(0 28px 44px rgba(16, 26, 33, 0.34));
-}
-
-.studio-canvas {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-/* Diagnostic Material Study HUD (?studio=material only) */
-.material-study-lab {
-  position: relative;
-  min-height: 100svh;
-}
-
-.material-study-hud {
-  position: fixed;
-  inset: 0;
-  z-index: 10;
-  pointer-events: none;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 20px 28px;
-  font-size: 11px;
-  color: #f5f2e9;
-  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55);
-}
-
-.material-study-hud--light {
-  color: #101a21;
-  text-shadow: 0 1px 10px rgba(245, 242, 233, 0.7);
-}
-
-.material-study-hud__top,
-.material-study-hud__specimens {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.chapter {
-  position: relative;
-  z-index: 3;
-  min-height: 100svh;
-  min-height: 100dvh;
-  display: flex;
-  align-items: stretch;
 }
 
 /* ---------------------------------------------------------
-   ACT I: PRESENCE — MINERAL DAYLIGHT HERO
-   Top bar sits over bright Ivory-Glacial sky (Deep Ink),
-   Bottom editorial stage sits over Deep Petrol water (Chalk Ink).
+   ACT II — FROM FLUID TO PAPER (Deckle Horizon + Expanding Type)
    --------------------------------------------------------- */
-.chapter--hero {
-  color: var(--matter-chalk);
-}
-
-/* Subtle bottom atmospheric petrol veil guarantees >=8.5:1 text contrast over dynamic reflections
-   and feathers smoothly to 0 past Hero bottom so Act II Bridge NEVER shows a horizontal edge! */
-.chapter--hero::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -18vh;
-  height: 62%;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(
-    to top,
-    rgba(16, 26, 33, 0) 0%,
-    rgba(16, 26, 33, 0.54) 24%,
-    rgba(16, 26, 33, 0.52) 44%,
-    rgba(16, 26, 33, 0.24) 72%,
-    rgba(16, 26, 33, 0) 100%
-  );
-}
-
-.chapter-hero__layout {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding-top: calc(var(--header-h) + env(safe-area-inset-top, 0px) + clamp(14px, 2.4vh, 26px));
-  padding-bottom: clamp(28px, 4.5vh, 52px);
-}
-
-.chapter-hero__top-meta {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 16px;
-  font-size: 11px;
-  color: rgba(16, 26, 33, 0.82);
-  padding-bottom: 13px;
-  border-bottom: 1px solid rgba(16, 26, 33, 0.16);
-}
-
-.chapter-hero__top-meta > span:last-child {
-  justify-self: end;
-}
-
-.chapter-hero__bottom {
-  margin-top: auto;
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-  gap: clamp(24px, 4vw, 68px);
-  align-items: end;
-}
-
-.hero-display {
-  margin: 0;
-  font-size: clamp(4.8rem, 13.4vw, 11.8rem);
-  font-weight: 700;
-  line-height: 0.84;
-  letter-spacing: -0.06em;
-  color: var(--matter-chalk);
-  transform: translate3d(
-    var(--hero-px, 0px),
-    calc(var(--hero-py, 0px) - var(--hero-scroll, 0) * 28px),
-    0
-  );
-  transition: transform 0.22s var(--ease-editorial);
-  will-change: transform;
-}
-
-.chapter-hero__editorial-col {
-  justify-self: end;
-  max-width: 410px;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.hero-statement {
-  margin: 0;
-  font-size: clamp(1.06rem, 1.48vw, 1.28rem);
-  font-weight: 600;
-  line-height: 1.48;
-  letter-spacing: -0.025em;
-  color: var(--matter-chalk);
-}
-
-.hero-quick-links {
-  display: grid;
-  border-top: 1px solid rgba(245, 242, 233, 0.24);
-}
-
-.hero-index-link {
-  display: grid;
-  grid-template-columns: 32px 1fr auto;
-  align-items: center;
-  min-height: 48px;
-  padding: 0 2px;
-  border: 0;
-  border-bottom: 1px solid rgba(245, 242, 233, 0.22);
-  background: transparent;
-  color: var(--matter-chalk);
-  font-size: 15px;
-  font-weight: 600;
-  text-align: left;
-  transition:
-    color 0.22s ease,
-    padding-left 0.3s var(--ease-editorial),
-    border-color 0.22s ease;
-}
-
-.hero-index-link span:first-child {
-  font-size: 11px;
-  color: var(--accent-amber-bright);
-}
-
-.hero-index-link__meta {
-  font-size: 11px;
-  color: rgba(245, 242, 233, 0.78);
-  transition: color 0.22s ease;
-}
-
-.hero-index-link:hover {
-  color: var(--light-champagne);
-  padding-left: 10px;
-  border-bottom-color: var(--accent-amber-bright);
-}
-
-.hero-index-link:hover .hero-index-link__meta {
-  color: var(--accent-amber-bright);
-}
-
-/* ---------------------------------------------------------
-   ACT II: KINETIC THRESHOLD BRIDGE
-   Positions editorial copy below the sculptural silhouette cleanly (zero text over stone!).
-   --------------------------------------------------------- */
-.chapter-bridge {
+.act-bridge {
   position: relative;
-  z-index: 3;
-  min-height: 78svh;
-  padding: 28svh 0 8svh;
-  display: flex;
-  align-items: flex-end;
-  color: var(--matter-chalk);
-  --bridge-p: 0.5;
+  background: var(--paper-warm);
+  padding-bottom: clamp(48px, 6vw, 88px);
 }
 
-.chapter-bridge::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(
-    180deg,
-    rgba(16, 26, 33, 0) 0%,
-    rgba(16, 26, 33, 0.42) 72%,
-    rgba(14, 24, 51, 0.14) 100%
-  );
-  mask-image: linear-gradient(180deg, transparent 0%, black 30%, black 76%, transparent 100%);
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, black 30%, black 76%, transparent 100%);
+.act-bridge__deckle-wrap {
+  position: relative;
+  margin-top: -54px;
+  z-index: 4;
+  line-height: 0;
 }
 
-.chapter-bridge__inner {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: clamp(20px, 4vw, 56px);
-  padding: clamp(22px, 3.8vh, 36px) 0;
-  border-top: 1px solid rgba(245, 242, 233, 0.22);
-  border-bottom: 1px solid rgba(245, 242, 233, 0.22);
-}
-
-.chapter-bridge__signature {
-  width: min(340px, 100%);
-  color: var(--matter-chalk);
-}
-
-.chapter-bridge__signature .resonant-signature__curve--a {
-  transform: translateX(calc((var(--bridge-p, 0.5) - 0.5) * 18px));
-}
-
-.chapter-bridge__signature .resonant-signature__curve--b {
-  transform: translateX(calc((var(--bridge-p, 0.5) - 0.5) * -22px));
-}
-
-.chapter-bridge__signature .resonant-signature__curve--c {
-  transform: scaleX(calc(0.9 + var(--bridge-p, 0.5) * 0.16));
-  transform-origin: left center;
-}
-
-.chapter-bridge__copy {
-  text-align: right;
-  transform: translateX(calc((var(--bridge-p, 0.5) - 0.5) * -22px));
-}
-
-.chapter-bridge__code {
-  display: block;
-  font-size: 11px;
-  color: var(--accent-amber-bright);
-  margin-bottom: 8px;
-}
-
-.chapter-bridge__statement {
-  margin: 0;
-  font-size: clamp(2rem, 4.4vw, 3.9rem);
-  font-weight: 700;
-  line-height: 1.06;
-  letter-spacing: -0.045em;
-}
-
-/* ---------------------------------------------------------
-   ACTS III & IV: UNOBSTRUCTED SCULPTURE + BORDERLESS EDITORIAL EXHIBITION
-   Sculpture occupies ONE half of the stage completely unobstructed;
-   Editorial narrative + frameless 16:10 Exhibition Plate occupy the opposite half!
-   --------------------------------------------------------- */
-.chapter--exhibition {
-  padding: calc(var(--header-h) + clamp(20px, 3.2vh, 36px)) 0 clamp(40px, 6vh, 72px);
-  align-items: center;
-  scroll-margin-top: 0;
-}
-
-.chapter--arcade {
-  color: var(--matter-chalk);
-}
-
-.chapter--arcade::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(
-    90deg,
-    rgba(12, 20, 40, 0) 0%,
-    rgba(12, 20, 40, 0.2) 48%,
-    rgba(12, 20, 40, 0.72) 72%,
-    rgba(12, 20, 40, 0.84) 100%
-  );
-  /* Smooth vertical feather mask eliminates horizontal section-edge seams mid-scroll! */
-  mask-image: linear-gradient(180deg, transparent 0%, black 18%, black 82%, transparent 100%);
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, black 18%, black 82%, transparent 100%);
-}
-
-.chapter--asterism {
-  color: var(--depth-ink);
-}
-
-.chapter--asterism::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(
-    90deg,
-    rgba(245, 242, 233, 0.86) 0%,
-    rgba(245, 242, 233, 0.72) 34%,
-    rgba(245, 242, 233, 0.14) 56%,
-    rgba(245, 242, 233, 0) 100%
-  );
-  mask-image: linear-gradient(180deg, transparent 0%, black 18%, black 82%, transparent 100%);
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, black 18%, black 82%, transparent 100%);
-}
-
-.chapter-exhibition__grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: clamp(32px, 5vw, 76px);
-  align-items: center;
-}
-
-.chapter-exhibition__grid--right-stage .editorial-stage {
-  grid-column: 2 / 3;
-  justify-self: end;
-}
-
-.chapter-exhibition__grid--left-stage .editorial-stage {
-  grid-column: 1 / 2;
-  justify-self: start;
-}
-
-.editorial-stage {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  width: min(560px, 100%);
-}
-
-.editorial-stage__header-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
-.editorial-stage__top {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  font-size: 11px;
-}
-
-.chapter--arcade .editorial-stage__top {
-  color: var(--ink-light-muted);
-}
-
-.chapter--asterism .editorial-stage__top {
-  color: var(--ink-dark-muted);
-}
-
-.editorial-stage__num {
-  font-size: 12.5px;
-  font-weight: 700;
-}
-
-.chapter--arcade .editorial-stage__num {
-  color: var(--accent-amber-bright);
-}
-
-.chapter--asterism .editorial-stage__num {
-  color: var(--accent-cobalt);
-}
-
-.editorial-stage__rule {
-  flex: 1;
-  height: 1px;
-  background: currentColor;
-  opacity: 0.28;
-}
-
-.editorial-stage__title {
-  margin: 0;
-  font-size: clamp(2.15rem, 3.6vw, 3.25rem);
-  font-weight: 700;
-  line-height: 1.02;
-  letter-spacing: -0.048em;
-}
-
-.editorial-stage__title--arcade {
-  display: flex;
-  gap: 0.22em;
-}
-
-.editorial-stage__title--arcade span:last-child {
-  color: var(--accent-amber-bright);
-}
-
-.asterism-atelier-wordmark {
-  display: inline-flex;
-  align-self: flex-start;
-  padding: 2px 0;
-}
-
-.asterism-atelier-wordmark img {
-  width: clamp(190px, 20vw, 250px);
-  height: auto;
-  mix-blend-mode: multiply;
-}
-
-.editorial-stage__lead {
-  margin: 0;
-  font-size: clamp(0.96rem, 1.15vw, 1.08rem);
-  font-weight: 500;
-  line-height: 1.4;
-  color: var(--ink-light-muted);
-}
-
-.editorial-stage__body {
-  margin: 0;
-  font-size: 14.2px;
-  line-height: 1.72;
-  max-width: 48ch;
-}
-
-.chapter--arcade .editorial-stage__body {
-  color: var(--ink-light-muted);
-}
-
-.chapter--asterism .editorial-stage__body {
-  color: var(--ink-dark-muted);
-}
-
-/* Frameless Architectural Gallery Exhibition Plate */
-.exhibition-plate {
-  margin: 0;
+.act-bridge__deckle-svg {
   width: 100%;
-  display: flex;
-  flex-direction: column;
+  height: clamp(56px, 7.5vw, 110px);
 }
 
-.exhibition-plate--arcade {
-  background: #0d152a;
-  border: 1px solid rgba(245, 242, 233, 0.22);
-  box-shadow: 0 22px 54px rgba(5, 10, 22, 0.52);
+.act-bridge__inner {
+  padding-top: clamp(28px, 4vw, 52px);
 }
 
-.exhibition-plate--asterism {
-  background: #ffffff;
-  border: 1px solid rgba(16, 26, 33, 0.18);
-  box-shadow: 0 20px 52px rgba(16, 26, 33, 0.12);
-}
-
-.exhibition-plate__meta {
+.act-bridge__top {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 8px 12px;
-  font-size: 10.5px;
+  font-size: 11px;
+  color: var(--ink-muted);
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--rule-paper);
+  margin-bottom: clamp(18px, 2.5vw, 30px);
 }
 
-.exhibition-plate--arcade .exhibition-plate__meta {
-  color: var(--ink-light-muted);
-  border-bottom: 1px solid rgba(245, 242, 233, 0.14);
+.act-bridge__caption {
+  margin: 18px 0 0;
+  font-size: clamp(15px, 1.3vw, 17px);
+  color: var(--ink-muted);
+  max-width: 58ch;
+  line-height: 1.75;
 }
 
-.exhibition-plate--asterism .exhibition-plate__meta {
-  color: var(--ink-dark-muted);
-  background: var(--matter-paper-elevated);
-  border-bottom: 1px solid var(--line-dark);
+/* ---------------------------------------------------------
+   ACT III — PLAYFUL EXHIBITION (Hinged Paper Boxes Hall)
+   --------------------------------------------------------- */
+.act-exhibition {
+  padding: clamp(56px, 7vw, 98px) 0;
+  background: linear-gradient(180deg, var(--paper-warm) 0%, #eee8da 100%);
+  border-top: 1px solid var(--rule-paper);
+  scroll-margin-top: calc(var(--header-h) + 12px);
 }
 
-.exhibition-plate__zoom {
-  padding: 3px 8px;
-  border: 1px solid currentColor;
-  background: transparent;
-  font-size: 10px;
-  opacity: 0.8;
-  transition: opacity 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-}
-
-.exhibition-plate__zoom:hover {
-  opacity: 1;
-  color: var(--accent-amber-bright);
-  border-color: var(--accent-amber-bright);
-}
-
-.exhibition-plate--asterism .exhibition-plate__zoom:hover {
-  color: var(--accent-cobalt);
-  border-color: var(--accent-cobalt);
-}
-
-.exhibition-plate__viewport {
-  display: block;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  background: var(--depth-ink);
-  cursor: pointer;
-}
-
-.exhibition-plate--asterism .exhibition-plate__viewport {
-  background: #ffffff;
-}
-
-/* Tactile Hairline Signal Tabs */
-.signal-tabs {
+.act-section-head {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  border-top: 1px solid var(--line-light);
-  border-bottom: 1px solid var(--line-light);
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 20px clamp(28px, 4vw, 64px);
+  align-items: end;
+  margin-bottom: clamp(30px, 4vw, 48px);
 }
 
-.signal-tabs--asterism {
-  border-color: var(--line-dark);
-}
-
-.signal-tab {
-  position: relative;
+.act-section-head > div:first-child {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 2px;
-  padding: 11px 10px 12px;
-  border: 0;
-  background: transparent;
-  font-size: 13px;
-  font-weight: 500;
-  text-align: left;
-  opacity: 0.78;
-  transition: opacity 0.2s ease, color 0.2s ease;
 }
 
-.signal-tab + .signal-tab {
-  border-left: 1px solid var(--line-light);
-}
-
-.signal-tabs--asterism .signal-tab + .signal-tab {
-  border-left-color: var(--line-dark);
-}
-
-.signal-tab__idx {
-  font-size: 10px;
-  opacity: 0.76;
-}
-
-.signal-tab::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 2px;
-  background: currentColor;
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.3s var(--ease-editorial);
-}
-
-.signal-tab:hover,
-.signal-tab.is-active {
-  opacity: 1;
-}
-
-.signal-tab.is-active {
-  font-weight: 700;
-}
-
-.signal-tab.is-active::after {
-  transform: scaleX(1);
-}
-
-.signal-tabs--arcade .signal-tab.is-active {
-  color: var(--accent-amber-bright);
-}
-
-.signal-tabs--asterism .signal-tab.is-active {
-  color: var(--accent-cobalt);
-}
-
-.ruled-sublinks {
-  display: grid;
-}
-
-.ruled-sublink {
+.act-section-head__right {
   display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.act-section-head__right p {
+  margin: 0;
+  font-size: 15px;
+  color: var(--ink-muted);
+  line-height: 1.74;
+}
+
+.paper-exhibition-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(20px, 2.8vw, 34px);
+}
+
+/* ---------------------------------------------------------
+   ACT IV — EDITORIAL COLLECTION
+   --------------------------------------------------------- */
+.act-collection {
+  padding: clamp(64px, 7.5vw, 108px) 0;
+  background: var(--paper-warm);
+  border-top: 1px solid var(--rule-paper);
+  scroll-margin-top: calc(var(--header-h) + 12px);
+}
+
+/* ---------------------------------------------------------
+   ACT V — CLUB & AFTERIMAGE (Paper + Clay Studio)
+   --------------------------------------------------------- */
+.act-collective {
+  padding: clamp(64px, 7.5vw, 108px) 0 clamp(76px, 9vw, 120px);
+  background: linear-gradient(180deg, var(--paper-warm) 0%, #ede7d8 100%);
+  border-top: 1px solid var(--rule-paper);
+}
+
+.act-collective__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(28px, 4.5vw, 64px);
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 11px 2px;
-  border-bottom: 1px solid var(--line-light);
-  font-size: 14.5px;
-  font-weight: 600;
-  transition: padding-left 0.28s var(--ease-editorial), border-color 0.2s ease;
 }
 
-.ruled-sublink__meta {
-  font-size: 11px;
-  color: var(--light-champagne);
-  font-weight: 500;
+.act-collective__title {
+  margin: 0 0 14px;
+  font-size: clamp(1.95rem, 3.6vw, 3.1rem);
+  line-height: 1.14;
+  letter-spacing: -0.04em;
 }
 
-.ruled-sublink:hover {
-  padding-left: 8px;
-  border-bottom-color: var(--accent-amber-bright);
+.act-collective__desc {
+  margin: 0 0 22px;
+  font-size: 15.5px;
+  color: var(--ink-muted);
+  max-width: 48ch;
 }
 
-.atelier-format-rail {
+.act-collective__creators {
+  margin-bottom: 24px;
+}
+
+.act-collective__label {
+  display: block;
+  font-size: 10.5px;
+  color: var(--ink-muted);
+  margin-bottom: 10px;
+}
+
+.act-collective__creator-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 16px;
-  padding: 2px 0;
+  gap: 8px;
 }
 
-.atelier-format-item {
+.paper-creator-tag {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 11px;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--rule-paper-strong);
+  background: var(--paper-chalk);
+  color: var(--ink-primary);
+  font-size: 13px;
   font-weight: 600;
-  color: var(--depth-ink);
+  box-shadow: 0 3px 8px rgba(33, 62, 80, 0.05);
+  transition: transform 0.22s var(--ease-paper), background-color 0.2s ease, border-color 0.2s ease;
 }
 
-.editorial-stage__actions {
+.paper-creator-tag:hover {
+  transform: translateY(-2px);
+  background: var(--water-glacial);
+  border-color: var(--water-deep);
+}
+
+.act-collective__actions {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 10px 18px;
-  padding-top: 6px;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
-/* Smooth Atmospheric Mist Transition into Archive (never slices sculpture abruptly!) */
-.chapter-archive-veil {
-  position: relative;
-  z-index: 5;
-  height: 180px;
-  margin-top: -120px;
-  pointer-events: none;
-  background: linear-gradient(
-    180deg,
-    rgba(245, 242, 233, 0) 0%,
-    rgba(245, 242, 233, 0.72) 58%,
-    var(--matter-paper) 100%
-  );
-}
-
-.monograph-archive-surface {
-  position: relative;
-  z-index: 6;
-  background: var(--matter-paper);
-}
-
-/* Bespoke WebGL Fallback Atmospheric Grounds */
-.studio-chapters.is-fallback .chapter--arcade {
-  background: linear-gradient(155deg, #101a21 0%, #162447 58%, #1d315c 100%);
-}
-
-.studio-chapters.is-fallback .chapter--asterism {
-  background: linear-gradient(180deg, #f5f2e9 0%, #e4ecee 100%);
-}
-
-/* ---------------------------------------------------------
-   TABLET LANDSCAPE (1024px - 1180px)
-   --------------------------------------------------------- */
-@media (max-width: 1180px) and (min-width: 1024px) {
-  .chapter-exhibition__grid {
-    gap: 28px;
-  }
-
-  .editorial-stage {
-    max-width: 420px;
-  }
-}
-
-/* ---------------------------------------------------------
-   TABLET PORTRAIT (768px - 1023px)
-   --------------------------------------------------------- */
+/* =========================================================
+   HOME RESPONSIVE BREAKPOINTS
+   ========================================================= */
 @media (max-width: 1023px) {
-  .chapter-hero__top-meta {
-    grid-template-columns: 1fr auto;
-  }
-
-  .chapter-hero__top-mid {
-    display: none;
-  }
-
-  .chapter-hero__bottom {
+  .act-section-head,
+  .paper-exhibition-grid,
+  .act-collective__grid {
     grid-template-columns: 1fr;
-    gap: 18px;
   }
 
-  .chapter-hero__editorial-col {
-    justify-self: start;
-    max-width: 520px;
-  }
-
-  .chapter-bridge {
-    min-height: 40svh;
-    padding: 6svh 0;
-  }
-
-  .chapter-bridge__inner {
-    grid-template-columns: 1fr;
-    gap: 16px;
-  }
-
-  .chapter-bridge__copy {
-    text-align: left;
-    transform: none;
-  }
-
-  .chapter--exhibition {
-    align-items: flex-end;
-    min-height: auto;
-    padding-top: 34svh;
-    padding-bottom: 0;
-  }
-
-  .chapter--arcade::before,
-  .chapter--asterism::before {
-    display: none;
-  }
-
-  .chapter-exhibition__grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-    width: 100%;
-    margin-inline: 0;
-  }
-
-  .chapter-exhibition__grid--right-stage .editorial-stage,
-  .chapter-exhibition__grid--left-stage .editorial-stage {
-    grid-column: 1 / -1;
-    justify-self: stretch;
-    width: 100%;
-  }
-
-  .editorial-stage--arcade {
-    background: linear-gradient(
-      180deg,
-      rgba(13, 21, 42, 0.88) 0%,
-      rgba(13, 21, 42, 0.98) 18%,
-      #0d152a 100%
-    );
-    border-top: 1px solid rgba(245, 242, 233, 0.16);
-    padding: 26px var(--gutter) 44px;
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-  }
-
-  .editorial-stage--asterism {
-    background: linear-gradient(
-      180deg,
-      rgba(245, 242, 233, 0.92) 0%,
-      rgba(245, 242, 233, 0.98) 18%,
-      #f5f2e9 100%
-    );
-    border-top: 1px solid var(--line-dark);
-    padding: 26px var(--gutter) 48px;
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-  }
-
-  .fallback-sculpture-emblem {
-    justify-content: center;
-    padding-right: 0;
-    padding-bottom: 18vh;
-  }
 }
-
-/* ---------------------------------------------------------
-   MOBILE (< 768px): Intentional Portrait Framing
-   --------------------------------------------------------- */
-@media (max-width: 767px) {
-  .chapter-hero__layout {
-    padding-top: calc(var(--header-h) + env(safe-area-inset-top, 0px) + 12px);
-    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
-  }
-
-  .hero-display {
-    font-size: clamp(3.9rem, 17vw, 5.2rem);
-  }
-
-  .chapter-hero__editorial-col {
-    gap: 12px;
-  }
-
-  .hero-statement {
-    font-size: 15px;
-  }
-
-  .chapter--exhibition {
-    padding-top: 36svh;
-  }
-
-  .editorial-stage {
-    gap: 14px;
-  }
-
-  .editorial-stage__title {
-    font-size: clamp(2.15rem, 9.5vw, 2.75rem);
-  }
-
-  .editorial-stage__body {
-    font-size: 14px;
-    line-height: 1.66;
-  }
-
-  .asterism-atelier-wordmark img {
-    width: 180px;
-  }
-
-  .signal-tab {
-    padding: 9px 7px 10px;
-    font-size: 12px;
-  }
-
-  .editorial-stage__actions {
-    gap: 10px 14px;
-  }
-
-  .editorial-stage__actions .btn {
-    min-height: 44px;
-    padding: 0 16px;
-    font-size: 13.5px;
+@media(max-width:767px){
+  .act-bridge__deckle-wrap {
+    margin-top: -32px;
   }
 }

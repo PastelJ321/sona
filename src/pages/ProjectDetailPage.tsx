@@ -1,486 +1,298 @@
-import { useState } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import { ProjectLightbox } from '../components/ProjectLightbox';
-import { SonaWaveCanvas, type WaveAccentMood } from '../components/SonaWaveCanvas';
-import { WaveRevealImage } from '../components/WaveRevealImage';
-import { PROJECTS, getProjectBySlug, type ProjectEntry } from '../data/projects';
+import { KineticCollageHeading } from '../components/craft/KineticCollageHeading';
+import { PaperGalleryStage } from '../components/craft/PaperGalleryStage';
+import { PaperPosterFallback } from '../components/craft/PaperPosterFallback';
+import { TactileClayToken } from '../components/craft/TactileClayToken';
+import {
+  PROJECTS,
+  getAdjacentProjects,
+  getProjectBySlug,
+  isSafeExternalUrl,
+} from '../data/projects/registry';
+import { generateScalabilityFixtures } from '../data/projects/scalability.fixtures';
+import type { ProjectRecord, ProjectSectionKind } from '../data/projects/schema';
 import type { NavigateOptions } from '../lib/router';
-import { useMagneticSignal } from '../motion/SignalMotion';
 
 interface ProjectDetailPageProps {
   slug: string;
   sharedSlug: string | null;
+  searchQueryString: string;
   onNavigate: (to: string, options?: NavigateOptions) => void;
 }
 
-export function ProjectDetailPage({ slug, sharedSlug, onNavigate }: ProjectDetailPageProps) {
-  const project = getProjectBySlug(slug) ?? PROJECTS[0];
-  const nextProject =
-    PROJECTS[(PROJECTS.findIndex((p) => p.id === project.id) + 1) % PROJECTS.length];
+/**
+ * SONA 4.0 Generalized Project Exhibition Detail Page.
+ *
+ * - ZERO hardcoded slug conditionals (no `if (project.id === 'asterism-write')`)
+ * - Renders distinct visual personality per work via `project.presentation`
+ *   (layout, palette, paper edge, typography display style, gallery transition, clay token, section order)
+ * - Gracefully handles imageless projects via `<PaperPosterFallback />`
+ * - Gracefully handles unregistered slugs with a clear Paper 404 screen (never silently redirects to PROJECTS[0])
+ */
+export function ProjectDetailPage({
+  slug,
+  sharedSlug,
+  searchQueryString,
+  onNavigate,
+}: ProjectDetailPageProps) {
+  const fixtureCount = useMemo(() => {
+    const raw = new URLSearchParams(searchQueryString).get('fixture');
+    if (raw === null) return null;
+    const parsed = Number(raw);
+    if (!Number.isFinite(parsed) || parsed < 0 || parsed > 100) return null;
+    return Math.floor(parsed);
+  }, [searchQueryString]);
 
-  if (project.id === 'asterism-write') {
+  const source = useMemo(
+    () => (fixtureCount !== null ? generateScalabilityFixtures(fixtureCount) : PROJECTS),
+    [fixtureCount],
+  );
+
+  const project = getProjectBySlug(slug, source);
+
+  if (!project) {
     return (
-      <AsterismExhibitionPage
-        key={project.id}
-        project={project}
-        nextProject={nextProject}
-        sharedSlug={sharedSlug}
-        onNavigate={onNavigate}
-      />
+      <section className="not-found-paper">
+        <div className="container not-found-paper__inner">
+          <div className="not-found-card">
+            <span className="mono not-found-card__code">404 · UNREGISTERED WORK</span>
+            <h1>찾으시는 작품 전시를 발견하지 못했습니다.</h1>
+            <p>
+              요청하신 주소(<code>/works/{slug}</code>)에 등록된 작품이 없거나 경로가 바뀌었습니다.
+              아래에서 등록된 전체 작품 목록을 확인해 주세요.
+            </p>
+            <div className="not-found-card__actions">
+              <button
+                type="button"
+                className="btn btn--paper-ink"
+                onClick={() => onNavigate('/archive')}
+              >
+                <span>전체 작품 기록 보기</span>
+                <span aria-hidden="true">→</span>
+              </button>
+              <button type="button" className="btn btn--paper-outline" onClick={() => onNavigate('/')}>
+                <span>전시실 홈으로</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
     );
   }
 
   return (
-    <ArcadeExhibitionPage
+    <ProjectExhibitionView
       key={project.id}
       project={project}
-      nextProject={nextProject}
+      source={source}
+      fixtureQuery={fixtureCount !== null ? `?fixture=${fixtureCount}` : ''}
       sharedSlug={sharedSlug}
       onNavigate={onNavigate}
     />
   );
 }
 
-interface ExhibitionPageProps {
-  project: ProjectEntry;
-  nextProject: ProjectEntry;
+interface ProjectExhibitionViewProps {
+  project: ProjectRecord;
+  source: readonly ProjectRecord[];
+  fixtureQuery: string;
   sharedSlug: string | null;
   onNavigate: (to: string, options?: NavigateOptions) => void;
 }
 
-const ARCADE_WAVE_MOODS: WaveAccentMood[] = ['arcade', 'arcade-copper', 'arcade-vermilion'];
-
-/* ============================================================================
-   EXHIBITION 01 — SEOJUN ARCADE (Chromatic Resonance: Midnight Cobalt × Amber)
-   Creator: 염서준 — Unified Resonant Matter language (zero RGB neon box clutter).
-   ============================================================================ */
-function ArcadeExhibitionPage({
+function ProjectExhibitionView({
   project,
-  nextProject,
+  source,
+  fixtureQuery,
   sharedSlug,
   onNavigate,
-}: ExhibitionPageProps) {
+}: ProjectExhibitionViewProps) {
   const [selectedShot, setSelectedShot] = useState(0);
-  const [pulseToken, setPulseToken] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
 
-  const primaryCtaRef = useMagneticSignal<HTMLAnchorElement>(6);
-  const currentShot = project.screenshots[selectedShot] ?? project.screenshots[0];
-  const activeMood = ARCADE_WAVE_MOODS[selectedShot] ?? 'arcade';
+  const { presentation } = project;
+  const { palette, paperTreatment, typography, clayToken, galleryTransition, layout } = presentation;
+  const { prev, next, related } = useMemo(
+    () => getAdjacentProjects(project.slug, source),
+    [project.slug, source],
+  );
+
+  const hasScreenshots = project.screenshots.length > 0;
+  const currentShot = hasScreenshots
+    ? (project.screenshots[selectedShot] ?? project.screenshots[0])
+    : null;
+  const safeExternalUrl = isSafeExternalUrl(project.externalUrl) ? project.externalUrl : '#';
+  const totalCountLabel = String(source.length).padStart(2, '0');
 
   const handleSelectShot = (idx: number) => {
+    if (!hasScreenshots) return;
     const len = project.screenshots.length;
     setSelectedShot(((idx % len) + len) % len);
-    setPulseToken((n) => n + 1);
   };
 
-  return (
-    <article className={`case-exhibition case-exhibition--arcade case-arcade-mood--${selectedShot}`}>
-      <section className="arcade-case-hero">
-        <div className="container">
-          <div className="case-topbar mono">
-            <button
-              type="button"
-              className="case-back-btn"
-              onClick={() => onNavigate('/', { sharedSlug: project.slug })}
-            >
-              ← SONA 홈
-            </button>
-            <span>WORK {project.indexLabel} / 02</span>
-            <span>
-              {project.creator} · {project.year}
-            </span>
-          </div>
+  const themeVars = {
+    '--ex-paper': palette.paper,
+    '--ex-surface': palette.surface,
+    '--ex-ink': palette.ink,
+    '--ex-muted': palette.muted,
+    '--ex-accent': palette.accent,
+    '--ex-accent-ink': palette.accentInk,
+    '--ex-secondary': palette.secondary,
+    '--ex-seal': palette.seal,
+    '--ex-border': palette.border,
+  } as CSSProperties;
 
-          <div className="arcade-case-hero__head">
-            <div className="arcade-case-hero__title-col">
-              <span className="arcade-case-kicker mono">
-                {project.creator} · {project.authorshipLabel} · {project.status}
-              </span>
-              <h1 className="case-display-title">{project.title}</h1>
-            </div>
-
-            <div className="arcade-case-hero__lead-col">
-              <p className="case-lead">{project.tagline}</p>
-              <div className="case-actions">
-                <a
-                  ref={primaryCtaRef}
-                  href={project.externalUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn--arcade-primary magnetic-target"
-                >
-                  <span>{project.externalLabel}</span>
-                  <span aria-hidden="true">↗</span>
-                </a>
-                {project.secondaryLinks
-                  .filter((l) => l.kind === 'repo')
-                  .map((link) => (
-                    <a
-                      key={link.url}
-                      href={link.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn btn--ghost-light"
-                    >
-                      <span>{link.label}</span>
-                      <span aria-hidden="true">↗</span>
-                    </a>
-                  ))}
-              </div>
-            </div>
-          </div>
-
-          <div className="arcade-cinema">
-            <div className="arcade-cinema__frame">
-              <div className="arcade-cinema__chrome mono">
-                <span>
-                  FIG. 0{selectedShot + 1} · {currentShot.badge}
-                </span>
-                <div className="arcade-cinema__chrome-right">
-                  <span>{project.externalUrl.replace(/^https?:\/\//, '')}</span>
-                  <button
-                    type="button"
-                    className="cinema-expand-btn"
-                    onClick={() => setLightboxOpen(true)}
-                  >
-                    EXPAND +
-                  </button>
-                </div>
-              </div>
-              <div
-                className="arcade-cinema__viewport"
-                style={
-                  sharedSlug === project.slug
-                    ? { viewTransitionName: `project-plate-${project.slug}` }
-                    : undefined
-                }
-              >
-                <WaveRevealImage
-                  src={currentShot.src}
-                  alt={currentShot.alt}
-                  revealKey={currentShot.id}
-                  width={currentShot.width}
-                  height={currentShot.height}
-                  tone="arcade"
-                />
-              </div>
-              <div className="arcade-cinema__caption">
-                <span className="mono">0{selectedShot + 1}</span>
-                <p>{currentShot.caption}</p>
-              </div>
-            </div>
-
-            <div className="arcade-cinema__aside">
-              <div
-                className="arcade-cinema__switcher"
-                role="tablist"
-                aria-label="오락실 화면 선택"
-              >
-                {project.screenshots.map((shot, idx) => (
-                  <button
-                    key={shot.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={idx === selectedShot}
-                    className={`arcade-switch-btn ${idx === selectedShot ? 'is-active' : ''}`}
-                    onClick={() => handleSelectShot(idx)}
-                  >
-                    <span className="arcade-switch-btn__thumb" aria-hidden="true">
-                      <img src={shot.src} alt="" loading="lazy" />
-                    </span>
-                    <span className="arcade-switch-btn__copy">
-                      <span className="mono">
-                        0{idx + 1} · {shot.badge}
+  const renderSection = (section: ProjectSectionKind) => {
+    switch (section) {
+      case 'gallery':
+        return (
+          <section
+            key="gallery"
+            className="detail-section detail-section--gallery"
+            aria-label="작품 화면 갤러리"
+          >
+            <div className="container">
+              {hasScreenshots && currentShot ? (
+                <div className={`detail-gallery detail-gallery--${layout}`}>
+                  <div className="detail-gallery__stage-col">
+                    <div className="detail-gallery__chrome mono">
+                      <span>
+                        FIG. {String(selectedShot + 1).padStart(2, '0')} ·{' '}
+                        {currentShot.badge ?? currentShot.label}
                       </span>
-                      <strong>{shot.label}</strong>
-                    </span>
-                  </button>
-                ))}
-              </div>
+                      <span>{project.externalUrl.replace(/^https?:\/\//, '').replace(/\/$/, '')}</span>
+                    </div>
 
-              <div className="case-wave-panel case-wave-panel--arcade" aria-hidden="true">
-                <SonaWaveCanvas
-                  variant="arcade"
-                  accentMood={activeMood}
-                  pulseToken={pulseToken}
-                />
-                <span className="case-wave-panel__label mono">RESONANT BASIN · INTERACTIVE</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+                    <PaperGalleryStage
+                      shot={currentShot}
+                      onStep={(n) => handleSelectShot(selectedShot + n)}
+                      transitionKind={galleryTransition}
+                      sharedTransitionName={
+                        !project.artwork?.posterSrc && sharedSlug === project.slug
+                          ? `project-plate-${project.slug}`
+                          : undefined
+                      }
+                      onExpand={() => setLightboxOpen(true)}
+                    />
 
-      {project.subItems && (
-        <section className="arcade-posters" aria-label="수록 게임">
-          <div className="container">
-            <div className="arcade-posters__head">
-              <span className="signal-eyebrow signal-eyebrow--light mono">PLAYABLE LINEUP</span>
-              <h2>포털에서 바로 실행하는 게임 두 편.</h2>
-            </div>
-
-            <div className="arcade-posters__grid">
-              {project.subItems.map((game, idx) => (
-                <a
-                  key={game.title}
-                  href={game.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`game-poster game-poster--${idx === 0 ? 'primary' : 'secondary'}`}
-                >
-                  <div className="game-poster__top mono">
-                    <span>GAME 0{idx + 1}</span>
-                    <span>{game.genre}</span>
+                    <div className="detail-gallery__caption">
+                      <span className="mono">{String(selectedShot + 1).padStart(2, '0')}</span>
+                      <p>{currentShot.caption}</p>
+                    </div>
                   </div>
-                  <h3 className="game-poster__title">{game.title}</h3>
-                  <p className="game-poster__summary">{game.summary}</p>
-                  <div className="game-poster__cta mono">
-                    <span>{game.ctaLabel}</span>
-                    <span aria-hidden="true">↗</span>
-                  </div>
-                </a>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
 
-      <section className="case-editorial-band">
-        <div className="container case-editorial-grid">
-          <div>
-            <span className="signal-eyebrow mono">OVERVIEW</span>
-            <div className="case-paragraphs">
-              {project.extendedDescription.map((para, i) => (
-                <p key={i}>{para}</p>
-              ))}
-            </div>
-          </div>
-
-          <div className="case-facts-col">
-            <dl className="case-ruled-list">
-              <div>
-                <dt className="mono">제작자</dt>
-                <dd>
-                  {project.creator} ({project.creatorRole})
-                </dd>
-              </div>
-              <div>
-                <dt className="mono">주소</dt>
-                <dd>
-                  <a href={project.externalUrl} target="_blank" rel="noopener noreferrer">
-                    {project.externalUrl.replace(/^https?:\/\//, '')} ↗
-                  </a>
-                </dd>
-              </div>
-              {project.highlights.map((hl) => (
-                <div key={hl.index}>
-                  <dt className="mono">
-                    {hl.index} · {hl.title}
-                  </dt>
-                  <dd>{hl.body}</dd>
+                  {project.screenshots.length > 1 && (
+                    <aside className="detail-gallery__rail">
+                      <div className="detail-gallery__rail-head mono">
+                        <span>EXHIBITION PLATES</span>
+                        <span>{project.screenshots.length} VIEWS</span>
+                      </div>
+                      <div
+                        className="detail-gallery__tabs"
+                        role="tablist"
+                        aria-label={`${project.title} 화면 선택`}
+                      >
+                        {project.screenshots.map((shot, idx) => (
+                          <button
+                            key={shot.id}
+                            type="button"
+                            role="tab"
+                            aria-selected={idx === selectedShot}
+                            className={`detail-plate-tab ${idx === selectedShot ? 'is-active' : ''}`}
+                            onClick={() => handleSelectShot(idx)}
+                          >
+                            <span className="detail-plate-tab__thumb" aria-hidden="true">
+                              <img src={shot.src} alt="" loading="lazy" decoding="async" />
+                            </span>
+                            <span className="detail-plate-tab__copy">
+                              <span className="mono">
+                                {String(idx + 1).padStart(2, '0')} · {shot.badge ?? 'VIEW'}
+                              </span>
+                              <strong>{shot.label}</strong>
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    </aside>
+                  )}
                 </div>
-              ))}
-            </dl>
-
-            {project.honestNotes && (
-              <p className="case-marginalia mono">{project.honestNotes[0]}</p>
-            )}
-          </div>
-        </div>
-      </section>
-
-      <NextWorkCurtain nextProject={nextProject} onNavigate={onNavigate} />
-
-      <ProjectLightbox
-        projectTitle={project.title}
-        screenshots={project.screenshots}
-        activeIndex={selectedShot}
-        open={lightboxOpen}
-        polarity="dark"
-        onSelectIndex={handleSelectShot}
-        onClose={() => setLightboxOpen(false)}
-      />
-    </article>
-  );
-}
-
-/* ============================================================================
-   EXHIBITION 02 — ASTERISM WRITE (Optical Precision: Warm Chalk × Mineral Cobalt)
-   Creator: 안성주
-   ============================================================================ */
-function AsterismExhibitionPage({
-  project,
-  nextProject,
-  sharedSlug,
-  onNavigate,
-}: ExhibitionPageProps) {
-  const [selectedShot, setSelectedShot] = useState(0);
-  const [pulseToken, setPulseToken] = useState(0);
-  const [lightboxOpen, setLightboxOpen] = useState(false);
-
-  const primaryCtaRef = useMagneticSignal<HTMLAnchorElement>(6);
-  const currentShot = project.screenshots[selectedShot] ?? project.screenshots[0];
-  const isTallPdf = currentShot.height > currentShot.width;
-
-  const handleSelectShot = (idx: number) => {
-    const len = project.screenshots.length;
-    const safe = ((idx % len) + len) % len;
-    setSelectedShot(safe);
-    setPulseToken((n) => n + 1);
-  };
-
-  return (
-    <article className="case-exhibition case-exhibition--asterism">
-      <section className="asterism-case-hero">
-        <div className="container">
-          <div className="case-topbar case-topbar--light mono">
-            <button
-              type="button"
-              className="case-back-btn case-back-btn--light"
-              onClick={() => onNavigate('/', { sharedSlug: project.slug })}
-            >
-              ← SONA 홈
-            </button>
-            <span>WORK {project.indexLabel} / 02</span>
-            <span>
-              {project.creator} · {project.status}
-            </span>
-          </div>
-
-          <div className="asterism-case-spread">
-            <div className="asterism-case-spread__brand">
-              <h1 className="sr-only">{project.title}</h1>
-              {project.artwork.wordmarkSrc && (
-                <img
-                  src={project.artwork.wordmarkSrc}
-                  alt={project.artwork.wordmarkAlt ?? project.title}
-                  width={380}
-                  height={126}
-                  className="asterism-case-wordmark"
-                />
+              ) : (
+                <div
+                  className="detail-poster-fallback-wrap"
+                  style={
+                    sharedSlug === project.slug
+                      ? { viewTransitionName: `project-plate-${project.slug}` }
+                      : undefined
+                  }
+                >
+                  <PaperPosterFallback project={project} />
+                </div>
               )}
-              <p className="asterism-case-tagline">{project.tagline}</p>
             </div>
+          </section>
+        );
 
-            <div className="asterism-case-spread__meta">
-              <dl className="asterism-spec-rail">
-                <div>
-                  <dt className="mono">제작자</dt>
-                  <dd>{project.creator}</dd>
-                </div>
-                <div>
-                  <dt className="mono">상태</dt>
-                  <dd>{project.status}</dd>
-                </div>
-                <div>
-                  <dt className="mono">주소</dt>
-                  <dd>
-                    <a href={project.externalUrl} target="_blank" rel="noopener noreferrer">
-                      {project.externalUrl.replace(/^https?:\/\//, '')} ↗
-                    </a>
-                  </dd>
-                </div>
-              </dl>
-
-              <div className="case-actions">
-                <a
-                  ref={primaryCtaRef}
-                  href={project.externalUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn--asterism-primary magnetic-target"
-                >
-                  <span>{project.externalLabel}</span>
-                  <span aria-hidden="true">↗</span>
-                </a>
-                {project.secondaryLinks.map((link) => (
+      case 'subItems':
+        if (!project.subItems || project.subItems.length === 0) return null;
+        return (
+          <section
+            key="subItems"
+            className="detail-section detail-section--subitems"
+            aria-label="수록 작품"
+          >
+            <div className="container">
+              <div className="detail-section__head">
+                <span className="paper-eyebrow mono">PLAYABLE LINEUP</span>
+                <h2>포털 안에서 바로 여는 개별 게임.</h2>
+              </div>
+              <div className="subitem-poster-grid">
+                {project.subItems.map((item, idx) => (
                   <a
-                    key={link.url}
-                    href={link.url}
+                    key={item.title}
+                    href={isSafeExternalUrl(item.url) ? item.url : '#'}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="btn btn--outline-dark"
+                    className="subitem-poster"
+                    style={{ '--sub-accent': item.accent } as CSSProperties}
                   >
-                    <span>{link.label}</span>
-                    <span aria-hidden="true">↗</span>
+                    <div className="subitem-poster__top mono">
+                      <span>ITEM {String(idx + 1).padStart(2, '0')}</span>
+                      <span>{item.genre}</span>
+                    </div>
+                    <h3>{item.title}</h3>
+                    <p>{item.summary}</p>
+                    <span className="subitem-poster__cta mono">{item.ctaLabel} ↗</span>
                   </a>
                 ))}
               </div>
             </div>
-          </div>
+          </section>
+        );
 
-          <div className="proof-viewer">
-            <div className="proof-viewer__top">
-              <div className="proof-viewer__tabs" role="tablist" aria-label="편집기 화면 선택">
-                {project.screenshots.map((shot, idx) => (
-                  <button
-                    key={shot.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={idx === selectedShot}
-                    className={`proof-tab ${idx === selectedShot ? 'is-active' : ''}`}
-                    onClick={() => handleSelectShot(idx)}
-                  >
-                    <span className="mono">FIG. 0{idx + 1}</span>
-                    <strong>{shot.label}</strong>
-                    <small>{shot.badge}</small>
-                  </button>
-                ))}
+      case 'formats':
+        if (!project.formatIcons || project.formatIcons.length === 0) return null;
+        return (
+          <section
+            key="formats"
+            className="detail-section detail-section--formats"
+            aria-label="지원 문서 형식"
+          >
+            <div className="container">
+              <div className="detail-section__head">
+                <span className="paper-eyebrow mono">SUPPORTED FORMATS</span>
+                <h2>지원 문서 형식 및 로컬 파일 처리.</h2>
               </div>
-              <button
-                type="button"
-                className="proof-expand-btn mono"
-                onClick={() => setLightboxOpen(true)}
-              >
-                EXPAND +
-              </button>
-            </div>
-
-            <figure
-              className={`proof-viewer__plate ${isTallPdf ? 'is-tall' : ''}`}
-              style={
-                sharedSlug === project.slug
-                  ? { viewTransitionName: `project-plate-${project.slug}` }
-                  : undefined
-              }
-            >
-              <WaveRevealImage
-                src={currentShot.src}
-                alt={currentShot.alt}
-                revealKey={currentShot.id}
-                width={currentShot.width}
-                height={currentShot.height}
-                tone="asterism"
-                className="proof-viewer__media"
-              />
-              <figcaption className="proof-viewer__caption">
-                <span className="mono">
-                  FIG. 0{selectedShot + 1} · {currentShot.badge}
-                </span>
-                <span>{currentShot.caption}</span>
-              </figcaption>
-            </figure>
-
-            <div className="case-wave-panel case-wave-panel--asterism" aria-hidden="true">
-              <SonaWaveCanvas variant="asterism" pulseToken={pulseToken} />
-              <span className="case-wave-panel__label mono">OPTICAL SLATE BASIN · INTERACTIVE</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="case-editorial-band case-editorial-band--asterism">
-        <div className="container">
-          {project.formatIcons && (
-            <div className="swiss-format-section">
-              <div className="swiss-format-section__head">
-                <span className="signal-eyebrow mono">SUPPORTED FORMATS</span>
-                <p className="mono">RUST / WASM · {project.creatorRole}</p>
-              </div>
-              <div className="swiss-format-grid">
+              <div className="format-specimen-grid">
                 {project.formatIcons.map((fmt) => (
-                  <div key={fmt.code} className="swiss-format-cell">
-                    <img src={fmt.src} alt={`${fmt.code} 아이콘`} width={38} height={38} />
+                  <div key={fmt.code} className="format-specimen-card">
+                    <img
+                      src={fmt.src}
+                      alt={`${fmt.code} 아이콘`}
+                      width={38}
+                      height={38}
+                      loading="lazy"
+                    />
                     <div>
                       <strong className="mono">{fmt.code}</strong>
                       <span>{fmt.note}</span>
@@ -489,97 +301,315 @@ function AsterismExhibitionPage({
                 ))}
               </div>
             </div>
-          )}
+          </section>
+        );
 
-          <div className="case-editorial-grid">
-            <div>
-              <span className="signal-eyebrow mono">OVERVIEW</span>
-              <div className="case-paragraphs">
-                {project.extendedDescription.map((para, i) => (
-                  <p key={i}>{para}</p>
-                ))}
+      case 'controls':
+        if (!project.controls || project.controls.length === 0) return null;
+        return (
+          <section
+            key="controls"
+            className="detail-section detail-section--controls"
+            aria-label="조작 방법 및 지원 기기"
+          >
+            <div className="container">
+              <div className="detail-section__head">
+                <span className="paper-eyebrow mono">CONTROLS &amp; PLAY</span>
+                <h2>확인된 조작 방법과 실행 환경.</h2>
               </div>
-            </div>
-
-            <div className="case-facts-col">
-              <dl className="case-ruled-list">
-                <div>
-                  <dt className="mono">제작자</dt>
-                  <dd>
-                    {project.creator} ({project.creatorRole})
-                  </dd>
-                </div>
-                {project.highlights.map((hl) => (
-                  <div key={hl.index}>
-                    <dt className="mono">
-                      {hl.index} · {hl.title}
-                    </dt>
-                    <dd>{hl.body}</dd>
+              <div className="controls-paper-grid">
+                {project.controls.map((ctrl, idx) => (
+                  <div key={idx} className="control-slip">
+                    <span className="control-slip__key mono">{ctrl.input}</span>
+                    <p className="control-slip__action">{ctrl.action}</p>
                   </div>
                 ))}
-              </dl>
-
-              {project.honestNotes && project.honestNotes.length > 0 && (
-                <div className="asterism-marginalia">
-                  <span className="mono">참고 · 1.0.0-RC.1</span>
-                  <ul>
-                    {project.honestNotes.map((note, idx) => (
-                      <li key={idx}>{note}</li>
-                    ))}
-                  </ul>
+              </div>
+              {project.deviceSupport && (
+                <div className="device-support-bar mono">
+                  <span>DESKTOP: {project.deviceSupport.desktop ? '지원' : '제한'}</span>
+                  <span>·</span>
+                  <span>MOBILE: {project.deviceSupport.mobile ? '지원' : '데스크톱 권장'}</span>
+                  {project.deviceSupport.note && (
+                    <>
+                      <span>·</span>
+                      <span>{project.deviceSupport.note}</span>
+                    </>
+                  )}
                 </div>
+              )}
+            </div>
+          </section>
+        );
+
+      case 'overview':
+        return (
+          <section
+            key="overview"
+            className="detail-section detail-section--overview"
+            aria-label="작품 설명"
+          >
+            <div className="container detail-overview-grid">
+              <div className="detail-overview__prose">
+                <span className="paper-eyebrow mono">EXHIBITION NOTES</span>
+                {project.extendedDescription && project.extendedDescription.length > 0 ? (
+                  project.extendedDescription.map((para, idx) => <p key={idx}>{para}</p>)
+                ) : (
+                  <p>{project.description ?? project.tagline}</p>
+                )}
+
+                {project.tags.length > 0 && (
+                  <div className="detail-tag-rail mono">
+                    {project.tags.map((tag) => (
+                      <span key={tag}>#{tag}</span>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="detail-overview__facts">
+                <dl className="detail-facts-dl">
+                  <div>
+                    <dt className="mono">제작자</dt>
+                    <dd>
+                      {project.creatorDisplay} ({project.creatorRole})
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="mono">구분 · 상태</dt>
+                    <dd>
+                      {project.category} · {project.authorshipLabel} · {project.status}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="mono">실행 주소</dt>
+                    <dd>
+                      <a href={safeExternalUrl} target="_blank" rel="noopener noreferrer">
+                        {project.externalUrl.replace(/^https?:\/\//, '')} ↗
+                      </a>
+                    </dd>
+                  </div>
+                  {project.highlights.map((hl) => (
+                    <div key={hl.index}>
+                      <dt className="mono">
+                        {hl.index} · {hl.title}
+                      </dt>
+                      <dd>{hl.body}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            </div>
+          </section>
+        );
+
+      case 'notes':
+        if (!project.honestNotes || project.honestNotes.length === 0) return null;
+        return (
+          <section key="notes" className="detail-section detail-section--notes" aria-label="참고 안내">
+            <div className="container">
+              <div className="detail-marginalia-sheet">
+                <span className="mono detail-marginalia-sheet__title">ARCHIVE NOTES</span>
+                <ul>
+                  {project.honestNotes.map((note, idx) => (
+                    <li key={idx}>{note}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </section>
+        );
+    }
+  };
+
+  return (
+    <article
+      className={`work-detail work-detail--${layout} work-detail--edge-${paperTreatment.edgeStyle}`}
+      style={themeVars}
+    >
+      {/* Editorial Paper Opener Header */}
+      <section className="work-detail-hero">
+        <div className="container">
+          <div className="work-detail-topbar mono">
+            <button
+              type="button"
+              className="detail-back-link"
+              onClick={() => onNavigate(`/archive${fixtureQuery}`, { sharedSlug: project.slug })}
+            >
+              ← 작품 기록으로
+            </button>
+            <span>
+              WORK {project.indexLabel} / {totalCountLabel}
+            </span>
+            <span>
+              {project.creatorDisplay} · {project.year}
+            </span>
+          </div>
+
+          <div className="work-detail-head">
+            {project.artwork?.posterSrc && (
+              <div
+                className="print-plate"
+                style={
+                  sharedSlug === project.slug
+                    ? { viewTransitionName: `project-plate-${project.slug}` }
+                    : undefined
+                }
+              >
+                <img src={project.artwork.posterSrc} alt="" />
+              </div>
+            )}
+            <div className="work-detail-head__title-col">
+              <div className="work-detail-stamps mono">
+                <span className="detail-stamp detail-stamp--accent">{typography.stampLabel}</span>
+                <span className="detail-stamp">{project.authorshipLabel}</span>
+                <span className="detail-stamp">{project.status}</span>
+              </div>
+
+              {project.artwork?.wordmarkSrc ? (
+                <div className="work-detail-wordmark-wrap">
+                  <h1 className="sr-only">{project.title}</h1>
+                  <img
+                    src={project.artwork.wordmarkSrc}
+                    alt={project.artwork.wordmarkAlt ?? project.title}
+                    className="work-detail-wordmark"
+                  />
+                </div>
+              ) : (
+                <KineticCollageHeading
+                  as="h1"
+                  text={project.title}
+                  variant={typography.displayStyle === 'stencil-dossier' ? 'sliced' : 'cutout'}
+                  accentIndices={[0]}
+                  accentColor={palette.secondary}
+                  className="work-detail-title"
+                />
+              )}
+
+              <p className="work-detail-tagline">{project.tagline}</p>
+            </div>
+
+            <div className="work-detail-head__action-col">
+              <div className="work-detail-creator-card">
+                <TactileClayToken
+                  shape={clayToken.shape}
+                  color={clayToken.color}
+                  label={clayToken.label}
+                  size={56}
+                />
+                <div>
+                  <span className="mono work-detail-creator-card__label">CREATOR</span>
+                  <strong>{project.creatorDisplay}</strong>
+                  <small>{project.creatorRole}</small>
+                </div>
+              </div>
+
+              <div className="work-detail-actions">
+                <a
+                  href={safeExternalUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn--detail-primary"
+                >
+                  <span>{project.externalLabel}</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+
+                {project.secondaryLinks.map((link) => (
+                  <a
+                    key={link.url}
+                    href={isSafeExternalUrl(link.url) ? link.url : '#'}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn--paper-outline"
+                  >
+                    <span>{link.label}</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                ))}
+              </div>
+
+              {project.hostingNotice && (
+                <p className="work-detail-hosting-note mono">{project.hostingNotice}</p>
               )}
             </div>
           </div>
         </div>
       </section>
 
-      <NextWorkCurtain nextProject={nextProject} onNavigate={onNavigate} />
+      {/* Composable Data-Driven Sections */}
+      {project.contentSections.map((sec) => renderSection(sec))}
 
-      <ProjectLightbox
-        projectTitle={project.title}
-        screenshots={project.screenshots}
-        activeIndex={selectedShot}
-        open={lightboxOpen}
-        polarity="light"
-        onSelectIndex={handleSelectShot}
-        onClose={() => setLightboxOpen(false)}
-      />
+      {/* Related & Next Exhibition Strip */}
+      {(related.length > 0 || next) && (
+        <section className="detail-next-band" aria-label="다른 작품 계속 보기">
+          <div className="container">
+            <div className="detail-next-band__head">
+              <span className="paper-eyebrow mono">CONTINUE EXPLORING</span>
+              <div className="detail-prev-next mono">
+                {prev && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onNavigate(`/works/${prev.slug}${fixtureQuery}`, { sharedSlug: prev.slug })
+                    }
+                  >
+                    ← {prev.shortTitle}
+                  </button>
+                )}
+                {next && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onNavigate(`/works/${next.slug}${fixtureQuery}`, { sharedSlug: next.slug })
+                    }
+                  >
+                    {next.shortTitle} →
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div className="detail-related-grid">
+              {related.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className="detail-related-card"
+                  style={
+                    {
+                      '--rel-paper': item.presentation.palette.paper,
+                      '--rel-accent': item.presentation.palette.accent,
+                    } as CSSProperties
+                  }
+                  onClick={() =>
+                    onNavigate(`/works/${item.slug}${fixtureQuery}`, { sharedSlug: item.slug })
+                  }
+                >
+                  <div className="detail-related-card__top mono">
+                    <span>{item.indexLabel}</span>
+                    <span>{item.creatorDisplay}</span>
+                  </div>
+                  <strong>{item.title}</strong>
+                  <p>{item.tagline}</p>
+                  <span className="detail-related-card__go mono">전시 보기 →</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {hasScreenshots && (
+        <ProjectLightbox
+          projectTitle={project.title}
+          screenshots={project.screenshots}
+          activeIndex={selectedShot}
+          open={lightboxOpen}
+          onSelectIndex={handleSelectShot}
+          onClose={() => setLightboxOpen(false)}
+        />
+      )}
     </article>
-  );
-}
-
-function NextWorkCurtain({
-  nextProject,
-  onNavigate,
-}: {
-  nextProject: ProjectEntry;
-  onNavigate: (to: string, options?: NavigateOptions) => void;
-}) {
-  return (
-    <section
-      className={`next-curtain next-curtain--${nextProject.id}`}
-      aria-label="다음 작품으로 이동"
-    >
-      <button
-        type="button"
-        className="next-curtain__trigger"
-        onClick={() => onNavigate(`/works/${nextProject.slug}`)}
-      >
-        <div className="container next-curtain__inner">
-          <div className="next-curtain__meta mono">
-            <span>NEXT WORK · {nextProject.indexLabel}</span>
-            <span>{nextProject.creator}</span>
-          </div>
-          <div className="next-curtain__row">
-            <h2 className="next-curtain__title">{nextProject.title}</h2>
-            <span className="next-curtain__arrow" aria-hidden="true">
-              →
-            </span>
-          </div>
-          <p className="next-curtain__sub">{nextProject.tagline}</p>
-        </div>
-      </button>
-    </section>
   );
 }

@@ -1,6 +1,6 @@
 @font-face {
   font-family: 'IBM Plex Sans KR';
-  src: url('/fonts/IBMPlexSansKR-Regular.woff2') format('woff2');
+  src: url('/assets/print/IBMPlexSansKR-Regular.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -8,7 +8,7 @@
 
 @font-face {
   font-family: 'IBM Plex Sans KR';
-  src: url('/fonts/IBMPlexSansKR-Medium.woff2') format('woff2');
+  src: url('/assets/print/IBMPlexSansKR-Medium.woff2') format('woff2');
   font-weight: 500;
   font-style: normal;
   font-display: swap;
@@ -16,7 +16,7 @@
 
 @font-face {
   font-family: 'IBM Plex Sans KR';
-  src: url('/fonts/IBMPlexSansKR-SemiBold.woff2') format('woff2');
+  src: url('/assets/print/IBMPlexSansKR-SemiBold.woff2') format('woff2');
   font-weight: 600;
   font-style: normal;
   font-display: swap;
@@ -24,7 +24,7 @@
 
 @font-face {
   font-family: 'IBM Plex Sans KR';
-  src: url('/fonts/IBMPlexSansKR-Bold.woff2') format('woff2');
+  src: url('/assets/print/IBMPlexSansKR-Bold.woff2') format('woff2');
   font-weight: 700;
   font-style: normal;
   font-display: swap;
@@ -32,7 +32,7 @@
 
 @font-face {
   font-family: 'IBM Plex Mono';
-  src: url('/fonts/IBMPlexMono-Regular.ttf') format('truetype');
+  src: url('/assets/print/IBMPlexMono-Regular.woff2') format('woff2');
   font-weight: 400 500;
   font-style: normal;
   font-display: swap;
@@ -40,83 +40,81 @@
 
 :root {
   /* =========================================================
-     SONA CREATIVE DIRECTION 3.0 — RESONANT MATTER TOKENS
+     SONA CREATIVE DIRECTION 4.0 — A PLAYFUL CURRENT TOKENS
+     Fluid Technology × Handmade Imagination
      ========================================================= */
 
-  /* Foundation / Mineral & Metal Matter */
-  --matter-chalk: #f5f2e9;
-  --matter-ivory: #ede7da;
-  --matter-paper: #f1ece2;
-  --matter-paper-elevated: #f9f6ef;
-  --matter-paper-deep: #e4ddd0;
-  --matter-limestone: #d4c6af;
-  --matter-titanium: #b5b9b8;
-  --matter-graphite: #3a4349;
+  /* Foundation — Tactile Paper, Chalk & Natural Kraft */
+  --paper-warm: #f4f1e8;
+  --paper-chalk: #fffcf4;
+  --paper-parchment: #eae4d6;
+  --paper-kraft: #c5a782;
+  --paper-kraft-light: #d7be9e;
+  --paper-kraft-edge: #9b7c56;
 
-  /* Depth / Atmosphere & Water */
-  --depth-ink: #101a21;
-  --depth-obsidian: #171c1f;
-  --depth-petrol: #193b49;
-  --depth-ocean: #273e48;
-  --depth-cobalt: #162447;
-  --depth-cobalt-deep: #0d152a;
-  --depth-atmos: #91afbd;
+  /* Editorial Ink (WCAG AA+ >= 5.5:1 on Warm Paper) */
+  --ink-primary: #213e50;
+  --ink-deep: #152b39;
+  --ink-muted: #496374;
+  --ink-soft: rgba(33, 62, 80, 0.64);
+  --rule-paper: rgba(33, 62, 80, 0.14);
+  --rule-paper-strong: rgba(33, 62, 80, 0.3);
 
-  /* Controlled Chromatic Accents */
-  --accent-ultramarine: #2854c5;
-  --accent-cobalt: #2d5399;
-  --accent-amber: #d69a45;
-  --accent-amber-bright: #e4aa52;
-  --accent-amber-ink: #9c6514;
-  --accent-vermilion: #c94f40;
-  --accent-emerald: #286a58;
+  /* Water & Optical Glass */
+  --water-glacial: #d8eff5;
+  --water-aqua: #bce0ec;
+  --water-lagoon: #72b5ca;
+  --water-deep: #397e9b;
+  --water-seaglass: #9ccfc5;
 
-  /* Optical / Reflected Light */
-  --light-glacial: #c5dce7;
-  --light-champagne: #f3dba5;
-  --light-opal: #dfe4e1;
+  /* Handcrafted Accents (Clay, Stamps & Editorial Print) */
+  --accent-coral: #e7a29a;
+  --accent-sun: #edd16f;
+  --accent-leaf: #a9c493;
+  --accent-apricot: #e5ac79;
+  --accent-blue-ink: #426eaa;
+  --accent-lavender: #b7aad4;
+  --accent-crimson: #b13a3c;
 
-  /* Semantic Ink & Architectural Hairlines (WCAG AA Calibrated) */
-  --ink-dark: #101a21;
-  --ink-dark-muted: #384e5c;
-  --ink-light: #f5f2e9;
-  --ink-light-muted: rgba(245, 242, 233, 0.8);
-  --line-dark: rgba(16, 26, 33, 0.15);
-  --line-dark-strong: rgba(16, 26, 33, 0.36);
-  --line-light: rgba(245, 242, 233, 0.18);
-  --line-light-strong: rgba(245, 242, 233, 0.42);
+  /* Optical Glassmorphism Surface Tokens */
+  --glass-bg-fluid: rgba(246, 251, 253, 0.56);
+  --glass-bg-paper: rgba(255, 252, 244, 0.72);
+  --glass-edge-top: rgba(255, 255, 255, 0.84);
+  --glass-edge-side: rgba(255, 255, 255, 0.44);
+  --glass-border: rgba(33, 62, 80, 0.13);
+  --glass-shadow:
+    0 14px 36px rgba(33, 62, 80, 0.08),
+    0 2px 6px rgba(33, 62, 80, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.82),
+    inset 0 -1px 0 rgba(114, 181, 202, 0.18);
 
-  /* Live ChromaticDirector Synchronized Properties */
-  --live-scene-accent: var(--accent-cobalt);
-  --live-header-bg: rgba(239, 234, 224, 0.72);
+  /* Tactile Paper Elevation Shadows */
+  --shadow-paper-sm:
+    0 2px 6px rgba(33, 62, 80, 0.07),
+    0 8px 20px rgba(33, 62, 80, 0.05);
+  --shadow-paper-md:
+    0 4px 12px rgba(33, 62, 80, 0.08),
+    0 18px 42px rgba(33, 62, 80, 0.08);
+  --shadow-paper-lift:
+    0 10px 22px rgba(33, 62, 80, 0.11),
+    0 26px 56px rgba(33, 62, 80, 0.11);
 
   /* Typography */
   --font-sans: 'IBM Plex Sans KR', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Layout & Architectural Grid */
-  --container-max: 1460px;
-  --gutter: clamp(18px, 3.8vw, 56px);
-  --header-h: 66px;
-  --radius-xs: 2px;
-  --radius-sm: 4px;
+  /* Layout & Grid */
+  --container-max: 1380px;
+  --gutter: clamp(18px, 3.6vw, 52px);
+  --header-h: 74px;
+  --radius-paper: 6px;
+  --radius-glass: 20px;
+  --radius-pill: 999px;
 
-  /* 4-Tier Motion Design System Curves */
+  /* 5-Tier Material Motion Curves */
   --ease-micro: cubic-bezier(0.2, 0, 0, 1);
-  --ease-tactile: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-paper: cubic-bezier(0.22, 1.04, 0.36, 1);
+  --ease-clay: cubic-bezier(0.34, 1.48, 0.64, 1);
   --ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-cinematic: cubic-bezier(0.65, 0, 0.35, 1);
-}
-
-/* Progressive Display-P3 Wide-Gamut Chromatic Enhancement (sRGB safe fallback above) */
-@supports (color: color(display-p3 1 1 1)) {
-  @media (color-gamut: p3) {
-    :root {
-      --accent-amber: color(display-p3 0.84 0.605 0.27);
-      --accent-amber-bright: color(display-p3 0.90 0.675 0.325);
-      --accent-ultramarine: color(display-p3 0.165 0.335 0.79);
-      --accent-cobalt: color(display-p3 0.175 0.33 0.62);
-      --accent-vermilion: color(display-p3 0.81 0.31 0.25);
-    }
-  }
 }

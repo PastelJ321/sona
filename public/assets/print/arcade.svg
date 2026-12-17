@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+<defs>
+ <pattern id="s" width="34" height="34" patternUnits="userSpaceOnUse"><path fill="#182248" d="M0 0H17V17H0ZM17 17H34V34H17Z"/></pattern>
+ <pattern id="d" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.4" fill="#e93d35"/></pattern>
+</defs>
+<path fill="#ffcf43" d="M0 0H640V360H0Z"/>
+<path fill="url(#s)" d="M0 0H640V34H0ZM0 326H640V360H0Z"/>
+<path fill="#1c52be" d="M0 34H323L229 326H0Z"/>
+<path fill="#fff7df" d="M0 232Q119 54 257 194T580 34H640V130Q426 385 226 244T0 295Z"/>
+<circle cx="506" cy="186" r="132" fill="url(#d)"/>
+<g transform="rotate(-7 256 180)" font-family="Apple SD Gothic Neo,Malgun Gothic,sans-serif" font-weight="1000" letter-spacing="-6">
+<path fill="#141f41" d="M29 70H343L305 177H0Z"/>
+<text x="51" y="152" font-size="82" fill="#fff7df">서준이네</text>
+<text x="36" y="290" font-size="128" fill="#ff8aa5" stroke="#141f41" stroke-width="12" paint-order="stroke">오락실</text>
+</g>
+<g transform="rotate(14 476 204)" stroke="#151f42" stroke-width="6">
+ <path fill="#fff9eb" d="M392 214L524 186L605 212V260L463 301L392 269Z"/>
+ <path fill="#f85b53" d="M392 214L524 186L605 212L463 252Z"/>
+ <path fill="#151f42" d="M463 252L605 212V260L463 301Z"/>
+ <path fill="#fff9eb" d="M462 213L437 127H457L480 208Z"/>
+ <circle cx="445" cy="115" r="46" fill="#ff5653"/>
+ <path d="M412 115Q413 87 443 83" stroke="#fff9eb" fill="none" stroke-linecap="round"/>
+ <ellipse cx="527" cy="201" rx="22" ry="11" fill="#fff9eb"/>
+</g>
+<path fill="#fff" d="M563 54Q564 111 616 108Q564 112 562 160Q562 114 519 109Q563 106 563 54"/>
+</svg>

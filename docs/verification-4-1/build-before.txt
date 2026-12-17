@@ -1,0 +1,16 @@
+
+> sona-website@1.0.0 build
+> tsc -b && vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 70 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                 1.54 kB │ gzip:   0.74 kB
+dist/assets/index-CudA7hB8.css                 74.99 kB │ gzip:  14.17 kB
+dist/assets/PlayfulCurrentStudio--kw5iBp_.js   41.67 kB │ gzip:  13.58 kB
+dist/assets/index-DAlITMgZ.js                 121.52 kB │ gzip:  35.95 kB
+dist/assets/react-vendor-iatO0Ots.js          221.72 kB │ gzip:  68.91 kB
+dist/assets/three-Dlr8WR1t.js                 522.78 kB │ gzip: 129.86 kB
+✓ built in 1.25s

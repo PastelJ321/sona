@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+<defs><pattern id="r" width="40" height="13" patternUnits="userSpaceOnUse"><path stroke="#132981" d="M0 0H40"/></pattern></defs>
+<path fill="#f7f6eb" d="M0 0H640V360H0Z"/>
+<path fill="url(#r)" d="M25 0H615V360H25Z"/>
+<path fill="#88d5bf" d="M0 0H258L420 360H0Z"/>
+<path fill="#1938ac" d="M94 360L261 0H490L330 360Z"/>
+<path fill="#f6f4df" d="M134 360L322 7L493 360H398L312 177L216 360Z"/>
+<path fill="#5572ea" d="M0 302C220 346 253 133 423 202S578 261 640 138V236C518 374 434 203 325 246S155 381 0 343Z"/>
+<path d="M476 23V190M400 106H552M418 48L534 164M418 164L534 48" stroke="#101d41" stroke-width="18"/>
+<g fill="#101d41" font-family="Georgia,serif" font-size="66" letter-spacing="-4">
+<text x="20" y="73">Asterism</text><text x="462" y="332" font-style="italic">Write</text>
+</g>
+</svg>

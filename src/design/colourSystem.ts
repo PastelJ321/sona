@@ -1,12 +1,9 @@
 /**
- * SONA Creative Direction 3.0 — Master Colour System
+ * SONA Creative Direction 4.0 — A PLAYFUL CURRENT
+ * Master Colour System (Fluid Technology × Handmade Imagination)
  *
- * Colour is not applied. It emerges from material, light, reflection, absorption, shadow, and motion.
- *
- * Provides:
- * - Curated Resonant Matter palette tokens
- * - Perceptually uniform OKLab colour space conversions & interpolation (for DOM / UI transitions)
- * - WCAG 2.1 relative luminance & contrast ratio verification helpers
+ * Strictly balances sunlit Warm Paper, clear Glacial/Lagoon Water, Optical Glass,
+ * and restrained handcrafted Clay/Print accents with verified WCAG AA+ contrast.
  */
 
 export interface RGBTuple {
@@ -21,38 +18,32 @@ export interface OKLabColor {
   b: number;
 }
 
-export const RESONANT_PALETTE = {
-  // Foundation / Mineral & Metal Matter
-  chalk: '#F5F2E9',
-  mineralIvory: '#EDE7DA',
-  porcelain: '#E9E5DB',
-  warmLimestone: '#D4C6AF',
-  mineralPaper: '#F1ECE2',
-  satinTitanium: '#B5B9B8',
-  brushedTitanium: '#A6AAA7',
-  volcanicGraphite: '#3A4349',
+export const PLAYFUL_CURRENT_PALETTE = {
+  // Foundation — Paper, Chalk & Natural Kraft
+  warmPaper: '#F4F1E8',
+  softChalk: '#FFFCF4',
+  parchment: '#EAE4D6',
+  naturalKraft: '#C5A782',
+  kraftShadow: '#9F805A',
+  editorialInk: '#213E50',
+  editorialInkDeep: '#162A37',
+  editorialMuted: '#4A6373',
 
-  // Depth / Atmosphere & Water
-  deepInk: '#101A21',
-  obsidian: '#171C1F',
-  petrolBlue: '#193B49',
-  deepOcean: '#273E48',
-  midnightCobalt: '#162447',
-  atmosphericMist: '#91AFBD',
+  // Fluid World — Sunlit Water & Optical Glass
+  glacialBlue: '#D8EFF5',
+  clearAqua: '#BCE0EC',
+  lagoonBlue: '#72B5CA',
+  deepWater: '#397E9B',
+  seaGlass: '#9CCFC5',
 
-  // Controlled Chromatic Accents (never competed simultaneously)
-  ultramarine: '#2854C5',
-  mineralCobalt: '#2D5399',
-  warmAmber: '#D69A45',
-  amberBright: '#E4AA52',
-  mineralVermilion: '#C94F40',
-  deepEmerald: '#286A58',
-
-  // Optical / Reflected Light
-  glacialBlue: '#C5DCE7',
-  champagneLight: '#F3DBA5',
-  softOpal: '#DFE4E1',
-  coolSilverLight: '#D1DFE6',
+  // Handcrafted Accents — Clay, Stamps & Editorial Print
+  softCoralClay: '#E7A29A',
+  sunYellow: '#EDD16F',
+  leafGreen: '#A9C493',
+  apricot: '#E5AC79',
+  blueInk: '#426EAA',
+  dustyLavender: '#B7AAD4',
+  crimsonStamp: '#B13A3C',
 } as const;
 
 export function hexToRgb(hex: string): RGBTuple {
@@ -93,10 +84,6 @@ function linearChannelToSrgb(lin: number): number {
   return Math.round(s * 255);
 }
 
-/**
- * Björn Ottosson's OKLab perceptual colour space conversion (sRGB -> OKLab).
- * Ensures smooth DOM & graphic colour transitions without muddy mid-greys or hue distortion.
- */
 export function rgbToOklab(rgb: RGBTuple): OKLabColor {
   const r = srgbChannelToLinear(rgb.r);
   const g = srgbChannelToLinear(rgb.g);

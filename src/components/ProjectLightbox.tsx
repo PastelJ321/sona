@@ -1,32 +1,53 @@
 import { useEffect } from 'react';
-import type { ProjectScreenshot } from '../data/projects';
+import type { ProjectScreenshot } from '../data/projects/schema';
 
 interface ProjectLightboxProps {
   projectTitle: string;
   screenshots: ProjectScreenshot[];
   activeIndex: number;
   open: boolean;
-  polarity: 'dark' | 'light';
   onSelectIndex: (idx: number) => void;
   onClose: () => void;
 }
 
 /**
- * Museum-Grade Full-Resolution Screenshot Inspection Lightbox.
- * Guarantees visitors can always inspect dense Korean UI & tall PDF captures completely undistorted,
- * razor-sharp, and accessible via keyboard (Escape, Left/Right arrows).
+ * Optical Glass Full-Resolution Screenshot Lightbox — SONA 4.0.
+ * Preserves sharp undistorted Korean UI & pixel-art readability with keyboard controls (Esc, ←, →).
  */
 export function ProjectLightbox({
   projectTitle,
   screenshots,
   activeIndex,
   open,
-  polarity,
   onSelectIndex,
   onClose,
 }: ProjectLightboxProps) {
   useEffect(() => {
     if (!open) return;
+    const previous = document.activeElement;
+    const close = document.querySelector<HTMLButtonElement>('.lightbox__close');
+    close?.focus({ preventScroll: true });
+    const trap = (event: KeyboardEvent) => {
+      if (event.key !== 'Tab') return;
+      const nodes = document.querySelectorAll<HTMLButtonElement>('.lightbox button');
+      const last = nodes[nodes.length - 1];
+      if (event.shiftKey && document.activeElement === close) {
+        event.preventDefault();
+        last?.focus();
+      }
+      if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        close?.focus();
+      }
+    };
+    document.addEventListener('keydown', trap);
+    return () => {
+      document.removeEventListener('keydown', trap);
+      if (previous instanceof HTMLElement) previous.focus({ preventScroll: true });
+    };
+  }, [open]);
+  useEffect(() => {
+    if (!open || screenshots.length === 0) return;
 
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -57,19 +78,19 @@ export function ProjectLightbox({
 
   return (
     <div
-      className={`lightbox lightbox--${polarity}`}
+      className="lightbox"
       role="dialog"
       aria-modal="true"
-      aria-label={`${projectTitle} 원화 스크린샷 보기`}
+      aria-label={`${projectTitle} 원화 스크린샷 확대 보기`}
       onClick={onClose}
     >
       <div className="lightbox__panel" onClick={(e) => e.stopPropagation()}>
         <div className="lightbox__header mono">
           <div className="lightbox__meta">
-            <span>{projectTitle}</span>
+            <strong>{projectTitle}</strong>
             <span>·</span>
             <span>
-              0{activeIndex + 1} / 0{screenshots.length}
+              {String(activeIndex + 1).padStart(2, '0')} / {String(screenshots.length).padStart(2, '0')}
             </span>
             <span>·</span>
             <span>{shot.label}</span>
@@ -104,7 +125,7 @@ export function ProjectLightbox({
                 className={`lightbox__tab ${idx === activeIndex ? 'is-active' : ''}`}
                 onClick={() => onSelectIndex(idx)}
               >
-                0{idx + 1} {item.label}
+                {String(idx + 1).padStart(2, '0')} {item.label}
               </button>
             ))}
           </div>

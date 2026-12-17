@@ -1,0 +1,48 @@
+ M README.md
+ M index.html
+ M src/App.tsx
+ M src/components/ArchiveIndex.tsx
+ M src/components/ProjectLightbox.tsx
+ D src/components/ResonantFieldSignature.tsx
+ M src/components/SiteFooter.tsx
+ M src/components/SiteNavigation.tsx
+ M src/components/SonaBrandMark.tsx
+ D src/components/SonaWaveCanvas.tsx
+ D src/components/WaveRevealImage.tsx
+ M src/components/WaveTransition.tsx
+ M src/data/club.ts
+ M src/data/projects.ts
+ M src/design/colourSystem.ts
+ D src/design/scenePalettes.ts
+ M src/lib/router.ts
+ M src/main.tsx
+ M src/pages/AboutPage.tsx
+ M src/pages/ArchivePage.tsx
+ M src/pages/HomePage.tsx
+ M src/pages/ProjectDetailPage.tsx
+ D src/studio/ChromaticDirector.ts
+ D src/studio/MaterialLibrary.ts
+ D src/studio/MaterialStudyStage.ts
+ D src/studio/ResonantWaterSurface.ts
+ D src/studio/ResonantWaveStudio.ts
+ D src/studio/StudioEnvironment.ts
+ D src/studio/sculptures/ResonantMatterSculpture.ts
+ M src/styles/base.css
+ M src/styles/pages.css
+ M src/styles/studio.css
+ M src/styles/tokens.css
+?? docs/CREATIVE_DIRECTION_4.md
+?? docs/PROJECT_REGISTRY_GUIDE.md
+?? docs/VERIFICATION_4.md
+?? docs/verification-4-1/
+?? docs/verification-4/
+?? public/assets/projects/dead-hide/
+?? public/assets/projects/time-thief/
+?? src/components/craft/
+?? src/data/creators.ts
+?? src/data/projects/
+?? src/studio/PlayfulCurrentStudio.ts
+?? src/studio/SunlitWaterSurface.ts
+?? src/studio/sculptures/GlassRibbonSculpture.ts
+?? src/styles/craft.css
+195fde1f22860b5a8b8e572a885307a3f03a4195

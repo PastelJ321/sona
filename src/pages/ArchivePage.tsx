@@ -1,51 +1,84 @@
-import { useState } from 'react';
+import { useMemo } from 'react';
 import { ArchiveIndex } from '../components/ArchiveIndex';
-import { SonaWaveCanvas, type WaveAccentMood } from '../components/SonaWaveCanvas';
-import { PROJECTS } from '../data/projects';
+import { KineticCollageHeading } from '../components/craft/KineticCollageHeading';
+import { PROJECTS, getRegistryFacets } from '../data/projects/registry';
+import { generateScalabilityFixtures } from '../data/projects/scalability.fixtures';
 import type { NavigateOptions } from '../lib/router';
 
 interface ArchivePageProps {
   sharedSlug: string | null;
+  searchQueryString: string;
+  onSyncSearchParams: (nextSearch: string) => void;
   onNavigate: (to: string, options?: NavigateOptions) => void;
 }
 
-export function ArchivePage({ sharedSlug, onNavigate }: ArchivePageProps) {
-  const [waveMood, setWaveMood] = useState<WaveAccentMood>('neutral');
-  const [pulseToken, setPulseToken] = useState(0);
+/**
+ * SONA 4.0 Archive / Works Page — Paper & Collage Collection.
+ * Replaces the detached dark wave canvas of 3.0 with sliced kinetic Korean typography,
+ * dynamic registry facets, FLIP layout rearrangement, and scalability fixture testing (`?fixture=N`).
+ */
+export function ArchivePage({
+  sharedSlug,
+  searchQueryString,
+  onSyncSearchParams,
+  onNavigate,
+}: ArchivePageProps) {
+  const fixtureCount = useMemo(() => {
+    const raw = new URLSearchParams(searchQueryString).get('fixture');
+    if (raw === null) return null;
+    const parsed = Number(raw);
+    if (!Number.isFinite(parsed) || parsed < 0 || parsed > 100) return null;
+    return Math.floor(parsed);
+  }, [searchQueryString]);
 
-  const handleFocusProject = (projectId: string) => {
-    setWaveMood(projectId === 'seojun-arcade' ? 'arcade' : 'asterism');
-    setPulseToken((n) => n + 1);
-  };
+  const activeProjects = useMemo(
+    () => (fixtureCount !== null ? generateScalabilityFixtures(fixtureCount) : PROJECTS),
+    [fixtureCount],
+  );
+
+  const facets = useMemo(() => getRegistryFacets(activeProjects), [activeProjects]);
 
   return (
     <div className="subpage subpage--archive">
-      <section className="editorial-opener">
+      <section className="paper-opener">
         <div className="container">
-          <div className="editorial-opener__bar mono">
-            <span>SONA ARCHIVE · EXHIBITION MONOGRAPH</span>
-            <span>2026 · {String(PROJECTS.length).padStart(2, '0')} WORKS</span>
+          <div className="paper-opener__bar mono">
+            <span>SONA ARCHIVE · PLAYFUL COLLECTION</span>
+            <span>
+              {String(activeProjects.length).padStart(2, '0')} WORKS ·{' '}
+              {String(facets.creators.length).padStart(2, '0')} CREATORS
+            </span>
           </div>
 
-          <div className="editorial-opener__grid">
-            <h1 className="editorial-opener__title">
-              프로젝트
-              <br />
-              기록
-            </h1>
-            <div className="editorial-opener__aside">
-              <p className="editorial-opener__lead">
-                양일고등학교 코딩동아리 소나 부원들이 만든 게임과 프로그램을
-                연도별로 모아 둡니다.
-              </p>
-              <div className="editorial-opener__strip" aria-hidden="true">
-                <SonaWaveCanvas
-                  variant="archive"
-                  accentMood={waveMood}
-                  pulseToken={pulseToken}
-                />
-                <span className="case-wave-panel__label mono">RESONANT INDEX · INTERACTIVE</span>
-              </div>
+          <div className="paper-opener__grid">
+            <div className="paper-opener__title-col">
+              <span className="paper-eyebrow mono">WORKS &amp; INDEX</span>
+              <KineticCollageHeading
+                as="h1"
+                text="프로젝트 기록"
+                variant="sliced"
+                className="paper-opener__heading"
+              />
+            </div>
+
+            <div className="paper-opener__aside">
+              <svg className="archive-crease" viewBox="0 -14 520 132" aria-hidden>
+                {[0, 1, 2, 3, 4].map((i) => (
+                  <path
+                    key={i}
+                    d="M0 24Q94 150 186 62T321 46Q380 160 518 12"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={6 - i}
+                    transform={`translate(0 ${i * 8 - 14})`}
+                  />
+                ))}
+              </svg>
+              {fixtureCount !== null && (
+                <p className="fixture-banner mono">
+                  SCALABILITY FIXTURE MODE · {fixtureCount} SYNTHETIC WORKS (TEST ONLY)
+                </p>
+              )}
             </div>
           </div>
         </div>
@@ -55,8 +88,13 @@ export function ArchivePage({ sharedSlug, onNavigate }: ArchivePageProps) {
         <div className="container">
           <ArchiveIndex
             sharedSlug={sharedSlug}
-            onOpenProject={(slug, opts) => onNavigate(`/works/${slug}`, opts)}
-            onFocusProject={handleFocusProject}
+            searchQueryString={searchQueryString}
+            sourceProjects={activeProjects}
+            onSyncSearchParams={onSyncSearchParams}
+            onOpenProject={(slug, opts) => {
+              const suffix = fixtureCount !== null ? `?fixture=${fixtureCount}` : '';
+              onNavigate(`/works/${slug}${suffix}`, opts);
+            }}
           />
         </div>
       </section>

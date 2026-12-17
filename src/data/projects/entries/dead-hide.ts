@@ -1,0 +1,147 @@
+import { formatCreatorsDisplay } from '../../creators';
+import type { ProjectDefinition } from '../schema';
+
+const creatorIds = ['choi-yejin'];
+
+export const deadHideEntry: ProjectDefinition = {
+  id: 'dead-hide',
+  slug: 'dead-hide',
+  title: 'DEAD HIDE',
+  shortTitle: 'DEAD HIDE',
+  englishTitle: 'DEAD HIDE',
+  creatorIds,
+  creatorRole: '개인 제작',
+  authorship: 'individual',
+  authorshipLabel: '개인 작품',
+  category: '게임',
+  categoryEn: 'STEALTH DEDUCTION',
+  tags: ['웹게임', '추리', '잠입 호러', '2D 탑다운'],
+  year: 2026,
+  status: '공개 · v1.8.0',
+  tagline: '숨어라. 그것이 확인하기 전에. 괴이의 탐색 경로를 추리하는 2D 잠입 생존 게임.',
+  description:
+    '최예진이 만든 2D 탑다운 추리·잠입 생존 게임입니다. 평면도 위의 번호 붙은 은신처에 숨어 괴이가 어디를 먼저 확인할지 확인 기록으로 추리하고, 시야 밖 틈을 타 자리를 옮기거나 섬광·바나나·딸랑이 함정으로 버텨 냅니다.',
+  extendedDescription: [
+    '〈DEAD HIDE〉는 최예진이 제작한 100레벨 구성의 2D 잠입 추리 호러 게임입니다. 오래된 집, 야간 학교, 폐장한 놀이공원, 밤 11시 학원, 심야 마트, 버려진 고택까지 총 6개 구역의 평면도에서 각기 다른 특성을 가진 괴이를 피해 제한 시간 동안 살아남아야 합니다.',
+    '5초의 숨기 단계(HIDE) 동안 번호가 매겨진 은신처(침대 아래 등)를 고른 뒤, 탐색 단계(SURVIVE)에서 실시간 확인 기록을 살피며 안전하게 이동하거나 FLASH(기절)·BANANA(미끄러짐+혼란)·SOUND(유인 딸랑이) 함정을 활용합니다. Lv.20 보스를 클리어하면 ‘GHOST VS HUMAN’ 모드도 열립니다.',
+  ],
+  externalUrl: 'https://dead-hide-1.onrender.com/',
+  externalLabel: '게임 실행',
+  hostingNotice:
+    '무료 Render 서버에서 동작하므로 첫 접속 시 서버가 깨어나는 데 30~60초 정도 걸릴 수 있습니다.',
+  secondaryLinks: [],
+  artwork: {
+    posterSrc: '/assets/print/hide.svg',
+    coverSrc: '/assets/projects/dead-hide/title.webp',
+    coverAlt: `DEAD HIDE 타이틀 화면 — ${formatCreatorsDisplay(creatorIds)} 제작 2D 잠입 추리 게임`,
+  },
+  screenshots: [
+    {
+      id: 'title',
+      src: '/assets/projects/dead-hide/title.webp',
+      alt: 'DEAD HIDE 타이틀 화면 — 숨어라. 그것이 확인하기 전에.',
+      label: '타이틀',
+      caption: 'DEAD HIDE — 100레벨 진행도와 맵·상점·뽑기·일일 미션으로 이어지는 메인 화면',
+      badge: 'TITLE',
+      width: 1024,
+      height: 640,
+    },
+    {
+      id: 'gameplay',
+      src: '/assets/projects/dead-hide/gameplay.webp',
+      alt: 'DEAD HIDE 레벨 1 오래된 집 평면도 — 팔척귀신 탐색 중 은신처 추리 및 함정 UI',
+      label: '평면도 탐색',
+      caption: '번호별 은신처(①~⑧)와 확인 기록, FLASH·BANANA·SOUND 함정을 쓰는 생존 화면',
+      badge: 'FLOORPLAN',
+      width: 1024,
+      height: 959,
+    },
+    {
+      id: 'briefing',
+      src: '/assets/projects/dead-hide/briefing.webp',
+      alt: 'DEAD HIDE 레벨 1 브리핑 화면 — 팔척귀신 특성 및 탐색 시간·함정 효율 안내',
+      label: '괴이 브리핑',
+      caption: '스테이지 시작 전 괴이 특성, 탐색 시간, 은신처 수, 함정 효율을 확인하는 브리핑',
+      badge: 'BRIEFING',
+      width: 1024,
+      height: 959,
+    },
+    {
+      id: 'clear',
+      src: '/assets/projects/dead-hide/clear.webp',
+      alt: 'DEAD HIDE STAGE CLEAR 결과 화면 — 생존 보너스 및 노 아이템 보너스 정산',
+      label: '클리어',
+      caption: 'STAGE CLEAR — 생존 보상과 NO ITEM BONUS, 다음 레벨 진출 화면',
+      badge: 'CLEAR',
+      width: 1024,
+      height: 959,
+    },
+  ],
+  controls: [
+    { input: '은신처 번호 클릭/탭', action: '숨을 위치 선택 및 시야 밖으로 이동', platform: 'all' },
+    { input: '하단 함정 버튼 탭', action: 'FLASH(기절) · BANANA(혼란) · SOUND(유인) 사용', platform: 'all' },
+    { input: '일시정지(II) / 설정', action: 'BGM·SFX·진동 및 점프스케어 약하게 조절', platform: 'all' },
+  ],
+  deviceSupport: {
+    desktop: true,
+    mobile: true,
+    note: '모바일 터치 중심 설계(PWA 지원) · 데스크톱 브라우저에서도 마우스 클릭으로 플레이 가능',
+  },
+  highlights: [
+    {
+      index: '01',
+      title: '확인 기록 기반 심리 추리',
+      body: '이미 확인된 번호가 회색으로 기록되며, 마지막 8초에는 괴이가 빨라져 이동 타이밍 판단이 중요해집니다.',
+    },
+    {
+      index: '02',
+      title: '6개 구역 · 100레벨 · 튜토리얼 10단계',
+      body: '오래된 집부터 야간 학교·폐장 놀이공원·고택까지 단계별 기믹과 함정 활용법을 익히며 진행합니다.',
+    },
+    {
+      index: '03',
+      title: '접근성 배려 설정',
+      body: '설정 메뉴에서 BGM·효과음·진동뿐 아니라 ‘점프스케어 약하게’ 옵션을 직접 켤 수 있습니다.',
+    },
+  ],
+  honestNotes: [
+    '외부 Render 주소(dead-hide-1.onrender.com)에서 실행됩니다. 일정 시간 접속이 없었을 경우 초기 로딩이 잠시 길어질 수 있습니다.',
+    '확인 버전: DEAD HIDE v1.8.0 (기기 LocalStorage 저장 및 설정 내 클라우드 동기화 메뉴 포함).',
+  ],
+  featured: true,
+  featuredOrder: 4,
+  relatedSlugs: ['time-thief', 'seojun-arcade'],
+  contentSections: ['gallery', 'controls', 'overview', 'notes'],
+  presentation: {
+    layout: 'case-dossier',
+    reveal: 'collage-envelope',
+    galleryTransition: 'collage-slice',
+    motion: 'suspenseful',
+    headerTone: 'paper',
+    paperTreatment: {
+      stock: 'kraft-board',
+      edgeStyle: 'deckle',
+      boxLabel: 'CASE DOSSIER · 04',
+    },
+    typography: {
+      displayStyle: 'stencil-dossier',
+      stampLabel: '6 AREAS · 100 LEVELS',
+    },
+    palette: {
+      paper: '#EFE6D7',
+      surface: '#FAF5EC',
+      ink: '#261D1E',
+      muted: '#5D4C4A',
+      accent: '#B13A3C',
+      accentInk: '#FFF9F4',
+      secondary: '#C5A782',
+      seal: '#D98C6C',
+      border: 'rgba(38, 29, 30, 0.18)',
+    },
+    clayToken: {
+      shape: 'keyhole-stamp',
+      color: '#E5AC79',
+      label: '은신처 봉인 도장',
+    },
+  },
+};

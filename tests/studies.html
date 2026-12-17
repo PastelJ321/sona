@@ -1,0 +1,72 @@
+<style>
+  * {
+    margin: 0;
+  }
+  canvas {
+    display: block;
+  }
+</style>
+<script type="module">
+  import * as T from 'three';
+  import { sweep, current, echo } from '../src/studio/sculptures/Sweep';
+  import { vertexShader, fragmentShader } from '../src/studio/sculptures/optics';
+  const sets = [
+    [
+      [
+        [-7, -1.8, 0.2, 0.5, -40],
+        [-3.7, 0.54, -1, 1.2, 12],
+        [-2, 1.22, -0.7, 0.67, 120],
+        [0.6, -1, 0.6, 1.15, 215],
+        [2.55, -0.09, 0.3, 1.5, 296],
+        [6, 1.6, -1, 0.55, 335],
+      ],
+      [
+        [-7, 1, -3, 1, 63],
+        [-3.7, -0.88, -3, 0.92, 122],
+        [-2.5, -0.77, -3, 0.64, 199],
+        [0.38, 0.99, -3, 0.7, 265],
+        [2.1, 0.41, -3, 0.42, 370],
+        [5, -1.8, -2, 0.69, 443],
+      ],
+    ],
+    [
+      [
+        [-7, -0.62, -2, 1.6, 54],
+        [-3.8, -0.55, -2, 1.48, 124],
+        [-2.14, 1.3, -1, 0.79, 245],
+        [-1.28, 1.23, 0.57, 1.2, 299],
+        [-1.46, -0.19, 1, 1.15, 360],
+        [-0.42, -1.1, 0.33, 1.62, 428],
+        [1.87, 0.97, -2, 1.9, 502],
+        [2.7, 0.85, -1.08, 1.1, 620],
+        [3, -0.69, 0.2, 1.37, 680],
+        [6, -0.59, 1, 1, 798],
+      ],
+    ],
+    [current, echo],
+  ];
+  const r = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  const w = innerWidth,
+    h = innerHeight / 3;
+  r.setSize(w, h);
+  const cam = new T.PerspectiveCamera(31, w / h, 0.1, 60);
+  cam.position.set(0, 0.23, 8.2);
+  for (const set of sets) {
+    const s = new T.Scene();
+    s.background = new T.Color('#e5f4f8');
+    for (const [i, points] of set.entries()) {
+      const m = new T.Mesh(
+        sweep(points, 280),
+        new T.ShaderMaterial({ vertexShader, fragmentShader, uniforms: { secondary: { value: i } } }),
+      );
+      if (w / h < 1) m.scale.set(0.49, 0.8, 1);
+      s.add(m);
+    }
+    r.render(s, cam);
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    canvas.getContext('2d').drawImage(r.domElement, 0, 0);
+    document.body.append(canvas);
+  }
+</script>

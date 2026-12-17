@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="ko">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SONA 4.1 · 전시 제작 기록</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #f8f6ef;
+      color: #132f48;
+      margin: 0 auto;
+      width: min(93%, 1360px);
+      font:
+        16px/1.65 system-ui,
+        sans-serif;
+      word-break: keep-all;
+    }
+    h1,
+    h2,
+    p,
+    figure {
+      margin: 0;
+    }
+    header,
+    section {
+      border-top: 2px solid;
+      padding: 22px 0 48px;
+    }
+    header {
+      margin-top: 32px;
+    }
+    h1 {
+      font-size: clamp(48px, 9vw, 120px);
+      line-height: 1.15;
+      letter-spacing: -0.07em;
+    }
+    h2 {
+      font-size: clamp(23px, 3.6vw, 48px);
+      letter-spacing: -0.055em;
+      line-height: 1.25;
+    }
+    small,
+    figcaption,
+    nav {
+      font-size: 14px;
+    }
+    small {
+      color: #124faf;
+      font-weight: 700;
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 20px;
+    }
+    p {
+      max-width: 820px;
+      margin: 14px 0 20px;
+    }
+    a {
+      color: #15479c;
+      text-underline-offset: 4px;
+    }
+    figure {
+      min-width: 0;
+    }
+    img,
+    video {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    video {
+      max-height: 640px;
+      background: #102c46;
+    }
+    figcaption {
+      padding: 6px 0;
+    }
+    div {
+      display: grid;
+      gap: 18px 12px;
+      align-items: start;
+      margin-top: 20px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .three {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .four {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .tel {
+      grid-template-columns: 1.8fr 0.69fr 1fr;
+    }
+    .mono,
+    #neutral {
+      filter: grayscale(1);
+    }
+    #neutral {
+      background: #edece8;
+      align-items: center;
+      padding: 2%;
+      gap: 2vw;
+    }
+    #neutral img {
+      max-height: 310px;
+      object-fit: contain;
+    }
+    details {
+      margin-top: 18px;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: bold;
+    }
+    @media (max-width: 700px) {
+      div,
+      .tel,
+      .three {
+        grid-template-columns: 1fr;
+      }
+      .four {
+        grid-template-columns: 1fr 1fr;
+      }
+      img {
+        max-height: 72svh;
+        object-fit: contain;
+      }
+      section {
+        padding-bottom: 32px;
+      }
+    }
+  </style>
+  <header>
+    <small>양일고등학교 코딩동아리 &nbsp; / &nbsp; 2026</small>
+    <h1>SONA 4.1</h1>
+    <p>
+      같은 로컬 작업 폴더에서 촬영한 4.0과 4.1입니다. 각 사진을 누르면 원본 크기로 열립니다. 외부 사진과
+      작품은 출처에서 확인할 수 있습니다.
+    </p>
+    <nav>
+      <a href="#start">전후 비교</a><a href="#glass">유리</a><a href="#water">물</a
+      ><a href="#paper">종이와 골판지</a><a href="#clay">클레이</a><a href="#type">그래픽</a
+      ><a href="#touch">터치 영상</a><a href="#works">작품별 상세</a><a href="#compare">재질 비교</a
+      ><a href="#tiers">성능 등급</a>
+    </nav>
+  </header>
+  <section id="start">
+    <small>00 / LOCAL</small>
+    <h2>같은 전시의 두 버전</h2>
+    <p>
+      기존 전시 데이터와 개봉 구조를 유지하고, 위에서부터 워드마크와 리본, 종이 전시물, 작품별 인쇄물의
+      순서로 시선을 옮겼습니다.
+    </p>
+    <div class="">
+      <figure>
+        <a href="before.jpg"><img src="before.jpg" alt="4.0 첫 화면" /></a>
+        <figcaption>4.0 첫 화면</figcaption>
+      </figure>
+      <figure>
+        <a href="home.jpg"><img src="home.jpg" alt="4.1 첫 화면" /></a>
+        <figcaption>4.1 첫 화면</figcaption>
+      </figure>
+      <figure>
+        <a href="before-craft.jpg"><img src="before-craft.jpg" alt="4.0 종이 전시" /></a>
+        <figcaption>4.0 종이 전시</figcaption>
+      </figure>
+      <figure>
+        <a href="closed-01-02.jpg"><img src="closed-01-02.jpg" alt="4.1 종이 전시" /></a>
+        <figcaption>4.1 종이 전시</figcaption>
+      </figure>
+      <figure>
+        <a href="before-archive.jpg"><img src="before-archive.jpg" alt="4.0 작품 기록" /></a>
+        <figcaption>4.0 작품 기록</figcaption>
+      </figure>
+      <figure>
+        <a href="archive.jpg"><img src="archive.jpg" alt="4.1 작품 기록" /></a>
+        <figcaption>4.1 작품 기록</figcaption>
+      </figure>
+    </div>
+    <div class="four">
+      <figure>
+        <a href="before-mobile.jpg"><img src="before-mobile.jpg" alt="4.0 모바일" /></a>
+        <figcaption>4.0 모바일</figcaption>
+      </figure>
+      <figure>
+        <a href="first-phone.jpg"><img src="first-phone.jpg" alt="첫 조형" /></a>
+        <figcaption>첫 조형</figcaption>
+      </figure>
+      <figure>
+        <a href="second-phone.jpg"><img src="second-phone.jpg" alt="광학 수정" /></a>
+        <figcaption>광학 수정</figcaption>
+      </figure>
+      <figure>
+        <a href="mobile.jpg"><img src="mobile.jpg" alt="최종 구도" /></a>
+        <figcaption>최종 구도</figcaption>
+      </figure>
+    </div>
+  </section>
+  <section id="glass">
+    <small>01 / GLASS</small>
+    <h2>리본의 넓은 면과 얇은 옆면</h2>
+    <p>
+      첨부 1·2의 곡률과 5·6의 글자 겹침을 기준으로 삼았습니다.
+      <a href="https://www.bullseyeprojects.com/artworks/9208/">Heike Brachlow의 Vortex VII</a>와
+      <a href="https://www.adriansassoon.com/artworks/28529-colin-reid-colour-saturation-purple-2024/"
+        >Colin Reid의 주조 유리</a
+      >에서 두꺼운 곳에 색이 모이는 양상을 살펴보고, 단면 깊이와 시선 각도에 따라 흡수와 반사가 달라지게
+      했습니다.
+    </p>
+    <div class="">
+      <figure>
+        <a href="studies.jpg"><img src="studies.jpg" alt="위부터 A 교차형, B 접힘형, C 비대칭형" /></a>
+        <figcaption>위부터 A 교차형, B 접힘형, C 비대칭형</figcaption>
+      </figure>
+      <figure>
+        <a href="studies-phone.jpg"><img src="studies-phone.jpg" alt="세로 화면의 세 시안" /></a>
+        <figcaption>세로 화면의 세 시안</figcaption>
+      </figure>
+    </div>
+    <div class="">
+      <figure>
+        <a href="glass.jpg"><img src="glass.jpg" alt="C의 두께와 뒤쪽 띠가 보이는 구간" /></a>
+        <figcaption>C의 두께와 뒤쪽 띠가 보이는 구간</figcaption>
+      </figure>
+      <figure>
+        <a href="first.jpg"><img src="first.jpg" alt="초기 워드마크와 경계선" /></a>
+        <figcaption>초기 워드마크와 경계선</figcaption>
+      </figure>
+    </div>
+    <div class="three">
+      <figure>
+        <a href="tablet-wide.jpg"><img src="tablet-wide.jpg" alt="가로 태블릿 · 입력 전" /></a>
+        <figcaption>가로 태블릿 · 입력 전</figcaption>
+      </figure>
+      <figure>
+        <a href="input.jpg"><img src="input.jpg" alt="가로 드래그 직후" /></a>
+        <figcaption>가로 드래그 직후</figcaption>
+      </figure>
+      <figure>
+        <a href="recovery.jpg"><img src="recovery.jpg" alt="손을 뗀 뒤 2.2초" /></a>
+        <figcaption>손을 뗀 뒤 2.2초</figcaption>
+      </figure>
+    </div>
+    <div class="tel">
+      <figure>
+        <a href="drag-1180.jpg"><img src="drag-1180.jpg" alt="태블릿 드래그" /></a>
+        <figcaption>손가락으로 잡고 있는 동안의 변형</figcaption>
+      </figure>
+      <figure>
+        <a href="drag-390.jpg"><img src="drag-390.jpg" alt="스마트폰 드래그" /></a>
+        <figcaption>스마트폰 드래그</figcaption>
+      </figure>
+      <p>
+        화면 폭의 16%를 끄는 동안의 변형을 측정했습니다.
+        <a href="motion.json">두 리본의 최대 변위와 복원 기록</a>
+      </p>
+    </div>
+  </section>
+  <section id="water">
+    <small>02 / WATER</small>
+    <h2>반사와 잔물결</h2>
+    <p>
+      첨부 3의 얕은 물과
+      <a href="https://unsplash.com/photos/body-of-water-during-daytime-EYxxQmsVSxg">낮빛의 수면 사진</a
+      >에서 밝은 무늬 사이의 빈 공간을 비교했습니다. <a href="https://unseen.co/">Unseen Studio</a>의
+      건축물과 반사상 사이의 거리를 참고해 리본 아래에 반사상이 끊겨 보이는 여백을 남겼습니다.
+    </p>
+    <div class="">
+      <figure>
+        <a href="water.jpg"><img src="water.jpg" alt="얕은 물의 집광과 반사" /></a>
+        <figcaption>얕은 물의 집광과 반사</figcaption>
+      </figure>
+      <figure>
+        <a href="dry.jpg"><img src="dry.jpg" alt="수면 비활성화" /></a>
+        <figcaption>수면 비활성화</figcaption>
+      </figure>
+      <figure>
+        <a href="noripple.jpg"><img src="noripple.jpg" alt="입력 파동 중지" /></a>
+        <figcaption>입력 파동 중지</figcaption>
+      </figure>
+      <figure>
+        <a href="home.jpg"><img src="home.jpg" alt="실시간 반사와 잔물결" /></a>
+        <figcaption>실시간 반사와 잔물결</figcaption>
+      </figure>
+    </div>
+  </section>
+  <section id="paper">
+    <small>03 / PAPER</small>
+    <h2>접히는 축과 잘린 단면</h2>
+    <p>
+      <a href="https://www.fefco.org/technical-information/production-process">골판지 제작 과정</a>과
+      <a href="https://www.boxandfoam.com/faq/corrugated-cardboard-singlewall-doublewall">단면 사진</a>을
+      따라 겉지 사이의 골을 드러냈습니다.
+      <a
+        href="https://www.blindhorsebooks.com/pages/books/19077/robert-sabuda/america-the-beautiful-a-pop-up-book"
+        >Robert Sabuda 팝업북</a
+      >과
+      <a href="https://www.nintendo.com/jp/switch/aruua/stage/index.html">Paper Mario의 무대</a>에서는
+      앞뒤 면이 겹치고 벌어지는 순서를 참고했습니다.
+    </p>
+    <div class="">
+      <figure>
+        <a href="board.jpg"><img src="board.jpg" alt="인쇄를 걷어낸 상자와 앞쪽 골" /></a>
+        <figcaption>인쇄를 걷어낸 상자와 앞쪽 골</figcaption>
+      </figure>
+      <figure>
+        <a href="paper.jpg"><img src="paper.jpg" alt="접지 안쪽과 두 겹의 날개" /></a>
+        <figcaption>접지 안쪽과 두 겹의 날개</figcaption>
+      </figure>
+      <figure>
+        <a href="hinges-01-02.jpg"><img src="hinges-01-02.jpg" alt="뚜껑과 접지" /></a>
+        <figcaption>뚜껑과 접지</figcaption>
+      </figure>
+      <figure>
+        <a href="opened-01-02.jpg"><img src="opened-01-02.jpg" alt="오락실과 문서 편집기" /></a>
+        <figcaption>오락실과 문서 편집기</figcaption>
+      </figure>
+      <figure>
+        <a href="closed-03-04.jpg"><img src="closed-03-04.jpg" alt="팝업과 봉투" /></a>
+        <figcaption>팝업과 봉투</figcaption>
+      </figure>
+      <figure>
+        <a href="hinges-03-04.jpg"><img src="hinges-03-04.jpg" alt="팝업이 일어나는 중" /></a>
+        <figcaption>팝업이 일어나는 중</figcaption>
+      </figure>
+      <figure>
+        <a href="opened-03-04.jpg"><img src="opened-03-04.jpg" alt="두 게임의 개봉 상태" /></a>
+        <figcaption>두 게임의 개봉 상태</figcaption>
+      </figure>
+      <figure>
+        <a href="tablet-fold.jpg"><img src="tablet-fold.jpg" alt="회전 후 열린 상자" /></a>
+        <figcaption>회전 후 열린 상자</figcaption>
+      </figure>
+    </div>
+  </section>
+  <section id="clay">
+    <small>04 / CLAY</small>
+    <h2>눌린 자리와 둥근 테두리</h2>
+    <p>
+      <a href="https://www.sculpey.com/products/sculpey-iii-little-love-machine-robot"
+        >폴리머 클레이 미니어처</a
+      >의 손자국과 <a href="https://academy.aardman.com/stop-motion-clay">Aardman의 모델링</a>을
+      참고했습니다. 직접 만든 높이맵에 홈과 지문을 새기고 누른 자리를 중심으로 변형시켰습니다.
+    </p>
+    <div class="">
+      <figure>
+        <a href="clay.jpg"><img src="clay.jpg" alt="별, 펜촉, 시계, 열쇠구멍" /></a>
+        <figcaption>별, 펜촉, 시계, 열쇠구멍</figcaption>
+      </figure>
+      <figure>
+        <a href="pressed.jpg"><img src="pressed.jpg" alt="네 글자를 누른 뒤" /></a>
+        <figcaption>네 글자를 누른 뒤</figcaption>
+      </figure>
+      <figure>
+        <a href="about.jpg"><img src="about.jpg" alt="소개와 점토판" /></a>
+        <figcaption>소개와 점토판</figcaption>
+      </figure>
+      <figure>
+        <a href="pamphlet.jpg"><img src="pamphlet.jpg" alt="안내지 접기" /></a>
+        <figcaption>안내지 접기</figcaption>
+      </figure>
+    </div>
+  </section>
+  <section id="type">
+    <small>05 / TYPE</small>
+    <h2>사선 절단과 반복되는 파형</h2>
+    <p>
+      첨부 3·4의 인쇄물과
+      <a href="https://www.pentagram.com/work/40-years-of-storefront-for-art-and-architecture"
+        >Storefront 전시 그래픽</a
+      >에서 면을 나누는 방식을, <a href="https://labs.lusion.co/">Lusion Labs</a>에서 이미지 위의 제목과
+      보기 전환을 비교했습니다. 로고를 가려도 번호, 접힌 강조지, 파형과 제목의 리듬이 이어지는지
+      확인했습니다.
+    </p>
+    <div class="">
+      <figure>
+        <a href="bridge.jpg"><img src="bridge.jpg" alt="수면에서 인쇄면으로" /></a>
+        <figcaption>수면에서 인쇄면으로</figcaption>
+      </figure>
+      <figure>
+        <a href="footer.jpg"><img src="footer.jpg" alt="푸터 워드마크" /></a>
+        <figcaption>푸터 워드마크</figcaption>
+      </figure>
+      <figure>
+        <a href="blind-box.jpg"><img src="blind-box.jpg" alt="무채색 · 전시" /></a>
+        <figcaption>무채색 · 전시</figcaption>
+      </figure>
+      <figure>
+        <a href="blind-detail.jpg"><img src="blind-detail.jpg" alt="무채색 · 상세" /></a>
+        <figcaption>무채색 · 상세</figcaption>
+      </figure>
+      <figure>
+        <a href="blind-archive.jpg"><img src="blind-archive.jpg" alt="무채색 · 기록" /></a>
+        <figcaption>무채색 · 기록</figcaption>
+      </figure>
+      <figure>
+        <a href="blind-about.jpg"><img src="blind-about.jpg" alt="무채색 · 소개" /></a>
+        <figcaption>무채색 · 소개</figcaption>
+      </figure>
+    </div>
+  </section>
+  <section id="touch">
+    <small>06 / MOBILE</small>
+    <h2>한 손으로 전시 열기</h2>
+    <p>
+      <a href="https://lusion.co/">Lusion</a>의 화면 가득 찬 조형과 축소되는 메뉴,
+      <a href="https://activetheory.net/">Active Theory</a>의 모서리 조작부, 첨부 7의 중앙 집중 구도를
+      살펴봤습니다. 모바일에서는 진입 버튼 하나를 엄지 근처에 두고 작품 목록을 상단에 남겼습니다. 영상은
+      Chrome 터치 에뮬레이션으로 촬영했습니다.
+    </p>
+    <video controls playsinline muted preload="metadata" poster="mobile.jpg" src="touch.webm"></video
+    ><a href="touch.webm">터치와 페이지 전환 영상 열기</a>
+    <div class="four">
+      <figure>
+        <a href="small.jpg"><img src="small.jpg" alt="320 × 568" /></a>
+        <figcaption>320 × 568</figcaption>
+      </figure>
+      <figure>
+        <a href="mobile.jpg"><img src="mobile.jpg" alt="390 × 844" /></a>
+        <figcaption>390 × 844</figcaption>
+      </figure>
+      <figure>
+        <a href="mobile-box.jpg"><img src="mobile-box.jpg" alt="개봉 전" /></a>
+        <figcaption>개봉 전</figcaption>
+      </figure>
+      <figure>
+        <a href="mobile-detail.jpg"><img src="mobile-detail.jpg" alt="상세와 실행 버튼" /></a>
+        <figcaption>상세와 실행 버튼</figcaption>
+      </figure>
+    </div>
+    <div class="">
+      <figure>
+        <a href="tablet.jpg"><img src="tablet.jpg" alt="태블릿 세로" /></a>
+        <figcaption>태블릿 세로</figcaption>
+      </figure>
+      <figure>
+        <a href="tablet-wide.jpg"><img src="tablet-wide.jpg" alt="태블릿 가로" /></a>
+        <figcaption>태블릿 가로</figcaption>
+      </figure>
+      <figure>
+        <a href="landscape.jpg"><img src="landscape.jpg" alt="휴대전화 가로" /></a>
+        <figcaption>휴대전화 가로</figcaption>
+      </figure>
+      <figure>
+        <a href="lightbox.jpg"><img src="lightbox.jpg" alt="갤러리 회전" /></a>
+        <figcaption>갤러리 회전</figcaption>
+      </figure>
+    </div>
+    <div class="four">
+      <figure>
+        <a href="search.jpg"><img src="search.jpg" alt="제작자와 검색어" /></a>
+        <figcaption>제작자와 검색어</figcaption>
+      </figure>
+      <figure>
+        <a href="transition.jpg"><img src="transition.jpg" alt="상세 전환" /></a>
+        <figcaption>상세 전환</figcaption>
+      </figure>
+      <figure>
+        <a href="ledger.jpg"><img src="ledger.jpg" alt="목록 보기" /></a>
+        <figcaption>목록 보기</figcaption>
+      </figure>
+      <figure>
+        <a href="slow.jpg"><img src="slow.jpg" alt="3D 로드 전 메뉴" /></a>
+        <figcaption>3D 로드 전 메뉴</figcaption>
+      </figure>
+    </div>
+  </section>
+  <section id="works">
+    <small>07 / WORKS</small>
+    <h2>네 작품의 표지와 실제 화면</h2>
+    <p>
+      <a href="https://lusion.co/projects/choo_choo_world/">Choo Choo World 소개 페이지</a>에서 설명과
+      작은 모형이 나란히 놓이는 구도를 참고했습니다. 표지와 실제 실행 화면을 분리해 원본 스크린샷을
+      확대할 수 있게 했습니다.
+    </p>
+    <div class="">
+      <figure>
+        <a href="seojun-arcade.jpg"><img src="seojun-arcade.jpg" alt="01 · 서준이네 오락실" /></a>
+        <figcaption>01 · 서준이네 오락실</figcaption>
+      </figure>
+      <figure>
+        <a href="asterism-write.jpg"><img src="asterism-write.jpg" alt="02 · Asterism Write" /></a>
+        <figcaption>02 · Asterism Write</figcaption>
+      </figure>
+      <figure>
+        <a href="time-thief.jpg"><img src="time-thief.jpg" alt="03 · TIME THIEF" /></a>
+        <figcaption>03 · TIME THIEF</figcaption>
+      </figure>
+      <figure>
+        <a href="dead-hide.jpg"><img src="dead-hide.jpg" alt="04 · DEAD HIDE" /></a>
+        <figcaption>04 · DEAD HIDE</figcaption>
+      </figure>
+      <figure>
+        <a href="navigation.jpg"><img src="navigation.jpg" alt="작품 목록" /></a>
+        <figcaption>작품 목록</figcaption>
+      </figure>
+      <figure>
+        <a href="nohero.jpg"><img src="nohero.jpg" alt="첫 장면을 제외한 전시" /></a>
+        <figcaption>첫 장면을 제외한 전시</figcaption>
+      </figure>
+    </div>
+  </section>
+  <section id="compare">
+    <small>08 / MATERIAL TEST</small>
+    <h2>인쇄와 색을 제외한 비교</h2>
+    <p>
+      제품 화면에서 글자와 인쇄 요소를 걷어낸 뒤 무채색으로 나란히 놓았습니다. 네 소재의 광학 처리는 서로
+      다릅니다. 실제 스튜디오의 동일한 광원을 재현한 실험은 아닙니다.
+    </p>
+    <div id="neutral">
+      <img src="glass.jpg" alt="유리" /><img src="paper.jpg" alt="종이" /><img
+        src="board.jpg"
+        alt="골판지"
+      /><img src="clay.jpg" alt="클레이" />
+    </div>
+    <div class="mono three">
+      <figure>
+        <a href="home.jpg"><img src="home.jpg" alt="밝기 · 데스크톱" /></a>
+        <figcaption>밝기 · 데스크톱</figcaption>
+      </figure>
+      <figure>
+        <a href="tablet.jpg"><img src="tablet.jpg" alt="밝기 · 태블릿" /></a>
+        <figcaption>밝기 · 태블릿</figcaption>
+      </figure>
+      <figure>
+        <a href="mobile.jpg"><img src="mobile.jpg" alt="밝기 · 모바일" /></a>
+        <figcaption>밝기 · 모바일</figcaption>
+      </figure>
+    </div>
+  </section>
+  <section id="tiers">
+    <small>09 / RENDER</small>
+    <h2>렌더링 등급과 정지 화면</h2>
+    <p>
+      기기별로 반사와 굴절 버퍼를 조절합니다. 실시간 렌더링을 중단하면 해당 비율의 렌더링 정지 화면을
+      사용합니다.
+    </p>
+    <div class="three">
+      <figure>
+        <a href="high.jpg"><img src="high.jpg" alt="High" /></a>
+        <figcaption>High</figcaption>
+      </figure>
+      <figure>
+        <a href="balanced.jpg"><img src="balanced.jpg" alt="Balanced" /></a>
+        <figcaption>Balanced</figcaption>
+      </figure>
+      <figure>
+        <a href="lite.jpg"><img src="lite.jpg" alt="Lite" /></a>
+        <figcaption>Lite</figcaption>
+      </figure>
+      <figure>
+        <a href="reduced.jpg"><img src="reduced.jpg" alt="동작 줄이기" /></a>
+        <figcaption>동작 줄이기</figcaption>
+      </figure>
+      <figure>
+        <a href="webgl-off.jpg"><img src="webgl-off.jpg" alt="WebGL 미지원" /></a>
+        <figcaption>WebGL 미지원</figcaption>
+      </figure>
+      <figure>
+        <a href="context-loss.jpg"><img src="context-loss.jpg" alt="반복된 컨텍스트 손실" /></a>
+        <figcaption>반복된 컨텍스트 손실</figcaption>
+      </figure>
+    </div>
+    <div class="">
+      <figure>
+        <a href="telemetry.jpg"><img src="telemetry.jpg" alt="61초 측정 종료 시점" /></a>
+        <figcaption>61초 측정 종료 시점</figcaption>
+      </figure>
+      <figure>
+        <a href="second.jpg"><img src="second.jpg" alt="두 번째 조형 검토" /></a>
+        <figcaption>두 번째 조형 검토</figcaption>
+      </figure>
+    </div>
+  </section>
+</html>

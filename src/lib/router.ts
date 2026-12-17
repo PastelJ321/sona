@@ -1,72 +1,121 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
+import { getProjectBySlug } from '../data/projects/registry';
 
 export type RouteMatch =
   | { view: 'home' }
   | { view: 'project'; slug: string }
   | { view: 'archive' }
-  | { view: 'about' };
+  | { view: 'about' }
+  | { view: 'not-found'; path: string };
 
-export type TransitionMood = 'daylight' | 'arcade' | 'asterism' | 'archive' | 'about';
+export interface TransitionTheme {
+  surface: string;
+  accent: string;
+  label: string;
+}
 
 export interface NavigateOptions {
   hash?: string;
+  search?: string;
   sharedSlug?: string;
 }
 
 type ViewTransitionDocument = Document & {
-  startViewTransition?: (callback: () => void) => {
+  startViewTransition?: (callback: () => void | Promise<void>) => {
     finished: Promise<void>;
     ready: Promise<void>;
   };
 };
 
+// Wait for a lazy route to replace its Suspense fallback before the browser
+// captures the second poster. Bound the wait on a stalled connection.
+function waitForRoute() {
+  const main = document.getElementById('main-content');
+  if (!main?.querySelector('.route-loading')) return;
+  return new Promise<void>((resolve) => {
+    const done = () => {
+      observer.disconnect();
+      clearTimeout(timer);
+      resolve();
+    };
+    const observer = new MutationObserver(() => {
+      if (!main.querySelector('.route-loading')) done();
+    });
+    const timer = window.setTimeout(done, 700);
+    observer.observe(main, { childList: true, subtree: true });
+  });
+}
+
 export function parseRoute(pathname: string): RouteMatch {
-  const clean = pathname.replace(/\/+$/, '') || '/';
+  const pathOnly = pathname.split(/[?#]/)[0] || '/';
+  const clean = pathOnly.replace(/\/+$/, '') || '/';
 
   if (clean === '/' || clean === '/index.html') {
     return { view: 'home' };
   }
-  if (clean === '/archive') {
+  if (clean === '/archive' || clean === '/works') {
     return { view: 'archive' };
   }
   if (clean === '/about') {
     return { view: 'about' };
   }
   if (clean.startsWith('/works/')) {
-    const slug = decodeURIComponent(clean.slice('/works/'.length));
-    if (slug) {
-      return { view: 'project', slug };
+    const rawSlug = clean.slice('/works/'.length);
+    try {
+      const slug = decodeURIComponent(rawSlug).trim();
+      if (slug && !slug.includes('/')) {
+        return { view: 'project', slug };
+      }
+    } catch {
+      return { view: 'not-found', path: clean };
     }
   }
-  return { view: 'home' };
+  return { view: 'not-found', path: clean };
 }
 
-function resolveTransitionMood(to: string): TransitionMood {
+function resolveTransitionTheme(to: string): TransitionTheme {
   const match = parseRoute(to);
   if (match.view === 'project') {
-    return match.slug === 'seojun-arcade' ? 'arcade' : 'asterism';
+    const project = getProjectBySlug(match.slug);
+    if (project) {
+      return {
+        surface: project.presentation.palette.paper,
+        accent: project.presentation.palette.accent,
+        label: project.shortTitle,
+      };
+    }
   }
-  if (match.view === 'archive') return 'archive';
-  if (match.view === 'about') return 'about';
-  return 'daylight';
+  if (match.view === 'archive') {
+    return { surface: '#F4F1E8', accent: '#426EAA', label: 'ARCHIVE' };
+  }
+  if (match.view === 'about') {
+    return { surface: '#F6F1E6', accent: '#E7A29A', label: 'ABOUT' };
+  }
+  return { surface: '#EDF5F8', accent: '#397E9B', label: 'SONA' };
 }
 
 /**
- * Spatial Continuity Router — SONA Creative Direction 3.0.
+ * Spatial Continuity Router — SONA Creative Direction 4.0.
  *
- * Replaces generic timer-based full-screen gradient wipes with:
- * - Native View Transitions API (`document.startViewTransition`) for shared-element image/title morphs
- * - Graceful, interruptible optical aperture dissolve fallback for non-supporting browsers
- * - Per-route scroll memory on browser back/forward (`popstate`)
- * - Rapid navigation safety via sequence counter & accessible main-landmark focus management
+ * - Zero hardcoded project slugs: derives transition palette dynamically from Project Registry
+ * - Preserves query string state (for Archive search/filter URL sync)
+ * - Uses native View Transitions API for shared-element paper/poster morphs
+ * - Provides graceful paper-fold veil fallback when View Transitions are unsupported
+ * - Handles browser back/forward scroll memory, deep links, hashes, rapid clicks & keyboard focus
  */
 export function useRouter() {
-  const [pathname, setPathname] = useState<string>(() =>
-    typeof window !== 'undefined' ? window.location.pathname : '/',
+  const [locationState, setLocationState] = useState<{ pathname: string; search: string }>(() =>
+    typeof window !== 'undefined'
+      ? { pathname: window.location.pathname, search: window.location.search }
+      : { pathname: '/', search: '' },
   );
   const [isTransitioning, setIsTransitioning] = useState(false);
-  const [transitionMood, setTransitionMood] = useState<TransitionMood>('daylight');
+  const [transitionTheme, setTransitionTheme] = useState<TransitionTheme>({
+    surface: '#F4F1E8',
+    accent: '#397E9B',
+    label: 'SONA',
+  });
   const [sharedSlug, setSharedSlug] = useState<string | null>(null);
 
   const navSeqRef = useRef(0);
@@ -86,17 +135,24 @@ export function useRouter() {
   }, []);
 
   useEffect(() => {
+    const initialRestoration = history.scrollRestoration;
+    history.scrollRestoration = 'manual';
     const handlePopState = () => {
       clearPendingTimers();
-      navSeqRef.current++;
+      const seq = ++navSeqRef.current;
       const nextPath = window.location.pathname;
+      const nextSearch = window.location.search;
       const savedY = scrollHistoryRef.current.get(nextPath) ?? 0;
 
       const doc = document as ViewTransitionDocument;
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const reduced =
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+        new URLSearchParams(nextSearch).get('reduced') === '1';
+
       const commit = () => {
+        if (navSeqRef.current !== seq) return;
         flushSync(() => {
-          setPathname(nextPath);
+          setLocationState({ pathname: nextPath, search: nextSearch });
           setIsTransitioning(false);
           setSharedSlug(null);
         });
@@ -118,11 +174,11 @@ export function useRouter() {
     window.addEventListener('popstate', handlePopState);
     return () => {
       clearPendingTimers();
+      history.scrollRestoration = initialRestoration;
       window.removeEventListener('popstate', handlePopState);
     };
   }, [clearPendingTimers, focusMainLandmark]);
 
-  // Handle initial deep-link hash scroll cleanly on first load
   useEffect(() => {
     if (window.location.hash) {
       const hashId = window.location.hash.slice(1);
@@ -132,14 +188,28 @@ export function useRouter() {
     }
   }, []);
 
+  const replaceSearch = useCallback((nextSearch: string) => {
+    const normalized = nextSearch ? (nextSearch.startsWith('?') ? nextSearch : `?${nextSearch}`) : '';
+    const nextUrl = `${window.location.pathname}${normalized}${window.location.hash}`;
+    window.history.replaceState(null, '', nextUrl);
+    setLocationState((prev) => ({ ...prev, search: normalized }));
+  }, []);
+
   const navigate = useCallback(
     (to: string, options?: NavigateOptions) => {
-      const targetUrl = options?.hash ? `${to}#${options.hash}` : to;
-      const currentFull = `${window.location.pathname}${window.location.hash}`;
-      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const [rawPath, inlineQuery] = to.split('?');
+      const targetPath = rawPath || '/';
+      const rawSearch = options?.search ?? (inlineQuery ? `?${inlineQuery}` : '');
+      const targetSearch = rawSearch ? (rawSearch.startsWith('?') ? rawSearch : `?${rawSearch}`) : '';
+      const targetHash = options?.hash ? `#${options.hash}` : '';
+      const targetUrl = `${targetPath}${targetSearch}${targetHash}`;
 
-      // Same-page hash navigation
-      if (to === window.location.pathname && options?.hash) {
+      const currentFull = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+      const prefersReduced =
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+        new URLSearchParams(window.location.search).get('reduced') === '1';
+
+      if (targetPath === window.location.pathname && options?.hash && !targetSearch) {
         const el = document.getElementById(options.hash);
         if (el) {
           el.scrollIntoView({
@@ -156,7 +226,6 @@ export function useRouter() {
         return;
       }
 
-      // Preserve current scroll position for back-button restoration
       scrollHistoryRef.current.set(window.location.pathname, window.scrollY);
       clearPendingTimers();
       const seq = ++navSeqRef.current;
@@ -177,17 +246,15 @@ export function useRouter() {
 
       if (prefersReduced) {
         window.history.pushState(null, '', targetUrl);
-        setPathname(to);
+        setLocationState({ pathname: targetPath, search: targetSearch });
         setSharedSlug(null);
         setIsTransitioning(false);
         finishScrollAndFocus();
         return;
       }
 
-      const mood = resolveTransitionMood(to);
-      setTransitionMood(mood);
+      setTransitionTheme(resolveTransitionTheme(targetPath));
 
-      // Mark shared element slug synchronously before View Transition snapshot
       if (options?.sharedSlug) {
         flushSync(() => setSharedSlug(options.sharedSlug!));
       }
@@ -196,50 +263,56 @@ export function useRouter() {
       if (typeof doc.startViewTransition === 'function') {
         try {
           const vt = doc.startViewTransition(() => {
+            if (navSeqRef.current !== seq) return;
             window.history.pushState(null, '', targetUrl);
             flushSync(() => {
-              setPathname(to);
+              setLocationState({ pathname: targetPath, search: targetSearch });
             });
             finishScrollAndFocus();
+            return waitForRoute();
           });
-          void vt.finished.finally(() => {
-            if (navSeqRef.current === seq) {
-              setSharedSlug(null);
-              setIsTransitioning(false);
-            }
-          });
+          void vt.ready.catch(() => {});
+          void vt.finished
+            .catch(() => {})
+            .finally(() => {
+              if (navSeqRef.current === seq) {
+                setSharedSlug(null);
+                setIsTransitioning(false);
+              }
+            });
           return;
         } catch {
-          // Fall through cleanly to optical aperture dissolve
+          // Graceful fallback below
         }
       }
 
-      // Graceful interruptible optical aperture dissolve (no rainbow curtain!)
       setIsTransitioning(true);
       const t1 = window.setTimeout(() => {
         if (navSeqRef.current !== seq) return;
         window.history.pushState(null, '', targetUrl);
-        setPathname(to);
+        setLocationState({ pathname: targetPath, search: targetSearch });
         finishScrollAndFocus();
 
         const t2 = window.setTimeout(() => {
           if (navSeqRef.current !== seq) return;
           setIsTransitioning(false);
           setSharedSlug(null);
-        }, 170);
+        }, 180);
         timersRef.current.push(t2);
-      }, 140);
+      }, 150);
       timersRef.current.push(t1);
     },
     [clearPendingTimers, focusMainLandmark],
   );
 
   return {
-    pathname,
-    route: parseRoute(pathname),
+    pathname: locationState.pathname,
+    search: locationState.search,
+    route: parseRoute(locationState.pathname),
     navigate,
+    replaceSearch,
     isTransitioning,
-    transitionMood,
+    transitionTheme,
     sharedSlug,
   };
 }

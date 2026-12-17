@@ -6,6 +6,7 @@ export interface ViewportProfile {
   width: number;
   height: number;
   deviceClass: DeviceClass;
+  input: { touch: boolean; coarse: boolean; fine: boolean; hover: boolean };
   isTouch: boolean;
   isCoarsePointer: boolean;
   prefersReducedMotion: boolean;
@@ -20,6 +21,7 @@ function readViewportProfile(): ViewportProfile {
       width: 1440,
       height: 900,
       deviceClass: 'desktop',
+      input: { touch: false, coarse: false, fine: true, hover: true },
       isTouch: false,
       isCoarsePointer: false,
       prefersReducedMotion: false,
@@ -37,20 +39,19 @@ function readViewportProfile(): ViewportProfile {
     window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
     new URLSearchParams(window.location.search).get('reduced') === '1';
 
-  let deviceClass: DeviceClass;
-  if (width < 768) {
-    deviceClass = 'mobile';
-  } else if (width < 1024) {
-    deviceClass = 'tablet-portrait';
-  } else if (width <= 1180 && isTouch) {
-    deviceClass = 'tablet-landscape';
-  } else if (width <= 1080 && height <= 840) {
-    deviceClass = 'tablet-landscape';
-  } else {
-    deviceClass = 'desktop';
-  }
+  const fine = matchMedia('(any-pointer:fine)').matches;
+  const hover = matchMedia('(any-hover:hover)').matches;
+  const deviceClass: DeviceClass =
+    width < 600 || height < 500
+      ? 'mobile'
+      : height >= width && width <= 1100
+        ? 'tablet-portrait'
+        : width <= 1220 || (width <= 1366 && width / height < 1.48)
+          ? 'tablet-landscape'
+          : 'desktop';
 
   return {
+    input: { touch: isTouch, coarse: isCoarsePointer, fine, hover },
     width,
     height,
     deviceClass,
@@ -76,19 +77,21 @@ export function useViewportProfile(): ViewportProfile {
     };
 
     const motionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const pointerMq = window.matchMedia('(pointer: coarse)');
+    const inputs = ['(pointer: coarse)', '(any-pointer:fine)', '(any-hover:hover)'].map((q) =>
+      matchMedia(q),
+    );
 
     window.addEventListener('resize', handleChange, { passive: true });
     window.addEventListener('orientationchange', handleChange, { passive: true });
     motionMq.addEventListener('change', handleChange);
-    pointerMq.addEventListener('change', handleChange);
+    inputs.forEach((m) => m.addEventListener('change', handleChange));
 
     return () => {
       cancelAnimationFrame(rafId);
       window.removeEventListener('resize', handleChange);
       window.removeEventListener('orientationchange', handleChange);
       motionMq.removeEventListener('change', handleChange);
-      pointerMq.removeEventListener('change', handleChange);
+      inputs.forEach((m) => m.removeEventListener('change', handleChange));
     };
   }, []);
 

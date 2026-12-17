@@ -1,23 +1,29 @@
-import type { TransitionMood } from '../lib/router';
+import type { CSSProperties } from 'react';
+import type { TransitionTheme } from '../lib/router';
 
 interface WaveTransitionProps {
   visible: boolean;
-  mood: TransitionMood;
+  theme: TransitionTheme;
 }
 
 /**
- * Fallback Optical Aperture Dissolve (used only when native View Transitions API is unavailable).
- * Replaces the old 3-layer full-screen rainbow wipe with an understated atmospheric chromatic veil
- * carrying the destination's light temperature without jarring visual interruption.
+ * Fallback Paper-Fold Optical Transition Veil (used only when native View Transitions API is absent).
+ * Dynamically takes the destination project's paper stock & print accent — zero hardcoded slugs.
  */
-export function WaveTransition({ visible, mood }: WaveTransitionProps) {
+export function WaveTransition({ visible, theme }: WaveTransitionProps) {
   return (
     <div
-      className={`optical-transition optical-transition--${mood} ${visible ? 'is-visible' : ''}`}
+      className={`paper-transition ${visible ? 'is-visible' : ''}`}
+      style={
+        {
+          '--vt-surface': theme.surface,
+          '--vt-accent': theme.accent,
+        } as CSSProperties
+      }
       aria-hidden="true"
     >
-      <span className="optical-transition__veil" />
-      <span className="optical-transition__horizon" />
+      <span className="paper-transition__sheet" />
+      <span className="paper-transition__crease" />
     </div>
   );
 }

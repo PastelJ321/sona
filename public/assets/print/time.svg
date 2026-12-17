@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+<defs><pattern id="p" width="11" height="11" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="3" fill="#314929"/></pattern></defs>
+<path fill="#192d30" d="M0 0H640V360H0Z"/>
+<path fill="url(#p)" d="M0 0H640V360H0Z"/>
+<path fill="#b7ee68" d="M0 239C295 334 289 43 640 86V282C380 145 417 445 0 346Z"/>
+<path d="M-5 262C283 359 329 57 666 140M-10 312C266 391 368 110 658 219" stroke="#182c2c" stroke-dasharray="40 12" stroke-width="6" fill="none"/>
+<path fill="#fa4955" d="M192 0L141 149H375L295 360L640 180H474L564 0Z"/>
+<g transform="rotate(17 480 168)">
+<rect x="451" y="14" width="58" height="48" fill="#f6ffe1"/>
+<circle cx="480" cy="173" r="118" fill="#fff8df" stroke="#192d30" stroke-width="12"/>
+<circle cx="480" cy="173" r="96" fill="none" stroke="#192d30" stroke-dasharray="5 45.25" stroke-width="19"/>
+<path d="M480 102V173L545 202" fill="none" stroke="#ef3537" stroke-width="16"/>
+<circle cx="480" cy="173" r="14" fill="#192d30"/>
+</g>
+<g font-family="Impact,Arial Black,sans-serif" font-weight="1000" font-size="121" letter-spacing="-5" transform="skewX(-10)" stroke="#192d30" stroke-width="12" paint-order="stroke" fill="#ffffea">
+<text x="57" y="146" textLength="280" lengthAdjust="spacingAndGlyphs">TIME</text>
+<text x="58" y="255" textLength="337" lengthAdjust="spacingAndGlyphs">THIEF</text></g>
+</svg>
