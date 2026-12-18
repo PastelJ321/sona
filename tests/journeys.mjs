@@ -76,11 +76,12 @@ try {
   await wait(650);
   assert(await p.evaluate(() => scrollY > 150));
   record('vertical pan', await p.evaluate(() => scrollY));
-  await center(q('.paper-exhibit'));
+  const bingsu = p.locator('.paper-exhibit').filter({ hasText: '팍!빙수' });
+  await center(bingsu);
   await frame('mobile-box');
-  await q('.craft-carton__lid').tap();
+  await bingsu.locator('.craft-carton__lid').tap();
   await wait(800);
-  await q('.paper-exhibit__actions button').tap();
+  await bingsu.locator('.paper-exhibit__actions button').first().tap();
   await p.waitForSelector('.work-detail');
   await wait(620);
   await frame('mobile-detail');

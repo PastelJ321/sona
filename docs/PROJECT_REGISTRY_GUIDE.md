@@ -85,7 +85,7 @@ src/data/
 ## 5. 외부 링크 · Featured · 검증 규칙
 
 - **외부 호스팅 정책**: 개별 게임·앱은 원본 주소(`https://` 또는 `http://`)에서 실행되며 `target="_blank" rel="noopener noreferrer"`로 연결합니다. 무료 Render 서버처럼 콜드 스타트가 있는 경우 `hostingNotice`에 짧고 정직하게 안내합니다.
-- **Featured 설정**: 홈 Act III는 `featured: true` 작품을 `featuredOrder` 오름차순으로 네 편씩 묶어 마지막 묶음부터 보여 주며, 모든 작품은 `/archive`(및 `/works`)에서 탐색할 수 있습니다.
+- **Featured 설정**: 홈은 작품 번호순으로 열 편씩 묶어 첫 묶음부터 보여 주며, 모든 작품은 `/archive`(및 `/works`)에서 탐색할 수 있습니다.
 - **등록 후 검증**:
   ```bash
   npm run typecheck

@@ -88,12 +88,7 @@ try {
             '/about': '.creator-slip__name',
           }[location.pathname] ?? '.work-detail-creator-card strong';
         const wanted = credits[location.pathname.split('/').pop()];
-        const expected =
-          location.pathname === '/'
-            ? [credits.bingsu]
-            : wanted
-              ? [wanted]
-              : [...new Set(Object.values(credits))];
+        const expected = wanted ? [wanted] : [...new Set(Object.values(credits))];
         const visible = [...document.querySelectorAll(creditSelector)]
           .filter((el) => el.getBoundingClientRect().width && el.scrollWidth <= el.clientWidth + 1)
           .map((el) => el.innerText.trim());

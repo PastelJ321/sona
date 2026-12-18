@@ -18,9 +18,10 @@ try {
   const q = (s) => p.locator(s);
   assert.equal(await q('.glass-drawer__work-item').count(), 8);
   assert.equal(await q('.site-footer__creator').count(), 8);
-  await q('.exhibition-tabs button').first().tap();
+  assert.equal(await q('.exhibition-tabs').count(), 0);
+  assert.deepEqual(await q('.paper-exhibit__index').allTextContents(), ['01','02','03','04','05','06','07','08']);
+  assert.equal(await q('.act-collection .poster-card').count(), 8);
   assert.equal(await q('.paper-exhibit__creator').first().innerText(), '2학년 7반 염서준');
-  await q('.exhibition-tabs button').last().tap();
   assert.equal(await q('.paper-exhibit__creator').last().innerText(), '2학년 김은서');
   await p.goto(base + '/archive');
   const count = async (n) => {
@@ -81,7 +82,7 @@ try {
   }
   assert.deepEqual(errors, []);
   console.log(
-    '8 links, 2 editions, 4 status filters, creator, ordering, ledger, browser history, 14 screenshots and related works passed',
+    '8 links, 1 edition, 4 status filters, creator, ordering, ledger, browser history, 14 screenshots and related works passed',
   );
 } finally {
   await browser.close();

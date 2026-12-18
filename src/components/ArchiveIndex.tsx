@@ -375,7 +375,7 @@ export function ArchiveIndex({
           <span>
             SHOWING{' '}
             <strong>
-              {String(compact ? Math.min(4, filtered.length) : filtered.length).padStart(2, '0')}
+              {String(filtered.length).padStart(2, '0')}
             </strong>{' '}
             OF {String(sourceProjects.length).padStart(2, '0')} WORKS
           </span>
@@ -401,7 +401,7 @@ export function ArchiveIndex({
       ) : layoutMode === 'exhibition' ? (
         /* EXHIBITION VIEW: Asymmetric Paper Poster & Collage Cards with FLIP Rearrangement */
         <div className={`archive-poster-grid ${compact ? 'is-compact' : ''}`}>
-          {(compact ? filtered.slice(0, 4) : filtered).map((project, idx) => {
+          {filtered.map((project, idx) => {
             const { palette, paperTreatment, typography } = project.presentation;
             const coverSrc =
               project.artwork?.posterSrc ?? project.artwork?.coverSrc ?? project.screenshots[0]?.src;

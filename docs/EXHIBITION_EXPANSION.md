@@ -2,7 +2,7 @@
 
 [수면과 유리 리본](expansion/hero.jpg) · [종이 전환](expansion/bridge.jpg) · [모바일 전환](expansion/mobile-bridge.jpg) · [작품 기록](expansion/archive.jpg) · [푸터](expansion/footer.jpg)
 
-홈은 네 편씩 묶어 05–08을 먼저 보여 준다. 01–04 탭에서 기존 전시를 열 수 있다. 전체 기록은 8편, 제작자 4명이다. 공개 5편, 개발 중 1편, 개발이 중단된 미완성 프로토타입 2편으로 분류했다.
+홈은 01번부터 번호순으로 열 편씩 보여 준다. 현재 01–08은 한 묶음이며 11번째 작품부터 전환 탭이 나타난다. 전체 기록은 8편, 제작자 4명이다. 공개 5편, 개발 중 1편, 개발이 중단된 미완성 프로토타입 2편으로 분류했다.
 
 ![팍!빙수와 Beat Factory](expansion/opened-05-06.jpg)
 ![BEATLINE과 RIFT SHIFT](expansion/opened-07-08.jpg)

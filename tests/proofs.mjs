@@ -35,8 +35,10 @@ try {
   await center(q('.act-bridge'));
   await frame('bridge');
   for (const [n, i] of [
-    ['05-06', 0],
-    ['07-08', 2],
+    ['01-02', 0],
+    ['03-04', 2],
+    ['05-06', 4],
+    ['07-08', 6],
   ]) {
     const pair = p.locator('.paper-exhibit');
     await center(pair.nth(i));

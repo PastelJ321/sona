@@ -7,7 +7,7 @@ import { KineticCollageHeading } from '../components/craft/KineticCollageHeading
 import { PaperExhibitionBox } from '../components/craft/PaperExhibitionBox';
 import { CLUB_INFO } from '../data/club';
 import { CREATOR_LIST } from '../data/creators';
-import { PROJECTS, getFeaturedProjects } from '../data/projects/registry';
+import { PROJECTS } from '../data/projects/registry';
 import type { ViewportProfile } from '../hooks/useViewportProfile';
 import type { NavigateOptions } from '../lib/router';
 import type { PlayfulCurrentStudio } from '../studio/PlayfulCurrentStudio';
@@ -21,13 +21,18 @@ interface HomePageProps {
   onActiveActChange?: (act: HomeActId) => void;
 }
 
+const EDITION_SIZE = 10;
+const editions = Array.from({ length: Math.ceil(PROJECTS.length / EDITION_SIZE) }, (_, i) =>
+  PROJECTS.slice(i * EDITION_SIZE, (i + 1) * EDITION_SIZE),
+);
+
 /**
  * SONA 4.0 — A PLAYFUL CURRENT Home Exhibition.
  *
  * 5 Coherent Acts:
  * - ACT I   (CURRENT): Sunlit Water + Optical Glass Ribbon 3D Hero (supports `?nohero=1`, `?noripple=1`, `?fallback=1`)
  * - ACT II  (FLUID → PAPER): Torn-paper / folded horizon transition + Expanding Image within Korean Typography
- * - ACT III (PLAYFUL EXHIBITION): Data-driven Featured Works inside 4 real hinge-based Paper Exhibition boxes
+ * - ACT III (PLAYFUL EXHIBITION): Data-driven Featured Works inside real hinge-based Paper Exhibition boxes
  * - ACT IV  (EDITORIAL COLLECTION): Scalable interactive collection scaling smoothly from 4 to 50+ works
  * - ACT V   (COLLECTIVE & AFTERIMAGE): Handcrafted Matte Clay desk & verified creator credits
  */
@@ -45,16 +50,8 @@ export function HomePage({
   const forceFallback = params.get('fallback') === '1' || viewport.prefersReducedMotion;
   const showPerfHud = params.get('perf') === '1';
 
-  const editions = useMemo(() => getFeaturedProjects(PROJECTS.length, PROJECTS), []);
-  const [edition, setEdition] = useState(Math.max(0, Math.ceil(editions.length / 4) - 1));
-  const featuredProjects = useMemo(
-    () => editions.slice(edition * 4, edition * 4 + 4),
-    [edition, editions],
-  );
-  const moreProjects = useMemo(
-    () => PROJECTS.filter((p) => !featuredProjects.includes(p)),
-    [featuredProjects],
-  );
+  const [edition, setEdition] = useState(0);
+  const featuredProjects = editions[edition] ?? [];
 
   // Keep independent folds open across viewport changes.
   const [openBoxIds, setOpenBoxIds] = useState<string[]>(() => []);
@@ -353,28 +350,27 @@ export function HomePage({
 
             <div className="act-section-head__right">
               <button type="button" className="btn btn--paper-outline mono" onClick={toggleAllBoxes}>
-                {allBoxesOpen ? '이 묶음 접기 −' : '이 묶음 펼치기 +'}
+                {allBoxesOpen ? '모두 접기 −' : '모두 펼치기 +'}
               </button>
             </div>
           </div>
 
-          {editions.length > 4 && (
+          {editions.length > 1 && (
             <div className="edition-tabs exhibition-tabs" role="group" aria-label="전시 묶음">
-              {editions
-                .filter((_, i) => i % 4 === 0)
-                .map((first, i) => (
-                  <button
-                    type="button"
-                    key={first.id}
-                    aria-pressed={edition === i}
-                    onClick={() => {
-                      setEdition(i);
-                      setOpenBoxIds([]);
-                    }}
-                  >
-                    {first.indexLabel} — {editions[Math.min(i * 4 + 3, editions.length - 1)].indexLabel}
-                  </button>
-                ))}
+              {editions.map((group, i) => (
+                <button
+                  type="button"
+                  key={group[0].id}
+                  aria-pressed={edition === i}
+                  onClick={() => {
+                    setEdition(i);
+                    setOpenBoxIds([]);
+                  }}
+                >
+                  {group[0].indexLabel}
+                  {group.length > 1 && ` — ${group[group.length - 1].indexLabel}`}
+                </button>
+              ))}
             </div>
           )}
           <div className="paper-exhibition-grid">
@@ -408,7 +404,7 @@ export function HomePage({
               <KineticCollageHeading
                 id="home-collection-heading"
                 as="h2"
-                text="다른 작품 둘러보기"
+                text="작품 모아보기"
                 variant="sliced"
               />
             </div>
@@ -421,7 +417,7 @@ export function HomePage({
           <ArchiveIndex
             key={edition}
             compact
-            sourceProjects={moreProjects.length ? moreProjects : PROJECTS}
+            sourceProjects={featuredProjects}
             sharedSlug={null}
             onOpenProject={(slug, opts) => onNavigate(`/works/${slug}`, opts)}
             onOpenFullArchive={() => onNavigate('/archive')}
