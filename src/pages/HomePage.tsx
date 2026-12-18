@@ -298,9 +298,17 @@ export function HomePage({
       {/* =====================================================================
           ACT II — FROM FLUID TO PAPER (Visual Bridge + Expanding Type Collage)
           ===================================================================== */}
-      <section ref={transitionSecRef} className="act-bridge" aria-label="물결에서 종이 전시실로의 전환">
-        {/* Torn Paper Deckle Edge & Ribbon-to-Fold Seam */}
+      <section ref={transitionSecRef} className="act-bridge" aria-label="전시실 소개">
+        {/* Water-to-Glass-to-Paper Seam using Canonical 3D Ribbon & Water Assets */}
         <div className="act-bridge__deckle-wrap" aria-hidden="true">
+          <div className="act-bridge__water-veil">
+            <img
+              src="/assets/print/water-seam-strip.webp"
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
           <svg
             className="act-bridge__deckle-svg"
             viewBox="0 0 1440 120"
@@ -310,11 +318,17 @@ export function HomePage({
             <path d="M0 23C280 169 449 105 648 65S1120 5 1440 95V120H0Z" fill="#1859cc" />
             <path d="M0 31C293 180 484 116 658 74S1090 1 1440 90V120H0Z" fill="#f4f1e8" />
           </svg>
+          <img
+            src="/assets/print/ribbon-bridge.webp"
+            alt=""
+            className="act-bridge__ribbon-img"
+            decoding="async"
+          />
         </div>
 
         <div className="container act-bridge__inner">
           <div className="act-bridge__top mono">
-            <span>+ 02 · FLUID TO PAPER</span>
+            <span>02 · SONA EXHIBITION</span>
             <span>YANGIL HIGH SCHOOL CODING CLUB</span>
           </div>
 
@@ -337,7 +351,7 @@ export function HomePage({
         <div className="container">
           <div className="act-section-head">
             <div>
-              <span className="paper-eyebrow mono">03 · PLAYFUL PAPER EXHIBITION</span>
+              <span className="paper-eyebrow mono">03 · EXHIBITION</span>
               <KineticCollageHeading
                 id="paper-exhibition-heading"
                 as="h2"
@@ -400,7 +414,7 @@ export function HomePage({
         <div className="container">
           <div className="act-section-head">
             <div>
-              <span className="paper-eyebrow mono">04 · EDITORIAL COLLECTION</span>
+              <span className="paper-eyebrow mono">04 · WORKS</span>
               <KineticCollageHeading
                 id="home-collection-heading"
                 as="h2"
@@ -426,25 +440,34 @@ export function HomePage({
       </section>
 
       {/* =====================================================================
-          ACT V — CLUB & AFTERIMAGE (Paper + Clay Collective Studio)
+          ACT V — CLUB & AFTERIMAGE (Canonical Glass Crest + Paper & Clay Studio)
           ===================================================================== */}
       <section
         ref={collectiveSecRef}
         className="act-collective"
         aria-labelledby="home-collective-heading"
       >
+        <div className="act-collective__ribbon-seam" aria-hidden="true">
+          <img
+            src="/assets/print/ribbon-crest-detail.webp"
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+
         <div className="container act-collective__grid">
           <div className="act-collective__copy">
-            <span className="paper-eyebrow mono">05 · YANGIL CODING COLLECTIVE</span>
+            <span className="paper-eyebrow mono">05 · SONA</span>
             <h2 id="home-collective-heading" className="act-collective__title">
               작은 호기심에서 시작해,
               <br />
-              누구나 열어보는 작품으로.
+              직접 열어보는 작품으로.
             </h2>
-            <p className="act-collective__desc">{CLUB_INFO.aboutParagraphs[0]}</p>
+            <p className="act-collective__desc">{CLUB_INFO.homeSummary}</p>
 
             <div className="act-collective__creators">
-              <span className="mono act-collective__label">2026 CREATORS</span>
+              <span className="mono act-collective__label">CREATORS</span>
               <div className="act-collective__creator-chips">
                 {CREATOR_LIST.map((creator) => (
                   <button
@@ -462,7 +485,7 @@ export function HomePage({
 
             <div className="act-collective__actions">
               <button type="button" className="btn btn--paper-ink" onClick={() => onNavigate('/about')}>
-                <span>소나 동아리 더 보기</span>
+                <span>동아리 소개 보기</span>
                 <span aria-hidden="true">→</span>
               </button>
               <button
@@ -470,7 +493,7 @@ export function HomePage({
                 className="btn btn--paper-outline"
                 onClick={() => onNavigate('/archive')}
               >
-                <span>아카이브 열기</span>
+                <span>전체 작품 보기</span>
               </button>
             </div>
           </div>

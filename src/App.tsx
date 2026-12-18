@@ -99,7 +99,7 @@ export function App() {
               <div className="container not-found-paper__inner">
                 <div className="not-found-card">
                   <span className="mono not-found-card__code">404 · PAGE NOT FOUND</span>
-                  <h1>열어보려던 전시 경로를 찾을 수 없습니다.</h1>
+                  <h1>찾으시는 페이지를 발견하지 못했습니다.</h1>
                   <p>
                     요청하신 주소(<code>{route.path}</code>)는 존재하지 않습니다. 전시실 홈이나 전체 작품
                     기록으로 이동해 주세요.

@@ -23,11 +23,11 @@ const NAV_ITEMS = [
 ] as const;
 
 const ACT_META: Record<HomeActId, { num: string; label: string }> = {
-  current: { num: '01', label: 'CURRENT' },
-  transition: { num: '02', label: 'FLUID → PAPER' },
-  exhibition: { num: '03', label: 'PAPER EXHIBITION' },
-  collection: { num: '04', label: 'COLLECTION' },
-  collective: { num: '05', label: 'COLLECTIVE' },
+  current: { num: '01', label: 'SONA' },
+  transition: { num: '02', label: 'STORY' },
+  exhibition: { num: '03', label: 'EXHIBITION' },
+  collection: { num: '04', label: 'WORKS' },
+  collective: { num: '05', label: 'CLUB' },
 };
 
 /**
@@ -185,7 +185,7 @@ export function SiteNavigation({
         >
           <div className="glass-drawer__inner">
             <div className="glass-drawer__routes">
-              <span className="glass-drawer__label mono">EXHIBITION ROUTES</span>
+              <span className="glass-drawer__label mono">MENU</span>
               <div className="glass-drawer__route-list">
                 {NAV_ITEMS.map((item) => (
                   <button
@@ -204,14 +204,14 @@ export function SiteNavigation({
 
             <div className="glass-drawer__works">
               <div className="glass-drawer__works-head mono">
-                <span>REGISTERED WORKS ({PROJECTS.length})</span>
+                <span>WORKS ({PROJECTS.length})</span>
                 <button
                   type="button"
                   tabIndex={drawerOpen ? 0 : -1}
                   className="glass-drawer__all"
                   onClick={() => go('/archive')}
                 >
-                  검색·필터 열기 →
+                  전체 작품 보기 →
                 </button>
               </div>
               <ul className="glass-drawer__work-grid">

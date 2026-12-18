@@ -18,7 +18,7 @@ const STUDIO_CLAY_PIECES: ClayPieceSpec[] = [
     color: '#72B5CA',
     label: 'S 클레이 조각',
     glyph: 'S',
-    note: '물결처럼 유연한 실시간 기술',
+    note: '상상에서 출발하는 첫 아이디어',
   },
   {
     id: 'piece-o',
@@ -26,7 +26,7 @@ const STUDIO_CLAY_PIECES: ClayPieceSpec[] = [
     color: '#EDD16F',
     label: 'O 클레이 조각',
     glyph: 'O',
-    note: '놀이처럼 즐거운 게임 실험',
+    note: '직접 만들고 즐기는 게임 실험',
   },
   {
     id: 'piece-n',
@@ -34,7 +34,7 @@ const STUDIO_CLAY_PIECES: ClayPieceSpec[] = [
     color: '#A9C493',
     label: 'N 클레이 조각',
     glyph: 'N',
-    note: '직접 깎아 만든 도구와 기록',
+    note: '코드로 깎아 내는 새로운 도구',
   },
   {
     id: 'piece-a',
@@ -42,7 +42,7 @@ const STUDIO_CLAY_PIECES: ClayPieceSpec[] = [
     color: '#E7A29A',
     label: 'A 클레이 조각',
     glyph: 'A',
-    note: '부원 각자의 개성이 모이는 공간',
+    note: '부원 각자의 개성이 모이는 동아리',
   },
 ];
 
@@ -71,7 +71,7 @@ export function ClayStudioTray({ compact = false }: ClayStudioTrayProps) {
   return (
     <div className={`clay-tray ${compact ? 'is-compact' : ''} ${allCombined ? 'is-combined' : ''}`}>
       <div className="clay-tray__header mono">
-        <span>HANDCRAFTED CLAY DESK</span>
+        <span>CLAY STUDIO</span>
         <span>
           {touchedIds.length} / {STUDIO_CLAY_PIECES.length} PRESSED
         </span>
@@ -101,7 +101,7 @@ export function ClayStudioTray({ compact = false }: ClayStudioTrayProps) {
         </div>
 
         <div className={`clay-tray__stamp-badge mono ${allCombined ? 'is-visible' : ''}`}>
-          <span>SONA · YANGIL CODING COLLECTIVE · 2026</span>
+          <span>SONA · YANGIL HIGH SCHOOL · 2026</span>
         </div>
       </div>
 

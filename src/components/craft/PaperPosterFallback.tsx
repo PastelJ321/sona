@@ -34,7 +34,7 @@ export function PaperPosterFallback({
         } as CSSProperties
       }
       role="img"
-      aria-label={`${project.title} — 이미지가 등록되지 않은 작품의 SONA 타이포그래피 포스터`}
+      aria-label={`${project.title} 포스터`}
     >
       <div className="paper-poster-fallback__grid-marks" aria-hidden="true">
         <span>+</span>
@@ -56,7 +56,7 @@ export function PaperPosterFallback({
 
       <div className="paper-poster-fallback__bottom mono">
         <span>{project.creatorDisplay}</span>
-        <span>{project.year} · TYPOGRAPHIC POSTER</span>
+        <span>{project.year} · SONA</span>
       </div>
     </div>
   );

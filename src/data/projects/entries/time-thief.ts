@@ -96,8 +96,8 @@ export const timeThiefEntry: ProjectDefinition = {
     },
   ],
   honestNotes: [
-    '외부 Render 주소(time-thief-uci2.onrender.com)에서 실행됩니다. 일정 시간 접속이 없었을 경우 초기 로딩이 잠시 길어질 수 있습니다.',
-    '확인 버전: TIME THIEF v1.2.0 (Galmuri OFL 폰트 사용).',
+    '일정 시간 접속이 없었을 경우 초기 로딩에 30~60초 정도 걸릴 수 있습니다.',
+    '버전 v1.2.0 · Galmuri OFL 폰트 사용',
   ],
   featured: true,
   featuredOrder: 3,

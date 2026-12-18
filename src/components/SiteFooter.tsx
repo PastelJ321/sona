@@ -33,7 +33,22 @@ export function SiteFooter({ onNavigate }: SiteFooterProps) {
 
   return (
     <footer className="site-footer">
-      <div className="site-footer__deckle" aria-hidden="true" />
+      <div className="site-footer__deckle" aria-hidden="true">
+        <img
+          src="/assets/print/water-seam-strip.webp"
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="site-footer__water-edge"
+        />
+        <img
+          src="/assets/print/ribbon-footer-weave.webp"
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="site-footer__deckle-ribbon"
+        />
+      </div>
 
       <div className="container site-footer__inner">
         <div className="site-footer__top">
@@ -129,52 +144,30 @@ export function SiteFooter({ onNavigate }: SiteFooterProps) {
                   <small>{CLUB_INFO.hostPartner.note}</small>
                 </span>
               </a>
-              <p className="site-footer__domain mono">sona.quadraj.com</p>
             </div>
           </div>
         </div>
 
-        {/* Single Signature Footer Composition: Paper Cut-Out Wordmark Aligning Along Ribbon Curve */}
+        {/* Signature Footer Composition: Paper Cut-Out Wordmark over Canonical Glass Ribbon */}
         <div
           className={`site-footer__wordmark-stage ${aligned ? 'is-aligned' : ''}`}
           onPointerEnter={() => setAligned(true)}
           onPointerLeave={() => setAligned(false)}
         >
-          <svg
-            className="site-footer__ribbon-line"
-            viewBox="0 0 920 90"
-            fill="none"
-            preserveAspectRatio="none"
+          <img
+            src="/assets/print/ribbon-footer-weave.webp"
+            alt=""
+            loading="lazy"
+            decoding="async"
             aria-hidden="true"
-          >
-            <path
-              d="M6 54 C 148 16, 286 82, 460 44 C 632 8, 766 74, 914 34"
-              stroke="url(#footer-ribbon-grad)"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-            />
-            <defs>
-              <linearGradient
-                id="footer-ribbon-grad"
-                x1="0"
-                y1="45"
-                x2="920"
-                y2="45"
-                gradientUnits="userSpaceOnUse"
-              >
-                <stop offset="0%" stopColor="#72B5CA" stopOpacity="0.2" />
-                <stop offset="38%" stopColor="#397E9B" stopOpacity="0.72" />
-                <stop offset="72%" stopColor="#E7A29A" stopOpacity="0.72" />
-                <stop offset="100%" stopColor="#EDD16F" stopOpacity="0.3" />
-              </linearGradient>
-            </defs>
-          </svg>
+            className="site-footer__ribbon-weave"
+          />
 
           <button
             type="button"
             className="site-footer__cutout-wordmark"
             onClick={() => setAligned((v) => !v)}
-            aria-label="SONA 종이 글자 정렬 전환"
+            aria-label="SONA 로고 정렬 전환"
           >
             {WORDMARK_LETTERS.map((item, idx) => (
               <span
@@ -195,7 +188,7 @@ export function SiteFooter({ onNavigate }: SiteFooterProps) {
           </button>
 
           <div className="site-footer__bottom-bar">
-            <p className="mono">SONA · A PLAYFUL CURRENT · YANGIL HIGH SCHOOL CODING CLUB · 2026</p>
+            <p className="mono">SONA · YANGIL HIGH SCHOOL CODING CLUB · 2026</p>
             <button type="button" className="site-footer__top-btn mono" onClick={scrollToTop}>
               <span>TOP ↑</span>
             </button>

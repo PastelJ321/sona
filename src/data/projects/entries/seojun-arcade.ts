@@ -118,13 +118,11 @@ export const seojunArcadeEntry: ProjectDefinition = {
       body: '서로 다른 장르의 두 게임을 한 입구에서 선택할 수 있고, 학기말 보스전과 신규 이벤트가 꾸준히 더해지고 있습니다.',
     },
   ],
-  honestNotes: [
-    '모든 게임은 제작자 염서준의 원본 사이트(flossseojun.github.io)에서 실행됩니다.',
-  ],
+  honestNotes: [],
   featured: true,
   featuredOrder: 1,
   relatedSlugs: ['time-thief', 'dead-hide'],
-  contentSections: ['gallery', 'subItems', 'overview', 'notes'],
+  contentSections: ['gallery', 'subItems', 'overview'],
   presentation: {
     layout: 'poster-spread',
     reveal: 'folding-box',

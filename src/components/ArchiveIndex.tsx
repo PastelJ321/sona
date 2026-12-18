@@ -230,7 +230,7 @@ export function ArchiveIndex({
                 type="search"
                 value={search}
                 onChange={(e) => updateWithFlip(() => setSearch(e.target.value))}
-                placeholder="작품명, 제작자, 태그, 설명으로 찾기..."
+                placeholder="작품명, 제작자, 태그로 찾기..."
                 className="glass-search-box__input"
               />
               {search && (
@@ -373,11 +373,8 @@ export function ArchiveIndex({
 
         <div className="archive-status-strip mono" aria-live="polite">
           <span>
-            SHOWING{' '}
-            <strong>
-              {String(filtered.length).padStart(2, '0')}
-            </strong>{' '}
-            OF {String(sourceProjects.length).padStart(2, '0')} WORKS
+            <strong>{String(filtered.length).padStart(2, '0')}</strong> /{' '}
+            {String(sourceProjects.length).padStart(2, '0')} WORKS
           </span>
           {hasActiveFilters && (
             <button type="button" className="archive-reset-btn" onClick={resetAllFilters}>
@@ -641,7 +638,7 @@ export function ArchiveIndex({
         <div className="archive-compact-cta">
           <p className="mono">{PROJECTS.length} WORKS</p>
           <button type="button" className="btn btn--paper-ink" onClick={onOpenFullArchive}>
-            <span>전체 작품 검색·필터 열기</span>
+            <span>전체 작품 보기</span>
             <span aria-hidden="true">→</span>
           </button>
         </div>

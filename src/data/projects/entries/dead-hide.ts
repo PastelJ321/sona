@@ -106,8 +106,8 @@ export const deadHideEntry: ProjectDefinition = {
     },
   ],
   honestNotes: [
-    '외부 Render 주소(dead-hide-1.onrender.com)에서 실행됩니다. 일정 시간 접속이 없었을 경우 초기 로딩이 잠시 길어질 수 있습니다.',
-    '확인 버전: DEAD HIDE v1.8.0 (기기 LocalStorage 저장 및 설정 내 클라우드 동기화 메뉴 포함).',
+    '일정 시간 접속이 없었을 경우 초기 로딩에 30~60초 정도 걸릴 수 있습니다.',
+    '버전 v1.8.0 · 진행 기록은 브라우저에 저장되며, 설정에서 클라우드 동기화를 이용할 수 있습니다.',
   ],
   featured: true,
   featuredOrder: 4,

@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>SONA Canonical Asset Renderer</title>
+    <style>
+      body {
+        margin: 0;
+        background: #f4f1e8;
+        font-family: monospace;
+      }
+    </style>
+  </head>
+  <body>
+    <script type="module">
+      import * as T from 'three';
+      import {
+        RIBBON_PLATE_PRESETS,
+        createGlassRibbonMesh,
+        current,
+        echo,
+      } from '../src/studio/sculptures/GlassRibbonAssets';
+      import { SunlitWaterSurface } from '../src/studio/SunlitWaterSurface';
+      import { WaveHeightfieldSim } from '../src/studio/WaveHeightfieldSim';
+
+      function renderRibbonPreset(preset) {
+        const ss = 1.5;
+        const rw = Math.round(preset.width * ss);
+        const rh = Math.round(preset.height * ss);
+
+        const canvas = document.createElement('canvas');
+        const renderer = new T.WebGLRenderer({
+          canvas,
+          antialias: true,
+          alpha: true,
+          premultipliedAlpha: false,
+          preserveDrawingBuffer: true,
+        });
+        renderer.setSize(rw, rh, false);
+        renderer.toneMapping = T.NoToneMapping;
+        renderer.toneMappingExposure = 1.08;
+        renderer.outputColorSpace = T.SRGBColorSpace;
+        renderer.setClearColor(0x000000, 0);
+
+        const scene = new T.Scene();
+        const camera = new T.PerspectiveCamera(preset.fov, preset.width / preset.height, 0.2, 80);
+        camera.position.set(...preset.cameraPos);
+        camera.lookAt(...preset.lookAt);
+        camera.updateProjectionMatrix();
+        camera.updateMatrixWorld();
+
+        const group = new T.Group();
+        if (preset.groupPos) group.position.set(...preset.groupPos);
+        if (preset.groupRot) group.rotation.set(...preset.groupRot);
+        if (preset.groupScale) group.scale.set(...preset.groupScale);
+
+        const meshes = [];
+        if (preset.includeEcho) {
+          const echoMesh = createGlassRibbonMesh(echo, 260, {
+            secondary: true,
+            cutout: preset.cutoutMode,
+          });
+          echoMesh.material.depthWrite = true;
+          echoMesh.material.depthTest = true;
+          echoMesh.renderOrder = 1;
+          group.add(echoMesh);
+          meshes.push(echoMesh);
+        }
+        if (preset.includePrimary) {
+          const primaryMesh = createGlassRibbonMesh(current, 420, {
+            secondary: false,
+            cutout: preset.cutoutMode,
+          });
+          primaryMesh.material.depthWrite = true;
+          primaryMesh.material.depthTest = true;
+          primaryMesh.renderOrder = 2;
+          group.add(primaryMesh);
+          meshes.push(primaryMesh);
+        }
+
+        scene.add(group);
+        renderer.clear();
+        renderer.render(scene, camera);
+
+        const out = document.createElement('canvas');
+        out.width = preset.width;
+        out.height = preset.height;
+        const ctx = out.getContext('2d');
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(canvas, 0, 0, preset.width, preset.height);
+
+        const dataUrl = out.toDataURL('image/webp', 0.91);
+
+        for (const m of meshes) {
+          m.geometry.dispose();
+          m.material.dispose();
+        }
+        renderer.dispose();
+        return dataUrl;
+      }
+
+      function renderWaterPlate(width, height, camPos, lookAt, fov, drops) {
+        const canvas = document.createElement('canvas');
+        const renderer = new T.WebGLRenderer({
+          canvas,
+          antialias: true,
+          alpha: false,
+          preserveDrawingBuffer: true,
+        });
+        renderer.setSize(width, height, false);
+        renderer.toneMapping = T.NoToneMapping;
+        renderer.toneMappingExposure = 1.08;
+        renderer.outputColorSpace = T.SRGBColorSpace;
+
+        const scene = new T.Scene();
+        scene.background = new T.Color('#d8eff5');
+
+        const camera = new T.PerspectiveCamera(fov, width / height, 0.2, 80);
+        camera.position.set(...camPos);
+        camera.lookAt(...lookAt);
+        camera.updateProjectionMatrix();
+        camera.updateMatrixWorld();
+
+        const reflCam = new T.PerspectiveCamera(fov, width / height, 0.2, 80);
+        const reflRT = new T.WebGLRenderTarget(640, 360, {
+          type: T.HalfFloatType,
+          format: T.RGBAFormat,
+          minFilter: T.LinearFilter,
+          magFilter: T.LinearFilter,
+          depthBuffer: true,
+        });
+
+        // Sunlit sky dome matching PlayfulCurrentStudio
+        const skyMat = new T.ShaderMaterial({
+          depthWrite: false,
+          vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,1.,1.); }`,
+          fragmentShader: `
+            precision highp float;
+            varying vec2 vUv;
+            void main(){
+              vec2 uv = vUv;
+              float y = 1. - uv.y;
+              vec3 top = mix(vec3(.34,.69,.95), vec3(.8,.91,1.), smoothstep(0.,.9,uv.x));
+              vec3 col = mix(top, vec3(.99,.985,.95), smoothstep(-.16,.56,y));
+              col += vec3(.16,.028,.01) * exp(-12. * length(uv - vec2(.83,.51)));
+              gl_FragColor = vec4(col, 1.);
+              #include <colorspace_fragment>
+            }
+          `,
+        });
+        const skyMesh = new T.Mesh(new T.PlaneGeometry(2, 2), skyMat);
+        skyMesh.frustumCulled = false;
+        skyMesh.renderOrder = -10;
+        scene.add(skyMesh);
+
+        const waveSim = new WaveHeightfieldSim(renderer, 192);
+        waveSim.setDynamics(0.58, 0.986);
+        for (const [u, v, r, s] of drops) {
+          waveSim.addDrop(u, v, r, s);
+          for (let k = 0; k < 10; k++) waveSim.update(1 / 60);
+        }
+        for (let k = 0; k < 24; k++) waveSim.update(1 / 60);
+
+        const water = new SunlitWaterSurface(waveSim.texture, 192, false, true);
+        scene.add(water.mesh);
+
+        // Include canonical glass ribbon high above so water reflects authentic blue & warm apricot glass!
+        const ribbonGroup = new T.Group();
+        ribbonGroup.position.set(0, 0.35, -0.3);
+        const primary = createGlassRibbonMesh(current, 320, { secondary: false, cutout: 0 });
+        const echoM = createGlassRibbonMesh(echo, 180, { secondary: true, cutout: 0 });
+        ribbonGroup.add(primary, echoM);
+        scene.add(ribbonGroup);
+
+        // Render planar reflection pass
+        const planeY = water.planeY;
+        reflCam.position.set(camera.position.x, 2 * planeY - camera.position.y, camera.position.z);
+        reflCam.lookAt(lookAt[0], 2 * planeY - lookAt[1], lookAt[2]);
+        reflCam.updateProjectionMatrix();
+        reflCam.updateMatrixWorld();
+        const reflVP = new T.Matrix4().multiplyMatrices(
+          reflCam.projectionMatrix,
+          reflCam.matrixWorldInverse,
+        );
+
+        water.mesh.visible = false;
+        primary.material.uniforms.mirrorPass.value = 1;
+        echoM.material.uniforms.mirrorPass.value = 1;
+        renderer.setRenderTarget(reflRT);
+        renderer.clear();
+        renderer.render(scene, reflCam);
+        renderer.setRenderTarget(null);
+
+        // Hide ribbon in direct camera pass so plate shows pure sunlit water + its reflection
+        ribbonGroup.visible = false;
+        water.mesh.visible = true;
+        water.setReflection(reflRT.texture, reflVP, 640, 360);
+        water.update({
+          waveTexture: waveSim.texture,
+          elapsed: 4.2,
+          pointerWorldXZ: [0.6, 1.2],
+          pointerActive: 0.45,
+          reducedMotion: false,
+        });
+
+        renderer.render(scene, camera);
+        const dataUrl = canvas.toDataURL('image/webp', 0.9);
+
+        primary.geometry.dispose();
+        primary.material.dispose();
+        echoM.geometry.dispose();
+        echoM.material.dispose();
+        skyMesh.geometry.dispose();
+        skyMat.dispose();
+        water.dispose();
+        waveSim.dispose();
+        reflRT.dispose();
+        renderer.dispose();
+        return dataUrl;
+      }
+
+      window.__RENDER_CANONICAL_ASSETS__ = () => {
+        const results = {};
+        for (const preset of RIBBON_PLATE_PRESETS) {
+          results[preset.id] = renderRibbonPreset(preset);
+        }
+        results['water-caustic-swatch'] = renderWaterPlate(
+          1040,
+          720,
+          [0.2, 2.35, 5.4],
+          [0.0, -1.25, 0.85],
+          36,
+          [
+            [0.44, 0.42, 0.036, 0.32],
+            [0.62, 0.56, 0.028, 0.25],
+            [0.34, 0.62, 0.024, 0.22],
+          ],
+        );
+        results['water-seam-strip'] = renderWaterPlate(
+          1800,
+          280,
+          [0.0, 2.35, 6.1],
+          [0.0, -1.25, 0.95],
+          24,
+          [
+            [0.32, 0.48, 0.032, 0.28],
+            [0.54, 0.44, 0.034, 0.32],
+            [0.74, 0.52, 0.028, 0.26],
+          ],
+        );
+        return results;
+      };
+      window.__RENDER_READY__ = true;
+    </script>
+  </body>
+</html>

@@ -43,7 +43,7 @@ export function ArchivePage({
       <section className="paper-opener">
         <div className="container">
           <div className="paper-opener__bar mono">
-            <span>SONA ARCHIVE · PLAYFUL COLLECTION</span>
+            <span>SONA ARCHIVE</span>
             <span>
               {String(activeProjects.length).padStart(2, '0')} WORKS ·{' '}
               {String(facets.creators.length).padStart(2, '0')} CREATORS
@@ -52,7 +52,7 @@ export function ArchivePage({
 
           <div className="paper-opener__grid">
             <div className="paper-opener__title-col">
-              <span className="paper-eyebrow mono">WORKS &amp; INDEX</span>
+              <span className="paper-eyebrow mono">ARCHIVE</span>
               <KineticCollageHeading
                 as="h1"
                 text="프로젝트 기록"
@@ -62,18 +62,21 @@ export function ArchivePage({
             </div>
 
             <div className="paper-opener__aside">
-              <svg className="archive-crease" viewBox="0 -14 520 132" aria-hidden>
-                {[0, 1, 2, 3, 4].map((i) => (
-                  <path
-                    key={i}
-                    d="M0 24Q94 150 186 62T321 46Q380 160 518 12"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={6 - i}
-                    transform={`translate(0 ${i * 8 - 14})`}
+              <div className="archive-material-study" aria-hidden="true">
+                <div className="archive-material-study__water">
+                  <img
+                    src="/assets/print/water-caustic-swatch.webp"
+                    alt=""
+                    decoding="async"
                   />
-                ))}
-              </svg>
+                </div>
+                <img
+                  src="/assets/print/ribbon-archive-arc.webp"
+                  alt=""
+                  className="archive-material-study__ribbon"
+                  decoding="async"
+                />
+              </div>
               {fixtureCount !== null && (
                 <p className="fixture-banner mono">
                   SCALABILITY FIXTURE MODE · {fixtureCount} SYNTHETIC WORKS (TEST ONLY)

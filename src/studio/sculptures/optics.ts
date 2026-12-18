@@ -16,7 +16,7 @@ varying vec3 wn,wp;
 varying vec2 st;
 varying float thickness;
 uniform sampler2D backdrop;
-uniform float transmission, mirrorPass, secondary;
+uniform float transmission, mirrorPass, secondary, cutout;
 uniform vec2 resolution;
 float strip(float x,float w){float aa=min(.06,fwidth(x)*.47);return 1.-smoothstep(.45*w-aa,w+aa,abs(x));}
 // Analytic studio light cards reflected in a curved surface.
@@ -57,10 +57,20 @@ void main(){
    through=mix(through,scene,.74-.37*rim);
  }
  vec3 absorb=exp(-pigment*lengthInGlass);
+ if(cutout>.5){
+  through=mix(through,vec3(.965,.985,1.),.56-.28*rim);
+ }
  vec3 c=mix(through*absorb,env,f);
  c+=env*(.05+rim*.049)+vec3(.45,.65,.7)*strip(r.y+.22*r.x-.34,.03);
- c=mix(c,vec3(.018,.08,.19),.43*strip(r.y+.15,.04));
- gl_FragColor=vec4(c,1.);
+ float darkBand=.43*strip(r.y+.15,.04);
+ c=mix(c,vec3(.018,.08,.19),darkBand);
+ float alpha=1.;
+ if(cutout>.5 && cutout<1.5){
+  float specLum=clamp(max(env.r,max(env.g,env.b))*.38,0.,1.);
+  float tintDensity=1.-min(absorb.r,min(absorb.g,absorb.b));
+  alpha=clamp(.66+.26*f+.28*rim+.2*tintDensity+.24*specLum+.35*darkBand,.72,.99);
+ }
+ gl_FragColor=vec4(c,alpha);
  #include <colorspace_fragment>
 }
 `;

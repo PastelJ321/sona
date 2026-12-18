@@ -56,11 +56,11 @@ export function ProjectDetailPage({
       <section className="not-found-paper">
         <div className="container not-found-paper__inner">
           <div className="not-found-card">
-            <span className="mono not-found-card__code">404 · UNREGISTERED WORK</span>
-            <h1>찾으시는 작품 전시를 발견하지 못했습니다.</h1>
+            <span className="mono not-found-card__code">404 · NOT FOUND</span>
+            <h1>찾으시는 작품을 발견하지 못했습니다.</h1>
             <p>
-              요청하신 주소(<code>/works/{slug}</code>)에 등록된 작품이 없거나 경로가 바뀌었습니다.
-              아래에서 등록된 전체 작품 목록을 확인해 주세요.
+              요청하신 주소(<code>/works/{slug}</code>)에 해당하는 작품이 없거나 경로가 바뀌었습니다.
+              아래에서 전체 작품 목록을 확인해 주세요.
             </p>
             <div className="not-found-card__actions">
               <button
@@ -244,7 +244,7 @@ function ProjectExhibitionView({
             <div className="container">
               <div className="detail-section__head">
                 <span className="paper-eyebrow mono">PLAYABLE LINEUP</span>
-                <h2>포털 안에서 바로 여는 개별 게임.</h2>
+                <h2>함께 즐길 수 있는 게임</h2>
               </div>
               <div className="subitem-poster-grid">
                 {project.subItems.map((item, idx) => (
@@ -281,7 +281,7 @@ function ProjectExhibitionView({
             <div className="container">
               <div className="detail-section__head">
                 <span className="paper-eyebrow mono">SUPPORTED FORMATS</span>
-                <h2>지원 문서 형식 및 로컬 파일 처리.</h2>
+                <h2>지원하는 문서 형식</h2>
               </div>
               <div className="format-specimen-grid">
                 {project.formatIcons.map((fmt) => (
@@ -315,7 +315,7 @@ function ProjectExhibitionView({
             <div className="container">
               <div className="detail-section__head">
                 <span className="paper-eyebrow mono">CONTROLS &amp; PLAY</span>
-                <h2>확인된 조작 방법과 실행 환경.</h2>
+                <h2>조작 방법과 실행 환경</h2>
               </div>
               <div className="controls-paper-grid">
                 {project.controls.map((ctrl, idx) => (
@@ -351,7 +351,7 @@ function ProjectExhibitionView({
           >
             <div className="container detail-overview-grid">
               <div className="detail-overview__prose">
-                <span className="paper-eyebrow mono">EXHIBITION NOTES</span>
+                <span className="paper-eyebrow mono">ABOUT THIS WORK</span>
                 {project.extendedDescription && project.extendedDescription.length > 0 ? (
                   project.extendedDescription.map((para, idx) => <p key={idx}>{para}</p>)
                 ) : (
@@ -409,7 +409,7 @@ function ProjectExhibitionView({
           <section key="notes" className="detail-section detail-section--notes" aria-label="참고 안내">
             <div className="container">
               <div className="detail-marginalia-sheet">
-                <span className="mono detail-marginalia-sheet__title">ARCHIVE NOTES</span>
+                <span className="mono detail-marginalia-sheet__title">NOTES</span>
                 <ul>
                   {project.honestNotes.map((note, idx) => (
                     <li key={idx}>{note}</li>
@@ -543,9 +543,17 @@ function ProjectExhibitionView({
       {/* Related & Next Exhibition Strip */}
       {(related.length > 0 || next) && (
         <section className="detail-next-band" aria-label="다른 작품 계속 보기">
+          <div className="detail-next-band__glass" aria-hidden="true">
+            <img
+              src="/assets/print/ribbon-detail-sliver.webp"
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
           <div className="container">
             <div className="detail-next-band__head">
-              <span className="paper-eyebrow mono">CONTINUE EXPLORING</span>
+              <span className="paper-eyebrow mono">MORE WORKS</span>
               <div className="detail-prev-next mono">
                 {prev && (
                   <button

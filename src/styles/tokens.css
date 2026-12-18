@@ -38,6 +38,39 @@
   font-display: swap;
 }
 
+/* Complete Korean glyph fallback loaded on-demand only for characters outside the compact print subset */
+@font-face {
+  font-family: 'IBM Plex Sans KR Full';
+  src: url('/fonts/IBMPlexSansKR-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans KR Full';
+  src: url('/fonts/IBMPlexSansKR-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans KR Full';
+  src: url('/fonts/IBMPlexSansKR-SemiBold.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans KR Full';
+  src: url('/fonts/IBMPlexSansKR-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   /* =========================================================
      SONA CREATIVE DIRECTION 4.0 — A PLAYFUL CURRENT TOKENS
@@ -100,7 +133,9 @@
     0 26px 56px rgba(33, 62, 80, 0.11);
 
   /* Typography */
-  --font-sans: 'IBM Plex Sans KR', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+  --font-sans:
+    'IBM Plex Sans KR', 'IBM Plex Sans KR Full', -apple-system, BlinkMacSystemFont,
+    'Apple SD Gothic Neo', sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Layout & Grid */

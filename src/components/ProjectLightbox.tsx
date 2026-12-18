@@ -81,7 +81,7 @@ export function ProjectLightbox({
       className="lightbox"
       role="dialog"
       aria-modal="true"
-      aria-label={`${projectTitle} 원화 스크린샷 확대 보기`}
+      aria-label={`${projectTitle} 화면 크게 보기`}
       onClick={onClose}
     >
       <div className="lightbox__panel" onClick={(e) => e.stopPropagation()}>
@@ -99,7 +99,7 @@ export function ProjectLightbox({
             type="button"
             className="lightbox__close"
             onClick={onClose}
-            aria-label="원화 보기 닫기"
+            aria-label="닫기"
           >
             CLOSE ×
           </button>

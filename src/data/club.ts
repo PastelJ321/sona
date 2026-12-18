@@ -1,18 +1,29 @@
-import { CREATOR_LIST } from './creators';
-import { PROJECTS } from './projects/registry';
+export interface ClubPillar {
+  num: string;
+  en: string;
+  ko: string;
+  body: string;
+  tone: 'imagine' | 'create' | 'share';
+}
 
 export const CLUB_INFO = {
   name: 'SONA',
   koreanName: '소나',
   affiliation: '양일고등학교 코딩동아리',
   domain: 'https://sona.quadraj.com',
-  shortLine: '양일고등학교 코딩동아리 소나. 부원들이 직접 만든 게임과 소프트웨어를 모아 전시합니다.',
+  headline: '상상을 코드로, 아이디어를 현실로.',
+  shortLine: '양일고등학교 코딩동아리 소나(SONA). 각자의 관심사와 아이디어를 게임과 소프트웨어로 만들어 공유합니다.',
+  homeSummary:
+    '양일고등학교 코딩동아리 소나(SONA)는 프로그래밍을 통해 각자의 관심사와 아이디어를 실제로 작동하는 게임과 소프트웨어로 만들어 나가는 동아리입니다.',
+  aboutLead: '양일고등학교 코딩동아리 소나(SONA)입니다.',
   aboutParagraphs: [
-    '양일고등학교 코딩동아리 소나(SONA)는 부원들이 스스로 기획하고 코드로 완성한 웹게임과 소프트웨어를 한곳에 모아 공유하는 디지털 전시 공간입니다.',
-    '개별 작품은 제작자의 원본 주소에서 그대로 실행되며, 소나는 각 작업의 개성과 기록을 오래 남기는 아카이브 역할을 맡습니다. 새로운 작품이 완성될 때마다 연도와 제작자 정보와 함께 이어서 등록합니다.',
+    '소나는 프로그래밍을 통해 각자의 관심사와 아이디어를 실제로 작동하는 작품으로 만들어 나가는 동아리입니다. 게임부터 소프트웨어까지, 서로 다른 관심에서 출발한 다양한 프로젝트를 만나볼 수 있습니다.',
+    '이곳에서는 소나 부원들이 만든 작품을 소개하고 그 결과를 함께 나눕니다.',
   ],
+  creatorsNote:
+    '현재 전시에 작품을 공개한 부원들과 각자의 프로젝트입니다.',
   integrityNotice:
-    '소나 부원들의 작업물을 모아 두는 동아리 전시 사이트이며, 양일고등학교 공식 행정 홈페이지가 아닙니다.',
+    '소나 부원들의 작품을 소개하는 동아리 사이트이며, 양일고등학교 공식 행정 홈페이지가 아닙니다.',
   hostPartner: {
     name: 'QuadraJ',
     url: 'https://quadraj.com/',
@@ -21,16 +32,26 @@ export const CLUB_INFO = {
   },
 } as const;
 
-export function getClubFacts(): { label: string; value: string }[] {
-  const workCount = PROJECTS.length;
-  const creatorSummary = CREATOR_LIST.map((c) => c.displayName).join(', ');
-  const workSummary = PROJECTS.map((p) => `${p.shortTitle}(${p.creatorDisplay})`).join(' · ');
-
-  return [
-    { label: '동아리', value: '양일고등학교 코딩동아리 SONA' },
-    { label: '등록 작품 수', value: `${workCount}개 작품 (2026)` },
-    { label: '참여 제작자', value: creatorSummary },
-    { label: '전시 목록', value: workSummary },
-    { label: '주소', value: 'sona.quadraj.com' },
-  ];
-}
+export const CLUB_PILLARS: readonly ClubPillar[] = [
+  {
+    num: '01',
+    en: 'IMAGINE',
+    ko: '상상하다',
+    body: '관심 있는 분야에서 아이디어를 발견하고, 만들고 싶은 것을 구체화합니다.',
+    tone: 'imagine',
+  },
+  {
+    num: '02',
+    en: 'CREATE',
+    ko: '만들다',
+    body: '프로그래밍을 활용해 아이디어를 실제로 작동하는 게임과 소프트웨어로 발전시킵니다.',
+    tone: 'create',
+  },
+  {
+    num: '03',
+    en: 'SHARE',
+    ko: '나누다',
+    body: '완성된 작품과 새로운 시도를 소개하고, 서로 다른 창작의 결과를 함께 경험합니다.',
+    tone: 'share',
+  },
+] as const;

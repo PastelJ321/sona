@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { current, echo, sweep } from './Sweep';
-import { vertexShader, fragmentShader } from './optics';
+import { createGlassRibbonMaterial } from './GlassRibbonAssets';
 
 // Displacements live in arc-length coordinates. A fixed step keeps propagation
 // independent of screen refresh rate, tessellation and pointer sampling.
@@ -25,20 +25,7 @@ class Strand {
   ) {
     const geometry = sweep(secondary ? echo : current, segments);
     this.rest = new Float32Array(geometry.attributes.position.array);
-    this.mesh = new T.Mesh(
-      geometry,
-      new T.ShaderMaterial({
-        vertexShader,
-        fragmentShader,
-        uniforms: {
-          resolution: { value: new T.Vector2() },
-          transmission: { value: 0 },
-          backdrop: { value: null },
-          secondary: { value: +secondary },
-          mirrorPass: { value: 0 },
-        },
-      }),
-    );
+    this.mesh = new T.Mesh(geometry, createGlassRibbonMaterial({ secondary, cutout: 0 }));
     this.mesh.frustumCulled = false;
   }
   resize(segments: number) {
