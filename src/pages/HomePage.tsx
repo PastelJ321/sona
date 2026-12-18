@@ -45,7 +45,16 @@ export function HomePage({
   const forceFallback = params.get('fallback') === '1' || viewport.prefersReducedMotion;
   const showPerfHud = params.get('perf') === '1';
 
-  const featuredProjects = useMemo(() => getFeaturedProjects(4, PROJECTS), []);
+  const editions = useMemo(() => getFeaturedProjects(PROJECTS.length, PROJECTS), []);
+  const [edition, setEdition] = useState(Math.max(0, Math.ceil(editions.length / 4) - 1));
+  const featuredProjects = useMemo(
+    () => editions.slice(edition * 4, edition * 4 + 4),
+    [edition, editions],
+  );
+  const moreProjects = useMemo(
+    () => PROJECTS.filter((p) => !featuredProjects.includes(p)),
+    [featuredProjects],
+  );
 
   // Keep independent folds open across viewport changes.
   const [openBoxIds, setOpenBoxIds] = useState<string[]>(() => []);
@@ -260,10 +269,10 @@ export function HomePage({
         >
           <div className="hero-current__stage" aria-hidden="true">
             <picture>
-              <source media="(max-aspect-ratio: 3/5)" srcSet="/assets/print/phone.webp" />
-              <source media="(max-aspect-ratio: 1/1)" srcSet="/assets/print/tablet.webp" />
-              <source media="(min-aspect-ratio: 19/10)" srcSet="/assets/print/wide.webp" />
-              <img fetchPriority="high" src="/assets/print/scene.webp" alt="" />
+              <source media="(max-aspect-ratio: 3/5)" srcSet="/assets/print/phone.webp?v=2" />
+              <source media="(max-aspect-ratio: 1/1)" srcSet="/assets/print/tablet.webp?v=2" />
+              <source media="(min-aspect-ratio: 19/10)" srcSet="/assets/print/wide.webp?v=2" />
+              <img fetchPriority="high" src="/assets/print/scene.webp?v=2" alt="" />
             </picture>
             {!webglFailed && !forceFallback && (
               <canvas ref={canvasRef} className="hero-current__canvas" />
@@ -344,11 +353,30 @@ export function HomePage({
 
             <div className="act-section-head__right">
               <button type="button" className="btn btn--paper-outline mono" onClick={toggleAllBoxes}>
-                {allBoxesOpen ? '모든 전시물 접기 −' : '모든 전시물 펼치기 +'}
+                {allBoxesOpen ? '이 묶음 접기 −' : '이 묶음 펼치기 +'}
               </button>
             </div>
           </div>
 
+          {editions.length > 4 && (
+            <div className="edition-tabs exhibition-tabs" role="group" aria-label="전시 묶음">
+              {editions
+                .filter((_, i) => i % 4 === 0)
+                .map((first, i) => (
+                  <button
+                    type="button"
+                    key={first.id}
+                    aria-pressed={edition === i}
+                    onClick={() => {
+                      setEdition(i);
+                      setOpenBoxIds([]);
+                    }}
+                  >
+                    {first.indexLabel} — {editions[Math.min(i * 4 + 3, editions.length - 1)].indexLabel}
+                  </button>
+                ))}
+            </div>
+          )}
           <div className="paper-exhibition-grid">
             {featuredProjects.map((project) => (
               <PaperExhibitionBox
@@ -380,21 +408,20 @@ export function HomePage({
               <KineticCollageHeading
                 id="home-collection-heading"
                 as="h2"
-                text="전체 작품 모아보기"
+                text="다른 작품 둘러보기"
                 variant="sliced"
               />
             </div>
 
             <div className="act-section-head__right">
-              <p>
-                분야별로 가볍게 골라 보거나, 전체 아카이브에서 검색·제작자 필터·목록 보기로 확장 탐색할
-                수 있습니다.
-              </p>
+              <p>전체 작품 기록에서 제작자와 공개 상태로 찾아보세요.</p>
             </div>
           </div>
 
           <ArchiveIndex
+            key={edition}
             compact
+            sourceProjects={moreProjects.length ? moreProjects : PROJECTS}
             sharedSlug={null}
             onOpenProject={(slug, opts) => onNavigate(`/works/${slug}`, opts)}
             onOpenFullArchive={() => onNavigate('/archive')}

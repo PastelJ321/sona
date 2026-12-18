@@ -22,6 +22,13 @@ interface ArchiveIndexProps {
 
 type LayoutMode = 'exhibition' | 'editorial';
 
+const phases = {
+  all: '전체 상태',
+  public: '공개',
+  development: '개발 중',
+  prototype: '미완성 프로토타입',
+};
+type Phase = keyof typeof phases;
 const SORT_OPTIONS: { value: ArchiveSortOption; label: string }[] = [
   { value: 'featured', label: '추천 전시순' },
   { value: 'newest', label: '최신순' },
@@ -39,7 +46,9 @@ function parseInitialParams(searchStr?: string) {
   const year: 'all' | number = yearRaw && /^\d{4}$/.test(yearRaw) ? Number(yearRaw) : 'all';
   const sort = (params.get('sort') as ArchiveSortOption) || 'featured';
   const view: LayoutMode = params.get('view') === 'editorial' ? 'editorial' : 'exhibition';
-  return { q, cat, creator, year, sort, view };
+  const value = params.get('phase') as Phase;
+  const phase: Phase = Object.keys(phases).includes(value) ? value : 'all';
+  return { q, phase, cat, creator, year, sort, view };
 }
 
 /**
@@ -64,6 +73,7 @@ export function ArchiveIndex({
   const initial = useMemo(() => parseInitialParams(searchQueryString), [searchQueryString]);
 
   const [search, setSearch] = useState(initial.q);
+  const [phase, setPhase] = useState<Phase>(initial.phase);
   const [category, setCategory] = useState<'all' | ProjectCategory>(initial.cat);
   const [creatorId, setCreatorId] = useState<string>(initial.creator);
   const [year, setYear] = useState<'all' | number>(initial.year);
@@ -97,6 +107,7 @@ export function ArchiveIndex({
     if (fixture) next.set('fixture', fixture);
     if (reduced) next.set('reduced', reduced);
     if (search.trim()) next.set('q', search.trim());
+    if (phase !== 'all') next.set('phase', phase);
     if (category !== 'all') next.set('cat', category);
     if (creatorId !== 'all') next.set('creator', creatorId);
     if (year !== 'all') next.set('year', String(year));
@@ -108,7 +119,7 @@ export function ArchiveIndex({
     if (qs !== currentQs) {
       onSyncSearchParams(qs);
     }
-  }, [compact, onSyncSearchParams, search, category, creatorId, year, sort, layoutMode]);
+  }, [compact, onSyncSearchParams, search, phase, category, creatorId, year, sort, layoutMode]);
 
   const facets = useMemo(() => getRegistryFacets(sourceProjects), [sourceProjects]);
 
@@ -117,6 +128,7 @@ export function ArchiveIndex({
       filterAndSortProjects(
         {
           search,
+          phase,
           category,
           creatorId,
           year,
@@ -124,7 +136,7 @@ export function ArchiveIndex({
         },
         sourceProjects,
       ),
-    [search, category, creatorId, year, sort, sourceProjects],
+    [search, phase, category, creatorId, year, sort, sourceProjects],
   );
 
   // Play FLIP rearrangement animations synchronously after filtered/sorted layout commits
@@ -138,7 +150,7 @@ export function ArchiveIndex({
 
     itemNodesRef.current.forEach((node, id) => {
       const first = prevRects.get(id);
-      node.getAnimations().forEach(a=>a.cancel());
+      node.getAnimations().forEach((a) => a.cancel());
       if (!node.isConnected) return;
       const last = node.getBoundingClientRect();
 
@@ -183,6 +195,7 @@ export function ArchiveIndex({
 
   const hasActiveFilters =
     search.trim().length > 0 ||
+    phase !== 'all' ||
     category !== 'all' ||
     creatorId !== 'all' ||
     year !== 'all' ||
@@ -191,6 +204,7 @@ export function ArchiveIndex({
   const resetAllFilters = () => {
     capturePositionsForFlip();
     setSearch('');
+    setPhase('all');
     setCategory('all');
     setCreatorId('all');
     setYear('all');
@@ -292,6 +306,20 @@ export function ArchiveIndex({
             ))}
           </div>
 
+          {!compact && (
+            <div className="edition-tabs" role="group" aria-label="작품 상태">
+              {(Object.keys(phases) as Phase[]).map((key) => (
+                <button
+                  type="button"
+                  key={key}
+                  aria-pressed={phase === key}
+                  onClick={() => updateWithFlip(() => setPhase(key))}
+                >
+                  {phases[key]}
+                </button>
+              ))}
+            </div>
+          )}
           {!compact && facets.creators.length > 0 && (
             <div className="archive-filter-group" role="group" aria-label="제작자 필터">
               <span className="archive-filter-group__label mono">CREATOR</span>
@@ -345,8 +373,11 @@ export function ArchiveIndex({
 
         <div className="archive-status-strip mono" aria-live="polite">
           <span>
-            SHOWING <strong>{String(filtered.length).padStart(2, '0')}</strong> OF{' '}
-            {String(sourceProjects.length).padStart(2, '0')} WORKS
+            SHOWING{' '}
+            <strong>
+              {String(compact ? Math.min(4, filtered.length) : filtered.length).padStart(2, '0')}
+            </strong>{' '}
+            OF {String(sourceProjects.length).padStart(2, '0')} WORKS
           </span>
           {hasActiveFilters && (
             <button type="button" className="archive-reset-btn" onClick={resetAllFilters}>
@@ -370,9 +401,10 @@ export function ArchiveIndex({
       ) : layoutMode === 'exhibition' ? (
         /* EXHIBITION VIEW: Asymmetric Paper Poster & Collage Cards with FLIP Rearrangement */
         <div className={`archive-poster-grid ${compact ? 'is-compact' : ''}`}>
-          {filtered.map((project, idx) => {
+          {(compact ? filtered.slice(0, 4) : filtered).map((project, idx) => {
             const { palette, paperTreatment, typography } = project.presentation;
-            const coverSrc = project.artwork?.posterSrc ?? project.artwork?.coverSrc ?? project.screenshots[0]?.src;
+            const coverSrc =
+              project.artwork?.posterSrc ?? project.artwork?.coverSrc ?? project.screenshots[0]?.src;
             const coverAlt = project.artwork?.coverAlt ?? project.screenshots[0]?.alt ?? project.title;
             const safeUrl = isSafeExternalUrl(project.externalUrl) ? project.externalUrl : '#';
             const isWide = !compact && filtered.length % 2 === 1 && idx === 0;
@@ -401,7 +433,9 @@ export function ArchiveIndex({
               >
                 <div className="poster-card__pin mono">
                   <span>{project.indexLabel}</span>
-                  <span>{project.category}</span>
+                  <span>
+                    {project.category} · {phases[project.phase]}
+                  </span>
                   <span>{project.year}</span>
                 </div>
 
@@ -425,7 +459,9 @@ export function ArchiveIndex({
                         decoding="async"
                         className="poster-card__img"
                       />
-                      <span className="poster-card__stamp mono" hidden={!!project.artwork?.posterSrc}>{typography.stampLabel}</span>
+                      <span className="poster-card__stamp mono" hidden={!!project.artwork?.posterSrc}>
+                        {typography.stampLabel}
+                      </span>
                     </>
                   ) : (
                     <PaperPosterFallback project={project} compact />
@@ -480,7 +516,8 @@ export function ArchiveIndex({
               const isFocused = activePreview?.id === project.id;
               const { palette } = project.presentation;
               const safeUrl = isSafeExternalUrl(project.externalUrl) ? project.externalUrl : '#';
-              const coverSrc = project.artwork?.posterSrc ?? project.artwork?.coverSrc ?? project.screenshots[0]?.src;
+              const coverSrc =
+                project.artwork?.posterSrc ?? project.artwork?.coverSrc ?? project.screenshots[0]?.src;
 
               return (
                 <li
@@ -492,7 +529,9 @@ export function ArchiveIndex({
                 >
                   <div className="archive-ledger-row__meta mono">
                     <span className="archive-ledger-row__idx">{project.indexLabel}</span>
-                    <span>{project.category}</span>
+                    <span>
+                      {project.category} · {phases[project.phase]}
+                    </span>
                     <span>·</span>
                     <span>{project.creatorDisplay}</span>
                     <span className="archive-ledger-row__year">{project.year}</span>
@@ -574,9 +613,7 @@ export function ArchiveIndex({
                       ? { viewTransitionName: `project-plate-${activePreview.slug}` }
                       : undefined
                   }
-                  onClick={() =>
-                    onOpenProject(activePreview.slug, { sharedSlug: activePreview.slug })
-                  }
+                  onClick={() => onOpenProject(activePreview.slug, { sharedSlug: activePreview.slug })}
                   aria-label={`${activePreview.title} 상세 전시로 이동`}
                 >
                   {activePreview.artwork?.coverSrc || activePreview.screenshots[0]?.src ? (
@@ -602,7 +639,7 @@ export function ArchiveIndex({
 
       {compact && onOpenFullArchive && (
         <div className="archive-compact-cta">
-          <p className="mono">새 작품이 등록되면 아카이브와 제작자 목록에 자동으로 이어집니다.</p>
+          <p className="mono">{PROJECTS.length} WORKS</p>
           <button type="button" className="btn btn--paper-ink" onClick={onOpenFullArchive}>
             <span>전체 작품 검색·필터 열기</span>
             <span aria-hidden="true">→</span>

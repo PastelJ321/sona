@@ -17,6 +17,7 @@ export const timeThiefEntry: ProjectDefinition = {
   categoryEn: 'ENDLESS RUNNER',
   tags: ['웹게임', '픽셀아트', '엔드리스 러너', '타임 어택'],
   year: 2026,
+  phase: 'public',
   status: '공개 · v1.2.0',
   tagline: '10초 카운트다운 안에서 시계를 모으고 시간도둑을 쫓는 3레인 픽셀 러너.',
   description:

@@ -55,6 +55,7 @@ export function ExpandingTypeBanner({ projects, onOpenProject }: ExpandingTypeBa
   const p0 = pick(0);
   const p1 = pick(1);
   const p2 = pick(2);
+  const insert = projects[3];
 
   const renderAperture = (project: ProjectRecord | undefined, shapeClass: string) => {
     if (!project) return null;
@@ -94,6 +95,19 @@ export function ExpandingTypeBanner({ projects, onOpenProject }: ExpandingTypeBa
         {renderAperture(p2, 'inline-type-aperture--ticket')}
         <span className="expanding-type-word">전시실.</span>
       </p>
+      {insert?.artwork?.posterSrc && (
+        <button
+          type="button"
+          className="folio-insert"
+          onClick={() => onOpenProject(insert.slug)}
+          aria-label={insert.title + ' 상세 전시 보기'}
+        >
+          <img src={insert.artwork.posterSrc} alt="" loading="lazy" />
+          <span className="mono">
+            {insert.indexLabel} / {insert.title} ↗
+          </span>
+        </button>
+      )}
     </div>
   );
 }

@@ -591,6 +591,7 @@ function ProjectExhibitionView({
                     <span>{item.creatorDisplay}</span>
                   </div>
                   <strong>{item.title}</strong>
+                  {item.phase === 'prototype' && <span>미완성 프로토타입</span>}
                   <p>{item.tagline}</p>
                   <span className="detail-related-card__go mono">전시 보기 →</span>
                 </button>

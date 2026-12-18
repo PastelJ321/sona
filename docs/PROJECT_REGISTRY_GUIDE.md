@@ -19,7 +19,8 @@ src/data/
         ├── seojun-arcade.ts
         ├── asterism-write.ts
         ├── time-thief.ts
-        └── dead-hide.ts
+        ├── dead-hide.ts
+        └── winter-games.ts
 ```
 
 ---
@@ -38,7 +39,7 @@ src/data/
 }),
 ```
 
-- 공개 동의를 확인한 학년·반을 `classLabel`에 입력합니다. `defineCreator`가 학년·반과 이름을 합쳐 `displayName`을 만듭니다. 동명이인은 각자 다른 `id`를 사용합니다.
+- 공개 동의를 확인한 학년·반을 `classLabel`에 입력합니다. 학년만 확인되면 `2학년`처럼 학년만 입력합니다. `defineCreator`가 학년·반과 이름을 합쳐 `displayName`을 만듭니다. 동명이인은 각자 다른 `id`를 사용합니다.
 - 확인되지 않은 가상의 프로필·연락처·사진은 추가하지 않습니다.
 
 ---
@@ -54,7 +55,8 @@ src/data/
 ### Step 2. 작품 엔트리 작성 (`src/data/projects/entries/<slug>.ts`)
 `ProjectDefinition` 스키마에 맞춰 새 파일을 작성합니다.
 
-- **필수 항목**: `id`, `slug`, `title`, `shortTitle`, `englishTitle`, `creatorIds`, `creatorRole`, `authorship`, `authorshipLabel`, `category`, `categoryEn`, `tags`, `year`, `status`, `tagline`, `externalUrl`, `externalLabel`, `featured`, `presentation`
+- **필수 항목**: `id`, `slug`, `title`, `shortTitle`, `englishTitle`, `creatorIds`, `creatorRole`, `authorship`, `authorshipLabel`, `category`, `categoryEn`, `tags`, `year`, `phase`, `status`, `tagline`, `externalUrl`, `externalLabel`, `featured`, `presentation`
+- 아카이브 분류에는 `phase`를 사용합니다. 공개는 `public`, 개발 중은 `development`, 프로토타입은 `prototype`입니다. 개발 중단 여부와 버전 등은 `status`에 적습니다.
 - **선택 항목**: `publishedAt`, `description`, `extendedDescription`, `hostingNotice`, `repositoryUrl`, `secondaryLinks`, `artwork`, `screenshots`, `controls`, `deviceSupport`, `highlights`, `subItems`, `formatIcons`, `honestNotes`, `featuredOrder`, `relatedSlugs`, `contentSections`
 
 ### Step 3. 레지스트리 배열에 추가 (`src/data/projects/registry.ts`)
@@ -83,7 +85,7 @@ src/data/
 ## 5. 외부 링크 · Featured · 검증 규칙
 
 - **외부 호스팅 정책**: 개별 게임·앱은 원본 주소(`https://` 또는 `http://`)에서 실행되며 `target="_blank" rel="noopener noreferrer"`로 연결합니다. 무료 Render 서버처럼 콜드 스타트가 있는 경우 `hostingNotice`에 짧고 정직하게 안내합니다.
-- **Featured 설정**: 홈 Act III는 `featured: true` 작품을 `featuredOrder` 오름차순으로 최대 4개(기본값) 노출하며, 모든 작품은 `/archive`(및 `/works`)에서 탐색할 수 있습니다.
+- **Featured 설정**: 홈 Act III는 `featured: true` 작품을 `featuredOrder` 오름차순으로 네 편씩 묶어 마지막 묶음부터 보여 주며, 모든 작품은 `/archive`(및 `/works`)에서 탐색할 수 있습니다.
 - **등록 후 검증**:
   ```bash
   npm run typecheck

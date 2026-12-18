@@ -76,14 +76,21 @@ float hash12(vec2 p) {
   return fract((p3.x + p3.y) * p3.z);
 }
 
-// Gentle underwater caustic light web (procedural sunlit pool refraction pattern)
-float sunlitCausticWeb(vec2 p, float t) {
-  p += .52*vec2(sin(p.y*1.9+t*.4),cos(p.x*1.7-t*.25));
-  p += .16*vec2(sin(p.y*3.1+p.x*2.+t*.37),cos(p.x*3.7-p.y*2.4+t*.5));
-  float a=sin(2.8*p.x+t*.31)+.7*cos(p.y*3.4-.3*t);
-  float b=sin(3.*p.y-t*.41)+.62*cos(p.x*3.6+.36*t);
-  float d=abs(a*b-.32);
-  return .13*exp(-d*3.)+.56*exp(-d*24.);
+// Crossing capillary waves focus light where neighbouring rays converge.
+// J approximates the Jacobian of the refracted ray footprint on the bed.
+float bedLight(vec2 p,float t,float depth) {
+  vec2 drift=vec2(sin(dot(p,vec2(.94,.63))+.24*t),cos(dot(p,vec2(-.48,1.1))-.31*t));
+  p+=.39*drift;
+  vec4 phase=vec4(dot(p,vec2(3.8,1.7)),dot(p,vec2(-1.6,4.2)),
+                  dot(p,vec2(5.1,-3.3)),dot(p,vec2(1.8,7.7)))+
+             t*vec4(.71,-.57,-.86,1.14);
+  vec4 curve=cos(phase)*vec4(.72,.68,.39,.23)*depth;
+  float xx=1.-dot(curve,vec4(.83,.13,.705,.052));
+  float zz=1.-dot(curve,vec4(.17,.87,.295,.948));
+  float xz=dot(curve,vec4(.373,-.333,-.456,.222));
+  float area=abs(xx*zz-xz*xz);
+  float spread=.048+min(.35,.58*fwidth(area));
+  return (.055+.037*drift.x)*spread/(area*area+spread*spread);
 }
 
 vec3 sampleReflSoft(vec2 uv) {
@@ -103,23 +110,24 @@ void main() {
   float slope = length(vec2(dx, dz));
 
   // Calm multi-scale sunlit water normals
-  float macroX = cos(vWorldPos.x * 0.34 + u_time * 0.36) * 0.009;
-  float macroZ = sin(vWorldPos.z * 0.30 - u_time * 0.29) * 0.009;
-
-  float nearMask = 1.0 - smoothstep(2.0, 14.0, length(vWorldPos.xz));
-  float microX =
-    (sin(vWorldPos.x * 3.2 + vWorldPos.z * 1.9 + u_time * 0.95) * 0.0055 +
-     cos(vWorldPos.x * 5.4 - vWorldPos.z * 3.8 - u_time * 0.72) * 0.0032) * (0.4 + 0.6 * nearMask);
-  float microZ =
-    (cos(vWorldPos.z * 3.0 - vWorldPos.x * 2.1 - u_time * 0.88) * 0.0055 +
-     sin(vWorldPos.z * 5.1 + vWorldPos.x * 3.4 + u_time * 0.68) * 0.0032) * (0.4 + 0.6 * nearMask);
-
-  microZ+=.018*sin(9.*vWorldPos.z+1.6*sin(vWorldPos.x*3.+u_time)+u_time)+.007*cos(20.*vWorldPos.z-vWorldPos.x*5.-u_time);
+  vec2 p=vWorldPos.xz;
+  float t=u_time;
+  vec2 swell=vec2(dot(p,vec2(.78,.49)),dot(p,vec2(-.43,1.34)))+t*vec2(.41,-.52);
+  vec2 warp=sin(swell);
+  vec2 slopeLarge=vec2(.78,.49)*cos(swell.x)*.018 + vec2(-.43,1.34)*cos(swell.y)*.014;
+  vec2 q=p+.21*warp.yx;
+  vec2 chop=vec2(.008,.014)*cos(dot(q,vec2(2.65,4.89))-.98*t)
+            +vec2(-.006,.011)*sin(dot(q,vec2(-4.31,8.2))+1.16*t);
+  float nearMask=1.-smoothstep(.018,.17,length(fwidth(p)));
+  chop+=nearMask*(.004+.003*warp.x)*vec2(
+    sin(dot(q,vec2(11.,-13.))+.91*t),
+    cos(dot(q,vec2(-8.,19.))-1.63*t)+.63*sin(dot(p,vec2(5.,28.))+2.04*t));
+  vec2 facets=slopeLarge+chop;
   float mesoGain = .94;
   vec3 N = normalize(vec3(
-    -(dx * mesoGain + macroX + microX),
+    -(dx * mesoGain + facets.x),
     1.0,
-    -(-dz * mesoGain + macroZ + microZ)
+    -(-dz * mesoGain + facets.y)
   ));
 
   vec3 V = normalize(cameraPosition - vWorldPos);
@@ -127,11 +135,11 @@ void main() {
 
   // Physical water Schlick Fresnel (F0 = 0.02) — clear luminous aqua water body + crisp mirror reflection!
   float fresnel = 0.02 + 0.98 * pow(1.0 - NdotV, 4.8);
-  float reflMix = clamp(0.24 + fresnel * 0.76, 0.24, 0.88);
+  float reflMix = clamp(0.13 + fresnel * 0.87, 0.13, 0.91);
 
   // 1. Planar 3D Reflection of Sunlit Sky & Sculpted Glass Ribbon (5-tap smooth filter)
   vec2 baseReflUv = (vReflClip.xy / max(0.0001, vReflClip.w)) * 0.5 + 0.5;
-  vec2 distort = vec2(N.x * .27, N.z * .83);
+  vec2 distort = vec2(N.x * .38, N.z * .72);
   vec2 reflUv = clamp(baseReflUv + distort, vec2(0.004), vec2(0.996));
 
   vec3 reflected;
@@ -154,9 +162,12 @@ void main() {
   waterBody = mix(waterBody, u_deep, smoothstep(0.42, 1.0, depthFactor) * 0.72);
 
   // Simulated refracted bright sunlight caustics dancing on a clean pale sand/chalk pool bed
-  vec2 bedUv = (vWorldPos.xz+refract(-V,N,.75).xz*.6)*1.34 + N.xz * 1.1;
-  float ambientCaustic = sunlitCausticWeb(bedUv, u_time) * (1.0 - depthFactor * 0.28) * 0.82;
-
+  float depth=.7+.34*depthFactor+.16*warp.x+.1*warp.y;
+  vec3 ray=refract(-V,N,.751);
+  vec2 bedUv=p+depth*(ray.xz/max(.35,-ray.y)-.34*u_sunDir.xz);
+  float ambientCaustic=bedLight(bedUv,t,depth)*nearMask*.49;
+  waterBody*=exp(-vec3(.76,.16,.055)*depth/max(.55,-ray.y));
+  waterBody+=vec3(.016,.082,.07)*(1.+.47*warp.y);
   // Dynamic PDE wave-crest caustics & crisp ripple wakes (Unseen Interactive Water sparkle!)
   float lap = cC.b;
   float waveCaustic = pow(clamp(-lap * 16.0 + slope * 1.65, 0.0, 1.0), 1.55) * 0.62;
@@ -173,7 +184,7 @@ void main() {
   // 3. Optical Composite (Clear Water Absorption + Crisp Sky/Ribbon Reflection)
   vec3 col = mix(waterBody, reflected, reflMix);
   col*=vec3(.84,.99,1.);
-  col*=1.-.22*exp(-.27*pow(abs(vWorldPos.z-.26),2.));
+  col*=1.-.12*exp(-.27*pow(abs(vWorldPos.z-.26),2.));
 
   // 4. Clean Sunlit Specular Sparkles
   vec3 H = normalize(normalize(u_sunDir) + V);

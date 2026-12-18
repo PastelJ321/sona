@@ -12,6 +12,12 @@
 2. **Asterism Write** — `2학년 2반 안성주` (`https://asterism.quadraj.com/`, QuadraJ 연계 · `1.0.0-rc.1`)
 3. **TIME THIEF · 시간도둑** — `2학년 7반 최예진` (`https://time-thief-uci2.onrender.com`, `v1.2.0`)
 4. **DEAD HIDE** — `2학년 7반 최예진` (`https://dead-hide-1.onrender.com/`, `v1.8.0`)
+5. [팍!빙수](https://snowbowl-bingsu-8dc029.gjmannn.chatgpt.site/) — `2학년 김은서` · 공개
+6. [Beat Factory](https://beat-factory.gjmannn.chatgpt.site/) — `2학년 김은서` · 공개
+7. [BEATLINE](https://neon-sekai-rhythm.gjmannn.chatgpt.site/) — `2학년 김은서` · 개발 중단 · 미완성 프로토타입
+8. [RIFT SHIFT](https://astral-three-1030.gjmannn.chatgpt.site/) — `2학년 김은서` · 개발 중단 · 미완성 프로토타입
+
+[전시 확장 화면과 검증 결과](docs/EXHIBITION_EXPANSION.md)
 
 ## 핵심 아키텍처
 

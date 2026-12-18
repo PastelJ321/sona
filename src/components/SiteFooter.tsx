@@ -92,7 +92,7 @@ export function SiteFooter({ onNavigate }: SiteFooterProps) {
             <div className="site-footer__col">
               <h2 className="site-footer__heading mono">WORKS</h2>
               <ul>
-                {PROJECTS.map((project) => (
+                {PROJECTS.slice(0,12).map((project) => (
                   <li key={project.id}>
                     <a
                       href={`/works/${project.slug}`}

@@ -118,7 +118,7 @@ export function PaperExhibitionBox({
       <div className="paper-exhibit__head">
         <div className="paper-exhibit__meta mono">
           <span className="paper-exhibit__index">{project.indexLabel}</span>
-          <span>{paperTreatment.boxLabel}</span>
+          <span>{paperTreatment.boxLabel.replace(/ · [0-9]+$/, '')}</span>
           <span className="paper-exhibit__creator">{project.creatorDisplay}</span>
         </div>
 
@@ -423,6 +423,7 @@ export function PaperExhibitionBox({
               className="paper-exhibit__clay"
             />
           </div>
+          {project.phase !== 'public' && <strong className="edition-status">{project.status}</strong>}
           <p className="paper-exhibit__tagline">{project.tagline}</p>
           {project.hostingNotice && (
             <p className="paper-exhibit__notice mono">{project.hostingNotice}</p>

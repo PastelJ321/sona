@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 172" preserveAspectRatio="none">
+<defs>
+<linearGradient id="edge"><stop stop-color="#114d9e"/><stop offset=".19" stop-color="#53c8ec"/><stop offset=".33" stop-color="#ff976c"/><stop offset=".58" stop-color="#f8e1c5"/><stop offset=".8" stop-color="#1f5ad1"/><stop offset="1" stop-color="#37d8da"/></linearGradient>
+<linearGradient id="glass" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".05" stop-color="#77c7e9"/><stop offset=".26" stop-color="#fcfdff" stop-opacity=".45"/><stop offset=".48" stop-color="#a8eef5" stop-opacity=".38"/><stop offset=".87" stop-color="#6c9edd"/><stop offset=".97" stop-color="#f4ffff"/><stop offset="1" stop-color="#145dc8"/></linearGradient>
+</defs>
+<path d="M-10 50C272 222 439 72 668 89S1082 143 1210 55Q1336 -27 1450 51L1450 77Q1340 14 1221 82C999 200 820 76 657 99S254 245 -10 103Z" fill="url(#glass)" stroke="url(#edge)" stroke-width="3"/>
+<path d="M-5 56C295 226 465 33 653 94S1090 180 1227 75Q1340 -8 1450 34V78C1308 -10 1284 149 1085 147C849 146 804 98 659 95S247 222 -5 86Z" fill="url(#edge)" opacity=".63"/>
+<path d="M-5 65C323 226 431 41 652 95S1080 181 1225 71Q1339 -9 1450 40" fill="none" stroke="#fff" stroke-width="4"/>
+</svg>

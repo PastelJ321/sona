@@ -1,0 +1,1517 @@
+{
+  "browser": "159.0.8154.110",
+  "duration": 61.007899999856946,
+  "frames": 3661,
+  "medianFPS": 59.880239520968516,
+  "p95": 16.700000000004366,
+  "severe": 0,
+  "longTasks": [],
+  "inputToNextRAF": [
+    16.699999999999818,
+    16.699999999999818,
+    16.69999999999891,
+    16.700000000000728,
+    16.700000000000728,
+    16.599999999998545,
+    16.599999999998545,
+    16.599999999998545,
+    16.60000000000582,
+    16.69999999999709,
+    16.69999999999709,
+    16.700000000004366,
+    16.69999999999709,
+    16.69999999999709,
+    16.700000000004366,
+    16.599999999998545
+  ],
+  "states": [
+    {
+      "fps": 59.88023952095874,
+      "frameMs": 16.699999999999818,
+      "p95": 16.700000000000273,
+      "variance": 0.002666666666667881,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.88023952095874,
+      "frameMs": 16.699999999999818,
+      "p95": 16.700000000000273,
+      "variance": 0.0026666666666719232,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.88023952095874,
+      "frameMs": 16.699999999999818,
+      "p95": 16.800000000000182,
+      "variance": 0.004069135802486661,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.88023952095874,
+      "frameMs": 16.699999999999818,
+      "p95": 16.700000000000728,
+      "variance": 0.0026666666666456474,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.88023952095874,
+      "frameMs": 16.699999999999818,
+      "p95": 16.799999999999272,
+      "variance": 0.005333333333299379,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.88023952095874,
+      "frameMs": 16.699999999999818,
+      "p95": 16.800000000000182,
+      "variance": 0.004444444444448487,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.880239520962,
+      "frameMs": 16.69999999999891,
+      "p95": 16.700000000000728,
+      "variance": 0.003555555555532919,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.880239520962,
+      "frameMs": 16.69999999999891,
+      "p95": 16.700000000000728,
+      "variance": 0.003624691358040286,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.880239520962,
+      "frameMs": 16.69999999999891,
+      "p95": 16.700000000000728,
+      "variance": 0.003111111111133747,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.880239520962,
+      "frameMs": 16.69999999999891,
+      "p95": 16.700000000000728,
+      "variance": 0.002735802469131634,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.880239520962,
+      "frameMs": 16.69999999999891,
+      "p95": 16.700000000000728,
+      "variance": 0.003111111111077157,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.880239520962,
+      "frameMs": 16.69999999999891,
+      "p95": 16.700000000000728,
+      "variance": 0.00311111111110141,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.880239520962,
+      "frameMs": 16.69999999999891,
+      "p95": 16.799999999999272,
+      "variance": 0.0035555555555652563,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.880239520962,
+      "frameMs": 16.69999999999891,
+      "p95": 16.700000000000728,
+      "variance": 0.0027358024691125915,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.880239520962,
+      "frameMs": 16.69999999999891,
+      "p95": 16.700000000000728,
+      "variance": 0.00266666666663487,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.88023952095548,
+      "frameMs": 16.700000000000728,
+      "p95": 16.799999999999272,
+      "variance": 0.0036246913580269885,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.88023952095548,
+      "frameMs": 16.700000000000728,
+      "p95": 16.700000000000728,
+      "variance": 0.0031111111111660848,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.88023952095548,
+      "frameMs": 16.700000000000728,
+      "p95": 16.700000000000728,
+      "variance": 0.0026666666667507443,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.880239520968516,
+      "frameMs": 16.69999999999709,
+      "p95": 16.700000000000728,
+      "variance": 0.00266666666655672,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.88023952095548,
+      "frameMs": 16.700000000000728,
+      "p95": 16.700000000000728,
+      "variance": 0.0022222222222222227,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.88023952095548,
+      "frameMs": 16.700000000000728,
+      "p95": 16.799999999999272,
+      "variance": 0.0035555555556137635,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.88023952095548,
+      "frameMs": 16.700000000000728,
+      "p95": 16.799999999999272,
+      "variance": 0.00622222222223516,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.880239520968516,
+      "frameMs": 16.69999999999709,
+      "p95": 16.700000000000728,
+      "variance": 0.0031802469134984677,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.880239520968516,
+      "frameMs": 16.69999999999709,
+      "p95": 16.700000000000728,
+      "variance": 0.002222222222141379,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.88023952095548,
+      "frameMs": 16.700000000000728,
+      "p95": 16.700000000000728,
+      "variance": 0.00311111111123076,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.88023952095548,
+      "frameMs": 16.700000000000728,
+      "p95": 16.700000000000728,
+      "variance": 0.0031802469136705766,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.88023952095548,
+      "frameMs": 16.700000000000728,
+      "p95": 16.700000000000728,
+      "variance": 0.003999999999964435,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.880239520968516,
+      "frameMs": 16.69999999999709,
+      "p95": 16.700000000000728,
+      "variance": 0.0036246913579623145,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.88023952095548,
+      "frameMs": 16.700000000000728,
+      "p95": 16.700000000000728,
+      "variance": 0.0026666666667345754,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.88023952095548,
+      "frameMs": 16.700000000000728,
+      "p95": 16.799999999999272,
+      "variance": 0.004000000000077611,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.880239520968516,
+      "frameMs": 16.69999999999709,
+      "p95": 16.700000000004366,
+      "variance": 0.0031111111111337478,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.880239520968516,
+      "frameMs": 16.69999999999709,
+      "p95": 16.80000000000291,
+      "variance": 0.0035555555557107753,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.880239520968516,
+      "frameMs": 16.69999999999709,
+      "p95": 16.799999999995634,
+      "variance": 0.0040691358024585,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.880239520968516,
+      "frameMs": 16.69999999999709,
+      "p95": 16.700000000004366,
+      "variance": 0.0031111111109882283,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.880239520968516,
+      "frameMs": 16.69999999999709,
+      "p95": 16.799999999995634,
+      "variance": 0.004888888888843617,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.880239520968516,
+      "frameMs": 16.69999999999709,
+      "p95": 16.80000000000291,
+      "variance": 0.0053333333335338256,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.880239520968516,
+      "frameMs": 16.69999999999709,
+      "p95": 16.799999999995634,
+      "variance": 0.0035555555555814257,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.880239520968516,
+      "frameMs": 16.69999999999709,
+      "p95": 16.799999999995634,
+      "variance": 0.0035555555553874007,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.880239520968516,
+      "frameMs": 16.69999999999709,
+      "p95": 16.700000000004366,
+      "variance": 0.0031111111110529036,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.880239520968516,
+      "frameMs": 16.69999999999709,
+      "p95": 16.80000000000291,
+      "variance": 0.004444444444606131,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.880239520968516,
+      "frameMs": 16.69999999999709,
+      "p95": 16.700000000004366,
+      "variance": 0.002291358024764801,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.880239520968516,
+      "frameMs": 16.69999999999709,
+      "p95": 16.700000000004366,
+      "variance": 0.002666666666556719,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.880239520968516,
+      "frameMs": 16.69999999999709,
+      "p95": 16.700000000004366,
+      "variance": 0.002666666666621394,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.880239520968516,
+      "frameMs": 16.69999999999709,
+      "p95": 16.80000000000291,
+      "variance": 0.004000000000174622,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.880239520968516,
+      "frameMs": 16.69999999999709,
+      "p95": 16.700000000004366,
+      "variance": 0.0031111111111499163,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.880239520968516,
+      "frameMs": 16.69999999999709,
+      "p95": 16.799999999995634,
+      "variance": 0.0036246913579946528,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.880239520968516,
+      "frameMs": 16.69999999999709,
+      "p95": 16.700000000004366,
+      "variance": 0.002666666666556719,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.880239520968516,
+      "frameMs": 16.69999999999709,
+      "p95": 16.700000000004366,
+      "variance": 0.0027358024691848098,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.880239520968516,
+      "frameMs": 16.69999999999709,
+      "p95": 16.700000000004366,
+      "variance": 0.002735802469152472,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.880239520968516,
+      "frameMs": 16.69999999999709,
+      "p95": 16.700000000004366,
+      "variance": 0.003180246913498469,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.880239520968516,
+      "frameMs": 16.69999999999709,
+      "p95": 16.80000000000291,
+      "variance": 0.003999999999980597,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.880239520968516,
+      "frameMs": 16.69999999999709,
+      "p95": 16.80000000000291,
+      "variance": 0.004069135802620187,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.880239520968516,
+      "frameMs": 16.69999999999709,
+      "p95": 16.700000000004366,
+      "variance": 0.0022222222222868975,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.880239520968516,
+      "frameMs": 16.69999999999709,
+      "p95": 16.799999999995634,
+      "variance": 0.0035555555554197377,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.880239520968516,
+      "frameMs": 16.69999999999709,
+      "p95": 16.700000000004366,
+      "variance": 0.002666666666621394,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.880239520968516,
+      "frameMs": 16.69999999999709,
+      "p95": 16.700000000004366,
+      "variance": 0.002735802469260986,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.880239520968516,
+      "frameMs": 16.69999999999709,
+      "p95": 16.700000000004366,
+      "variance": 0.0031111111112469285,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.880239520968516,
+      "frameMs": 16.69999999999709,
+      "p95": 16.700000000004366,
+      "variance": 0.00273580246906696,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.880239520968516,
+      "frameMs": 16.69999999999709,
+      "p95": 16.700000000004366,
+      "variance": 0.002666666666492044,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.880239520968516,
+      "frameMs": 16.69999999999709,
+      "p95": 16.799999999995634,
+      "variance": 0.004888888888746606,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.880239520968516,
+      "frameMs": 16.69999999999709,
+      "p95": 16.700000000004366,
+      "variance": 0.003920987654432518,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    },
+    {
+      "fps": 59.880239520968516,
+      "frameMs": 16.69999999999709,
+      "p95": 16.700000000004366,
+      "variance": 0.003180246913454631,
+      "longTasks": 0,
+      "severe": 0,
+      "losses": 0,
+      "drawCalls": 11,
+      "triangles": 94140,
+      "qualityTier": "high",
+      "dpr": 1.7899170998884062,
+      "pixels": 3098304,
+      "reflectionSize": [
+        921,
+        640
+      ],
+      "transmissionSize": [
+        1118,
+        777
+      ],
+      "textures": 5,
+      "geometries": 5
+    }
+  ]
+}

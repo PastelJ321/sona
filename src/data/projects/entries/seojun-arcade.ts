@@ -17,6 +17,7 @@ export const seojunArcadeEntry: ProjectDefinition = {
   categoryEn: 'WEB GAMES',
   tags: ['웹게임', '클리커', '시뮬레이션', 'PWA'],
   year: 2026,
+  phase: 'public',
   status: '운영 중',
   tagline: '브라우저에서 바로 여는 웹게임 두 편 모음.',
   description:

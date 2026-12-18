@@ -65,7 +65,8 @@ export function generateScalabilityFixtures(count: number): ProjectRecord[] {
       categoryEn: 'FIXTURE',
       tags: ['픽스처', `시리즈${(i % 5) + 1}`, isNoImage ? '텍스트전시' : '이미지전시'],
       year: 2026 - (i % 3),
-      status: '테스트',
+      phase: 'public',
+  status: '테스트',
       tagline: `확장성 검증용 샘플 작품 ${idx}번입니다.`,
       description: isNoDesc
         ? undefined

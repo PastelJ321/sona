@@ -1,7 +1,7 @@
 import { chromium, firefox, webkit } from 'playwright';
 export const engine = process.env.ENGINE || 'chrome';
 export const base = process.env.BASE || 'http://127.0.0.1:4173';
-export const out = 'docs/verification-4-1/';
+export const out = 'docs/expansion/';
 export const launch = () =>
   engine === 'chrome'
     ? chromium.launch({ channel: 'chrome' })

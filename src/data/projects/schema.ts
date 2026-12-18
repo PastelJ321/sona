@@ -163,6 +163,7 @@ export interface ProjectDefinition {
   tags: string[];
   year: number;
   publishedAt?: string;
+  phase: 'public' | 'development' | 'prototype';
   status: string;
   tagline: string;
   description?: string;

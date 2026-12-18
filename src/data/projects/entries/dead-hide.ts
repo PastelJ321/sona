@@ -17,6 +17,7 @@ export const deadHideEntry: ProjectDefinition = {
   categoryEn: 'STEALTH DEDUCTION',
   tags: ['웹게임', '추리', '잠입 호러', '2D 탑다운'],
   year: 2026,
+  phase: 'public',
   status: '공개 · v1.8.0',
   tagline: '숨어라. 그것이 확인하기 전에. 괴이의 탐색 경로를 추리하는 2D 잠입 생존 게임.',
   description:

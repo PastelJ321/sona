@@ -35,8 +35,8 @@ try {
   await center(q('.act-bridge'));
   await frame('bridge');
   for (const [n, i] of [
-    ['01-02', 0],
-    ['03-04', 2],
+    ['05-06', 0],
+    ['07-08', 2],
   ]) {
     const pair = p.locator('.paper-exhibit');
     await center(pair.nth(i));
@@ -58,7 +58,16 @@ try {
   await go('/about');
   await frame('about');
   await brand('about');
-  for (const slug of ['seojun-arcade', 'asterism-write', 'time-thief', 'dead-hide']) {
+  for (const slug of [
+    'seojun-arcade',
+    'asterism-write',
+    'time-thief',
+    'dead-hide',
+    'bingsu',
+    'beat-factory',
+    'beatline',
+    'rift-shift',
+  ]) {
     await go('/works/' + slug, '.work-detail');
     await frame(slug);
     if (slug === 'time-thief') await brand('detail');

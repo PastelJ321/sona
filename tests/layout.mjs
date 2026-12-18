@@ -37,7 +37,16 @@ try {
     '/',
     '/archive',
     '/about',
-    ...['seojun-arcade', 'asterism-write', 'time-thief', 'dead-hide'].map((s) => '/works/' + s),
+    ...[
+      'seojun-arcade',
+      'asterism-write',
+      'time-thief',
+      'dead-hide',
+      'bingsu',
+      'beat-factory',
+      'beatline',
+      'rift-shift',
+    ].map((s) => '/works/' + s),
   ]) {
     await p.goto(base + path);
     await p.waitForSelector('main h1', { state: 'attached' });
@@ -53,7 +62,7 @@ try {
         if (document.documentElement.scrollWidth > innerWidth + 1)
           errors.push('overflow ' + document.documentElement.scrollWidth);
         const selectors =
-          'main h1, .site-nav__link, .glass-index-trigger,.hero-enter, .work-detail-actions a, .paper-exhibit__actions .btn, .paper-exhibit__toggle, .paper-chip, .print-plate, .paper-stage, .site-footer__cutout-wordmark, .glass-search-box, .archive-view-toggle, .detail-gallery, .clay-tray__tokens, .poster-card__media';
+          'main h1, .edition-tabs button, .site-nav__link, .glass-index-trigger,.hero-enter, .work-detail-actions a, .paper-exhibit__actions .btn, .paper-exhibit__toggle, .paper-chip, .print-plate, .paper-stage, .site-footer__cutout-wordmark, .glass-search-box, .archive-view-toggle, .detail-gallery, .clay-tray__tokens, .poster-card__media';
         for (const el of document.querySelectorAll(selectors)) {
           const r = el.getBoundingClientRect();
           if (!r.width || el.classList.contains('sr-only')) continue;
@@ -66,15 +75,25 @@ try {
           'seojun-arcade': '2학년 7반 염서준',
           'asterism-write': '2학년 2반 안성주',
           'time-thief': '2학년 7반 최예진',
+          bingsu: '2학년 김은서',
+          'beat-factory': '2학년 김은서',
+          beatline: '2학년 김은서',
+          'rift-shift': '2학년 김은서',
           'dead-hide': '2학년 7반 최예진',
         };
-        const creditSelector = {
-          '/': '.paper-exhibit__creator',
-          '/archive': '.poster-card__creator',
-          '/about': '.creator-slip__name',
-        }[location.pathname] ?? '.work-detail-creator-card strong';
+        const creditSelector =
+          {
+            '/': '.paper-exhibit__creator',
+            '/archive': '.poster-card__creator',
+            '/about': '.creator-slip__name',
+          }[location.pathname] ?? '.work-detail-creator-card strong';
         const wanted = credits[location.pathname.split('/').pop()];
-        const expected = wanted ? [wanted] : [...new Set(Object.values(credits))];
+        const expected =
+          location.pathname === '/'
+            ? [credits.bingsu]
+            : wanted
+              ? [wanted]
+              : [...new Set(Object.values(credits))];
         const visible = [...document.querySelectorAll(creditSelector)]
           .filter((el) => el.getBoundingClientRect().width && el.scrollWidth <= el.clientWidth + 1)
           .map((el) => el.innerText.trim());

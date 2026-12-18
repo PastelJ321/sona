@@ -1,7 +1,7 @@
 export interface CreatorEntry {
   id: string;
   name: string;
-  classLabel: `${number}학년 ${number}반`;
+  classLabel: `${number}학년` | `${number}학년 ${number}반`;
   displayName: string;
   affiliation: string;
   roleNote?: string;
@@ -12,6 +12,13 @@ function defineCreator(entry: Omit<CreatorEntry, 'displayName'>): CreatorEntry {
 }
 
 export const CREATORS: Record<string, CreatorEntry> = {
+  'kim-eunseo': defineCreator({
+    id: 'kim-eunseo',
+    name: '김은서',
+    classLabel: '2학년',
+    affiliation: '양일고등학교 코딩동아리 SONA',
+    roleNote: '게임 제작',
+  }),
   'yeom-seojun': defineCreator({
     id: 'yeom-seojun',
     name: '염서준',

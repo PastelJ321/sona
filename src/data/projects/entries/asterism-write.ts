@@ -17,6 +17,7 @@ export const asterismWriteEntry: ProjectDefinition = {
   categoryEn: 'DOCUMENT EDITOR',
   tags: ['문서 편집기', 'PDF 필기', 'Rust/WASM', 'DOCX·HWPX'],
   year: 2026,
+  phase: 'development',
   status: '웹 공개 · 1.0.0-rc.1 개발 중',
   tagline: '문서 작성과 PDF 필기를 함께 하는 편집기.',
   description:

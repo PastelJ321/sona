@@ -1,4 +1,5 @@
 import { formatCreatorsDisplay, resolveCreators, type CreatorEntry } from '../creators';
+import { winterGames } from './entries/winter-games';
 import { asterismWriteEntry } from './entries/asterism-write';
 import { deadHideEntry } from './entries/dead-hide';
 import { seojunArcadeEntry } from './entries/seojun-arcade';
@@ -29,6 +30,7 @@ export const RAW_PROJECT_DEFINITIONS: readonly ProjectDefinition[] = [
   asterismWriteEntry,
   timeThiefEntry,
   deadHideEntry,
+  ...winterGames,
 ];
 
 export function isSafeExternalUrl(rawUrl: string): boolean {
@@ -139,6 +141,7 @@ export type ArchiveSortOption = 'featured' | 'newest' | 'oldest' | 'title-asc' |
 export interface ArchiveQuery {
   search?: string;
   category?: 'all' | ProjectCategory;
+  phase?: 'all' | ProjectRecord['phase'];
   creatorId?: 'all' | string;
   authorship?: 'all' | ProjectAuthorship;
   year?: 'all' | number;
@@ -152,6 +155,7 @@ export function filterAndSortProjects(
   const q = (query.search ?? '').trim().toLowerCase();
 
   const filtered = source.filter((p) => {
+    if (query.phase && query.phase !== 'all' && p.phase !== query.phase) return false;
     if (query.category && query.category !== 'all' && p.category !== query.category) {
       return false;
     }
@@ -169,6 +173,7 @@ export function filterAndSortProjects(
         p.title,
         p.shortTitle,
         p.englishTitle,
+        p.status,
         p.creatorDisplay,
         ...p.creatorNames,
         p.category,

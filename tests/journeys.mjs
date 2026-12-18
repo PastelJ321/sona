@@ -90,7 +90,7 @@ try {
     const game = await next;
     await game.waitForLoadState('domcontentloaded');
     record('launch', game.url(), await game.title());
-    assert(game.url().startsWith('https://flossseojun.github.io'));
+    assert(game.url().startsWith('https://snowbowl-bingsu-8dc029.gjmannn.chatgpt.site'));
     await game.close();
     await p.bringToFront();
   }

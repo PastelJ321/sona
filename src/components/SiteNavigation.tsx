@@ -230,7 +230,10 @@ export function SiteNavigation({
                       />
                       <span className="glass-drawer__work-copy">
                         <strong>{project.title}</strong>
-                        <small>{project.creatorDisplay}</small>
+                        <small>
+                          {project.creatorDisplay}
+                          {project.phase === 'prototype' && ' · 미완성'}
+                        </small>
                       </span>
                       <span className="mono glass-drawer__work-idx">{project.indexLabel}</span>
                     </button>
